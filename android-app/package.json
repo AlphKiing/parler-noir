@@ -1,0 +1,12 @@
+{
+  "name": "parler-noir-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Emballage Android (Capacitor) de l'app Parler Noir",
+  "devDependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  }
+}

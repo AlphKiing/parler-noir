@@ -481,7 +481,8 @@ render();
 // ---------- Bouton d'installation ----------
 {
   const ib=$('install'), box=$('instbox'), txt=$('insttxt');
-  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  const standalone=native||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   const inApp=/FBAN|FBAV|Instagram|GitHub|Line\/|wv\)|Snapchat|TikTok/.test(ua);
   let deferred=null;
@@ -498,7 +499,7 @@ render();
     else show('<ol><li>Ouvre cette page dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>, puis <b>Installer</b>.</li></ol><p>Sur Samsung Internet : menu ≡ → « Ajouter la page à » → « Écran d\'accueil ». Sur Firefox : menu ⋮ → « Installer ».</p>');
   };
 }
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if(!window.Capacitor&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 fetch('words.json').then(r=>r.json()).then(d=>{DICT=d;buildDict();render()}).catch(()=>{$('lexn').textContent='Le dictionnaire complet n\'a pas pu être chargé.'});
 }
 </script>

@@ -1,0 +1,92 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Copier l'app web dans le projet
+        run: |
+          mkdir -p www
+          cp -r ../index.html ../words.json ../manifest.webmanifest ../sw.js ../fonts ../icons www/
+
+      - name: Installer Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Créer le projet Android
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor '#17110f' --iconBackgroundColorDark '#17110f' \
+            --splashBackgroundColor '#17110f' --splashBackgroundColorDark '#17110f'
+          npx cap sync android
+
+      - name: Numéro de version
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Compiler l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      # Clé de signature : celle des secrets du dépôt (ANDROID_KEYSTORE_BASE64,
+      # ANDROID_KEYSTORE_PASSWORD) si elle existe, sinon une clé temporaire.
+      - name: Signer l'APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > release.keystore
+          else
+            echo "::warning::Aucune clé dans les secrets : APK signé avec une clé temporaire."
+            KS_PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore release.keystore -alias parlernoir -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Parler Noir"
+          fi
+          ALIAS="$(keytool -list -keystore release.keystore -storepass "$KS_PASS" | awk -F, '/PrivateKeyEntry/{print $1; exit}')"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks release.keystore --ks-key-alias "$ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS --out parler-noir.apk aligned.apk
+          "$BT/apksigner" verify parler-noir.apk
+          rm -f release.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parler-noir-apk
+          path: android-app/parler-noir.apk
+
+      - name: Publier dans « Releases »
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Parler Noir 1.0.${{ github.run_number }}
+          body: |
+            Application Android de Parler Noir. Télécharge **parler-noir.apk** sur ton téléphone et ouvre-le pour l'installer.
+          files: android-app/parler-noir.apk
+          make_latest: true

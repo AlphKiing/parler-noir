@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.alphkiing.parlernoir",
+  "appName": "Parler Noir",
+  "webDir": "www",
+  "backgroundColor": "#17110f",
+  "android": {
+    "backgroundColor": "#17110f"
+  }
+}
