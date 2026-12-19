@@ -23,66 +23,66 @@ App icon, square 1024x1024, full bleed, no rounded corners, no text. A tall blac
 
 ## Les 10 régions
 
-Une image par région, au format paysage. Le centre doit rester dégagé : c'est là que passent les boutons des leçons.
+Une image par région, en 16:9 (1920 × 1080). Le lieu emblématique doit être dans la partie centrale, un peu décalé : sur téléphone, les côtés de l'image sont coupés.
 
 ### 1. La Porte Noire
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. The Black Gate of Mordor: two enormous dark stone watchtowers with small glowing orange windows, a huge spiked iron gate between jagged black cliffs, a blood-red sky with drifting embers, a flock of crows. Palette: crimson, black, ember orange. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. The Black Gate of Mordor: two enormous dark stone watchtowers with small glowing orange windows, a huge spiked iron gate between jagged black cliffs, a blood-red sky with drifting embers, a flock of crows. Palette: crimson, black, ember orange. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 2. Les Marais des Morts
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. The Dead Marshes: misty green-grey swamp, still pools reflecting pale ghostly lights, dead twisted trees, reeds, a low cold sky. Palette: teal, sickly green, pale white glows. Eerie but not gory. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. The Dead Marshes: misty green-grey swamp, still pools reflecting pale ghostly lights, dead twisted trees, reeds, a low cold sky. Palette: teal, sickly green, pale white glows. Eerie but not gory. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 3. Udûn
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A deep valley of forges under shadowy mountains: black chimneys with roaring flames, glowing furnaces, sparks, metal and chains. Palette: deep brown, black, bright forge orange. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A deep valley of forges under shadowy mountains: black chimneys with roaring flames, glowing furnaces, sparks, metal and chains. Palette: deep brown, black, bright forge orange. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 4. Le plateau de Gorgoroth
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A vast ash plain with cracked ground, rough war-camp tents with campfires, a tattered red banner, columns of smoke, an ochre dusty sky. Palette: ochre, rust, charcoal. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A vast ash plain with cracked ground, rough war-camp tents with campfires, a tattered red banner, columns of smoke, an ochre dusty sky. Palette: ochre, rust, charcoal. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 5. Barad-dûr
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A colossal black fortress tower with jagged spires, at its top a giant glowing fiery eye between two horns, dark violet-red sky, a winged dark beast flying far away. Palette: violet, wine red, black, fiery gold. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A colossal black fortress tower with jagged spires, at its top a giant glowing fiery eye between two horns, dark violet-red sky, a winged dark beast flying far away. Palette: violet, wine red, black, fiery gold. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 6. Orodruin
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. Mount Doom: a huge volcano erupting, rivers of glowing lava flowing across black rock, ash clouds, embers everywhere. Palette: black, lava orange, bright yellow. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. Mount Doom: a huge volcano erupting, rivers of glowing lava flowing across black rock, ash clouds, embers everywhere. Palette: black, lava orange, bright yellow. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 7. Minas Morgul
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A slender haunted white-green tower glowing with cold ghostly light, a bridge over a dark stream, pale flowers, a deep green night sky. Palette: dark green, jade, pale mint glow. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A slender haunted white-green tower glowing with cold ghostly light, a bridge over a dark stream, pale flowers, a deep green night sky. Palette: dark green, jade, pale mint glow. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 8. Cirith Ungol
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A steep zigzag stone stairway climbing a sheer cliff to a small dark tower, huge spider webs between the rocks, a purple twilight sky. Palette: deep purple, violet, cold grey, a touch of orange light. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A steep zigzag stone stairway climbing a sheer cliff to a small dark tower, huge spider webs between the rocks, a purple twilight sky. Palette: deep purple, violet, cold grey, a touch of orange light. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 9. Les Monts de Cendre
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. Grey ash mountains with pale snowy-ash peaks, cold wind, falling ash like snow, a pack of wolf silhouettes on a far ridge. Palette: slate grey, blue-grey, off-white. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. Grey ash mountains with pale snowy-ash peaks, cold wind, falling ash like snow, a pack of wolf silhouettes on a far ridge. Palette: slate grey, blue-grey, off-white. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ### 10. La mer de Núrnen
 
 ```
-Wide landscape, 16:7 aspect ratio (1600x700). Keep the central vertical third calm and uncluttered (only a winding dirt path), put the landmark and details on the left or right third. No characters, no text. A bitter inland sea at dusk with golden light on the water, poor fields and small huts on the shore, distant mountains. Palette: dark teal water, dusky gold sky, brown earth. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
+Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the central area, slightly left or right of centre (the sides will be cropped on phones); a winding dirt path runs up through the middle; secondary scenery (mountains, sky, mist) on the far left and right edges. No characters, no text. A bitter inland sea at dusk with golden light on the water, poor fields and small huts on the shore, distant mountains. Palette: dark teal water, dusky gold sky, brown earth. Style: painted 2D game illustration, bold readable shapes, rich warm colours, soft rim light, slightly stylised and friendly like a mobile language-learning game, no text, no letters, no watermark. Original design, not based on any film or actor.
 ```
 
 ## Les personnages
