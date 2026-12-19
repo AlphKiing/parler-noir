@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parler Noir — leçons</title>
+<meta name="claude:search" content="Application d'apprentissage du Parler Noir de Tolkien et du néo-Parler Noir (dialecte Nûrlâm), dans le style des apps de langues à leçons courtes. On suit un chemin de leçons qui serpente sur un volcan, on traduit, on assemble des phrases avec des tuiles et on associe des paires de mots, en gagnant de l'XP. Comprend le dictionnaire Nûrlâm complet classé par thème, avec recherche. Thème sombre de cendre et de braise, avec un éditeur pour ajouter son propre lexique.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17110f">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parler Noir">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--bg:#17110f;--bg2:#221915;--card:#2b201b;--line:#43342c;--ink:#efe4d4;--mute:#a8988a;--ember:#e0442a;--ember2:#ff7a4d;--ash:#6e625a;--ok:#9fc46a;--bad:#ff6a55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ember2);outline-offset:2px}
+h1,h2,h3{font-family:"Pirata One","Alegreya Sans",serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header{padding-top:env(safe-area-inset-top,0px)}
+header .wrap{display:flex;align-items:center;gap:16px;height:60px;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header h1{font-size:30px;flex:1;color:var(--ink)}
+header h1 span{color:var(--ember)}
+.stat{display:flex;align-items:center;gap:6px;font-weight:800}
+.stat svg{width:22px;height:22px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding-block:28px 60px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#3a1410,#17110f 70%);min-height:220px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero svg.mtn{position:absolute;inset:0;width:100%;height:100%}
+.hero>*:not(svg){position:relative}
+.hero h2{font-size:clamp(34px,5vw,52px)}
+.hero p{margin:6px 0 0;color:#e9d6c4;max-width:52ch}
+.unit{margin-top:34px}
+.sec.big{font-size:clamp(32px,4.6vw,48px);color:var(--ink);margin-top:64px;padding-top:28px;border-top:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700}
+.chip:hover{border-color:var(--ember2)}
+.sec{font-size:clamp(26px,3.6vw,36px);margin-top:44px;color:var(--ember2)}
+.unit-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;gap:14px;align-items:center}
+.unit-head h3{font-size:28px}
+.unit-head p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.unit-head .n{font-family:"Pirata One";font-size:40px;color:var(--ember);width:44px;text-align:center}
+.path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 0 6px}
+.node{width:78px;height:72px;border:0;border-radius:50%;background:var(--ember);box-shadow:0 8px 0 #8a2414;display:grid;place-items:center;position:relative;transition:transform .1s}
+.node:active{transform:translateY(4px);box-shadow:0 4px 0 #8a2414}
+.node svg{width:34px;height:34px}
+.node.done{background:#c9a24a;box-shadow:0 8px 0 #7d6020}
+.node.locked{background:#3b302a;box-shadow:0 8px 0 #251c18;cursor:not-allowed}
+.node .lbl{position:absolute;top:100%;margin-top:12px;font-size:14px;color:var(--mute);white-space:nowrap;font-weight:700}
+.node.cur::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--ember2);animation:p 1.6s infinite}
+@keyframes p{50%{transform:scale(1.08);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.node.cur::after{animation:none}}
+aside>section{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+aside h3{font-size:24px;margin-bottom:8px}
+aside p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.bar{height:14px;background:#3b302a;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ember);border-radius:9px;transition:width .4s}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;background:var(--ember);color:#fff;box-shadow:0 5px 0 #8a2414;letter-spacing:.02em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2414}
+.btn.ghost{background:var(--card);box-shadow:0 5px 0 #120d0b;border:1px solid var(--line)}
+.btn:disabled{background:#3b302a;box-shadow:0 5px 0 #251c18;color:var(--mute);cursor:not-allowed}
+textarea{width:100%;min-height:130px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.45 ui-monospace,monospace}
+.lex{max-height:300px;overflow:auto;font-size:15px}
+.lex div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lex b{color:var(--ember2);font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+a{color:var(--ember2)}
+/* lesson overlay */
+#lesson{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+#lesson.on{display:flex}
+.ltop{display:flex;align-items:center;gap:16px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,4vw) 16px}
+.ltop .bar{flex:1}
+.x{background:none;border:0;width:44px;height:44px;font-size:28px;color:var(--mute)}
+.lbody{flex:1;overflow:auto;padding:12px max(16px,4vw)}
+.lbody .in{max-width:680px;margin:0 auto}
+.q{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin:10px 0 20px}
+.prompt{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}
+.prompt .orc{flex:none;width:86px}
+.bubble{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-size:22px;font-weight:700;position:relative}
+.bubble .bs{color:var(--ember2)}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:14px 16px;font-size:19px;min-height:56px}
+.opt.sel{border-color:var(--ember2);background:#3a211a}
+.opt.good{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pairs .opt{text-align:center}
+.opt.gone{opacity:.25;pointer-events:none}
+.answer{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:22px}
+.bank{display:flex;flex-wrap:wrap;gap:10px}
+.tile{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 14px;font-size:19px;min-height:46px}
+.tile.used{visibility:hidden}
+.typein{width:100%;font-size:20px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}
+.lfoot{border-top:1px solid var(--line);padding:16px max(16px,4vw) calc(16px + env(safe-area-inset-bottom,0px))}
+.lfoot .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.lfoot.good{background:#24301a}.lfoot.bad{background:#3a1814}
+.fb{font-weight:800;font-size:19px}
+.fb small{display:block;font-weight:500;font-size:16px;color:var(--ink)}
+.lfoot.good .fb{color:var(--ok)}.lfoot.bad .fb{color:var(--bad)}
+.end{text-align:center;padding-top:40px}
+.end h2{font-size:48px;color:var(--ember2)}
+.tip{background:var(--bg2);border-left:4px solid var(--ember);border-radius:8px;padding:12px 14px;margin-top:18px;color:var(--mute);font-size:16px}
+.tip b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Parler <span>Noir</span></h1>
+  <div class="stat" title="Série de jours"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#ff7a4d"/></svg><span id="streak">0</span></div>
+  <div class="stat" title="Points d'expérience"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e0c05a"/></svg><span id="xp">0</span></div>
+  <div class="stat" title="Vies"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#e0442a"/></svg><span id="hearts">5</span></div>
+</div></header>
+
+<div class="wrap"><main>
+  <div>
+    <div class="hero">
+      <svg class="mtn" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><linearGradient id="lava" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb05a"/><stop offset="1" stop-color="#e0442a"/></linearGradient>
+        <radialGradient id="glow" cx=".72" cy=".25" r=".5"><stop offset="0" stop-color="#ff5a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient></defs>
+        <rect width="800" height="260" fill="url(#glow)"/>
+        <path d="M0 210 C120 170 200 190 300 160 S460 180 520 150 680 170 800 140 V260 H0z" fill="#2a1a15"/>
+        <path d="M430 260 L560 70 Q575 52 590 70 L740 260z" fill="#1d1310"/>
+        <path d="M575 60 Q585 52 594 64 L640 140 Q610 120 595 150 Q585 110 560 130z" fill="#2e1d17"/>
+        <path d="M570 70 Q582 60 592 70 Q600 110 612 150 Q590 130 586 170 Q578 120 566 140 Q574 100 570 70z" fill="url(#lava)"/>
+        <path d="M120 260 V120 L132 96 L144 120 V260z M108 118 h48 v8 h-48z" fill="#120c0a"/>
+        <ellipse cx="132" cy="92" rx="10" ry="5" fill="#ff7a4d"/><circle cx="132" cy="92" r="2.6" fill="#17110f"/>
+        <path d="M0 240 C200 220 300 236 420 226 S650 236 800 222 V260 H0z" fill="#120c0a"/>
+      </svg>
+      <h2>Ash nazg durbatulûk</h2>
+      <p>Un anneau pour les gouverner tous. Apprends le Parler Noir de Tolkien, puis le Nûrlâm de la Black Speech School : pronoms, corps, monde, verbes et temps, une leçon à la fois.</p>
+    </div>
+    <div id="units"></div>
+  </div>
+
+  <aside>
+    <section>
+      <h3>Objectif du jour</h3>
+      <p><span id="dayxp">0</span> / 30 XP</p>
+      <div class="bar"><i id="daybar" style="width:0"></i></div>
+    </section>
+    <section>
+      <h3>Lexique</h3>
+      <p id="lexn">Chargement du dictionnaire…</p>
+      <input id="lexq" class="typein" style="font-size:16px;padding:10px 12px;margin-bottom:10px" placeholder="Chercher (Nûrlâm, français ou anglais)" aria-label="Chercher dans le lexique" autocomplete="off">
+      <div class="lex" id="lex"></div>
+    </section>
+    <section>
+      <h3>Ajouter ton lexique</h3>
+      <p>Colle des mots du dictionnaire néo-Parler Noir de la Black Speech School, un par ligne, au format <b>mot = traduction</b>. Ils forment une nouvelle unité.</p>
+      <textarea id="custom" spellcheck="false" placeholder="ghâsh = feu&#10;olog = troll"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn" id="saveCustom">Créer l'unité</button>
+        <button class="btn ghost" id="resetAll">Réinitialiser</button>
+      </div>
+      <p class="small" id="customMsg" style="margin-top:10px"></p>
+    </section>
+    <p class="small">Projet de fans non officiel. Les unités « Canon » viennent des textes de Tolkien. Les unités Nûrlâm et le dictionnaire complet reprennent le vocabulaire et la grammaire du dialecte Nûrlâm publiés par la Black Speech School sur <a href="https://blackspeech.de/new/index.php?page=dictionary">blackspeech.de</a>. Traductions françaises faites à partir de leur anglais.</p>
+  </aside>
+</main></div>
+
+<div id="lesson" role="dialog" aria-modal="true" aria-label="Leçon">
+  <div class="ltop"><button class="x" id="quit" aria-label="Quitter la leçon">×</button><div class="bar"><i id="lbar" style="width:0"></i></div><div class="stat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#e0442a"/></svg><span id="lhearts">5</span></div></div>
+  <div class="lbody"><div class="in" id="stage"></div></div>
+  <div class="lfoot" id="foot"><div class="in"><div class="fb" id="fb"></div><button class="btn" id="check" disabled>Vérifier</button></div></div>
+</div>
+
+<script>
+{
+// ---------- Données ----------
+// Vocabulaire attesté chez Tolkien.
+const BASE = [
+  {id:'u1', sec:'Canon — le Parler Noir de Tolkien', title:"L'Anneau", sub:"L'inscription de l'Anneau unique", tip:"<b>Ash nazg durbatulûk, ash nazg gimbatul, ash nazg thrakatulûk, agh burzum-ishi krimpatul.</b> Les verbes portent des suffixes : <b>-at</b> marque le but (« pour »), <b>-ul</b> veut dire « les », <b>-ûk</b> veut dire « tous ».",
+   words:[['ash','un'],['nazg','anneau'],['agh','et'],['burzum','ténèbres'],['-ishi','dans'],['durb-','gouverner'],['gimb-','trouver'],['thrak-','amener'],['krimp-','lier']],
+   sentences:[['ash nazg','un anneau'],['burzum-ishi','dans les ténèbres'],['ash nazg durbatulûk','un anneau pour les gouverner tous'],['ash nazg gimbatul','un anneau pour les trouver'],['ash nazg thrakatulûk','un anneau pour les amener tous'],['agh burzum-ishi krimpatul','et dans les ténèbres les lier']]},
+  {id:'u2', title:"Peuples", sub:"Orques, trolls et spectres", tip:"<b>Hai</b> veut dire « peuple » : <b>Uruk-hai</b>, le peuple des grands orques ; <b>Olog-hai</b>, le peuple des trolls. <b>Nazgûl</b> = <b>nazg</b> (anneau) + <b>gûl</b> (spectre).",
+   words:[['uruk','grand orque'],['snaga','esclave'],['olog','troll'],['hai','peuple'],['gûl','spectre'],['tark','homme du Gondor'],['sharkû','vieil homme']],
+   sentences:[['uruk-hai','le peuple des grands orques'],['olog-hai','le peuple des trolls'],['nazgûl','les spectres de l\'Anneau'],['ash olog','un troll']]},
+  {id:'u3', title:"Lugbúrz", sub:"La Tour sombre et le feu", tip:"<b>Lugbúrz</b> est le nom orque de Barad-dûr : <b>lug</b> (tour) + <b>búrz</b> (sombre). Les adjectifs suivent le nom.",
+   words:[['lug','tour'],['búrz','sombre'],['Lugbúrz','la Tour sombre'],['ghâsh','feu'],['búbhosh','grand']],
+   sentences:[['lug búrz','une tour sombre'],['ash lug','une tour'],['agh ghâsh','et le feu']]},
+  {id:'u4', title:"Jurons", sub:"Le parler des orques d'Uglúk", tip:"La malédiction de l'orque du Mordor : <b>Uglúk u bagronk sha pushdug Saruman-glob búbhosh skai!</b> — « Uglúk à la fosse, sha ! l'immonde ; le grand imbécile de Saruman, skai ! »",
+   words:[['glob','imbécile'],['bagronk','fosse à fumier'],['pushdug','immonde'],['skai','(cri de mépris)'],['u','à, vers']],
+   sentences:[['u bagronk','à la fosse'],['Saruman-glob','l\'imbécile de Saruman'],['glob búbhosh','grand imbécile']]}
+  ,{id:'n1', sec:'Nûrlâm — néo-Parler Noir de la Black Speech School', open:true, title:"Pronoms", sub:"Je, tu, il, nous, vous, ils", tip:"En Nûrlâm, les pronoms se collent souvent au verbe comme préfixes : <b>da-</b> (je), <b>fi-</b> (tu), <b>ta-</b> (il, elle), <b>dak-</b> (nous), <b>gi-</b> (vous), <b>tak-</b> (ils). Ainsi <b>Tadoguz</b> = « il a tué ». <b>Za</b> (ceci) sert aussi d'article « le, la ».",
+   words:[['da','je'],['fi','tu'],['ta','il, elle'],['dak','nous'],['gi','vous'],['tak','ils, elles'],['za','ceci'],['zîg','cela']],
+   sentences:[['izg uruk','je suis un orque'],['dakul gurz','je suis la mort'],['dakul paiturm','je suis la vengeance']]},
+  {id:'n2', title:"Nombres et questions", sub:"Compter et interroger", tip:"Les mots interrogatifs commencent par <b>m-</b> : <b>mai</b> (qui), <b>mash</b> (quoi), <b>min</b> (où), <b>mil</b> (quand), <b>marz</b> (comment). <b>Nar</b> marque la négation et se met devant le verbe : <b>Tanardoguz</b> = « il n'a pas tué ».",
+   words:[['ash','un'],['krul','deux'],['krig','trois'],['hant','quatre'],['krâk','cinq'],['mak','beaucoup'],['ûk','tout'],['mai','qui'],['mash','quoi'],['min','où'],['mil','quand'],['marz','comment'],['nar','ne pas']],
+   sentences:[['kulut ogh narkulut','être ou ne pas être'],['tanardoguz ash lûg','il n\'a pas tué de dragon'],['nargrauran','ne le touche pas']]},
+  {id:'n3', title:"Le corps", sub:"Tête, yeux, mains et sang", tip:"Le Nûrlâm n'a pas de nombre grammatical : <b>hont</b> veut dire « œil » ou « yeux ». Pour insister sur le singulier, on met <b>ash</b> (un) devant : <b>ash hont</b>, « un œil ».",
+   words:[['kaz','tête'],['hont','œil'],['khlau','oreille'],['pund','nez'],['pug','bouche'],['lâm','langue'],['nogh','dent'],['bazg','main'],['thul','pied'],['tish','cœur'],['ghor','sang'],['takh','os']],
+   sentences:[['ash hont','un œil'],['ash bazg','une main']]},
+  {id:'n4', title:"Le monde", sub:"Soleil, lune, eau et pierre", tip:"<b>Nîn</b> (eau) vient du Sindarin, et <b>Mor</b> (noir) est le même mot que dans Mordor. Au présent, pas de verbe « être » : <b>Nût ulb</b> = « le ciel est bleu ».",
+   words:[['ûzh','soleil'],['shil','lune'],['ilz','étoile'],['nîn','eau'],['gund','pierre'],['urun','montagne'],['nût','ciel'],['zûl','vent'],['ârsh','jour'],['fugh','nuit'],['orn','arbre'],['ghâmp','terre']],
+   sentences:[['nût ulb','le ciel est bleu'],['ash orn','un arbre']]},
+  {id:'n5', title:"Gens et bêtes", sub:"Famille et animaux", tip:"Le suffixe <b>-niz</b> rend un mot féminin : <b>krank</b> (père) devient <b>krankniz</b> (mère), <b>fir</b> (époux) devient <b>firniz</b> (épouse).",
+   words:[['shra','personne'],['nor','homme'],['krank','père'],['krankniz','mère'],['fir','époux'],['firniz','épouse'],['dâg','enfant'],['hunk','chien'],['aig','oiseau'],['skab','poisson'],['lûg','serpent, dragon'],['alai','animal']],
+   sentences:[['ash hunk','un chien'],['ash dâg','un enfant']]},
+  {id:'n6', title:"Verbes", sub:"Manger, voir, tuer et les temps", tip:"Trois temps seulement, marqués juste après la racine : passé <b>-uz</b>, présent sans suffixe, futur <b>-ub</b>. <b>gimbuz</b> (a trouvé), <b>gimb</b> (trouve), <b>gimbub</b> (trouvera). L'ordre des mots est sujet, verbe, objet.",
+   words:[['throkh-','manger'],['akr-','boire'],['kin-','voir'],['khlâr-','entendre'],['îst-','savoir'],['lor-','dormir'],['ukh-','marcher'],['skât-','venir'],['gashn-','dire'],['throg-','donner'],['dog-','tuer'],['mauk-','combattre'],['mat-','mourir']],
+   sentences:[['gimbuz','a trouvé'],['gimbub','trouvera'],['tadoguz ash lûg','il a tué un dragon']]},
+  {id:'n7', title:"Qualités", sub:"Grand, petit, couleurs", tip:"Le verbe être, <b>kulut</b>, est le seul verbe irrégulier : passé <b>kuz</b>, présent <b>kul</b>, futur <b>kub</b>. À l'impératif : <b>Kul glaz!</b> = « Sois heureux ! »",
+   words:[['dau','grand'],['mik','petit'],['rodh','long'],['kû','vieux'],['fîn','nouveau'],['bhog','bon'],['fik','mauvais'],['karn','rouge'],['nink','blanc'],['mor','noir'],['graz','froid'],['dug','sale']],
+   sentences:[['kul glaz','sois heureux'],['takulg ash arn','il voudrait être roi'],['gurzfib kubâ hrizgûrz','ta mort sera douloureuse']]}
+];
+const ICON = {
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="#6e625a"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#6e625a" stroke-width="2.5" fill="none"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#fff"/></svg>',
+  done:'<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+  eye:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" fill="#fff"/><ellipse cx="12" cy="12" rx="2" ry="4.5" fill="#e0442a"/></svg>'
+};
+const ORC = '<svg class="orc" viewBox="0 0 90 100" aria-hidden="true"><path d="M15 100c2-20 14-30 30-30s28 10 30 30z" fill="#3c2a20"/><path d="M18 46c-10-4-16-10-14-16 7 1 12 5 16 9zM72 46c10-4 16-10 14-16-7 1-12 5-16 9z" fill="#5b6b3a"/><ellipse cx="45" cy="46" rx="27" ry="29" fill="#6f8044"/><path d="M22 34c8-6 38-6 46 0-6-10-40-10-46 0z" fill="#4a5629"/><ellipse cx="34" cy="42" rx="6" ry="4" fill="#ffd25a"/><ellipse cx="56" cy="42" rx="6" ry="4" fill="#ffd25a"/><circle cx="34" cy="42" r="2" fill="#1a0f0a"/><circle cx="56" cy="42" r="2" fill="#1a0f0a"/><path d="M27 36l13 3M63 36l-13 3" stroke="#2a2210" stroke-width="3" stroke-linecap="round"/><path d="M30 60q15 8 30 0" stroke="#2a2210" stroke-width="3" fill="none"/><path d="M33 60l3-8 3 9zM51 61l3-9 3 8z" fill="#f2ead8"/></svg>';
+const LESSONS_PER_UNIT = 3, Q_PER_LESSON = 8;
+
+// ---------- État ----------
+const KEY='parlerNoir.v1';
+let S = {xp:0, done:{}, streak:0, last:'', day:'', dayxp:0, custom:''};
+try{Object.assign(S, JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+if(S.day!==today()){S.day=today();S.dayxp=0}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9' -]/g,'').replace(/\s+/g,' ').trim();
+
+function parseCustom(txt){
+  return txt.split('\n').map(l=>l.split('=')).filter(p=>p.length>=2&&p[0].trim()&&p[1].trim()).map(p=>[p[0].trim(),p.slice(1).join('=').trim()]);
+}
+// Dictionnaire Nûrlâm complet (words.json), découpé en unités par thème.
+const CATS={people:'Gens',race:'Peuples et races',quantity:'Nombres et quantités',anatomy:'Le corps',physiology:'Vie et santé',animal:'Animaux',food:'Nourriture',color:'Couleurs',time:'Le temps',direction:'Directions et lieux',motion:'Mouvement',sense:'Les sens',speech:'Parole',mind:'Esprit',hand:'Gestes',ownership:'Possession',quality:'Qualités',measure:'Mesures',adjectives:'Adjectifs divers',water:'Eau',weather:'Météo',terrain:'Paysages',botany:'Plantes',cosmic:'Cosmos',arda:'Arda',fire:'Feu',building:'Bâtiments',tool:'Outils',material:'Matériaux',technology:'Techniques',cloth:'Vêtements',armor:'Armes et armures',warfare:'Guerre',evil:'Le Mal',curse:'Jurons',law:'Loi',profession:'Métiers',sound:'Sons',slang:'Argot',rpg:'Jeu de rôle',toponym:'Noms de lieux',tolkien:'Mots de Tolkien',modal:'Verbes modaux',verbs:'Verbes divers',auxiliary:'Mots-outils',unknown:'Divers'};
+const CHUNK=12;
+let DICT=[], DUNITS=[], UCACHE=null;
+const teachable=o=>o.f!=='?'&&!o.f.startsWith('(')&&!/fix|clitic/.test(o.p);
+function buildDict(){
+  DUNITS=[];
+  for(const c of Object.keys(CATS)){
+    const ws=DICT.filter(o=>o.c===c&&teachable(o));
+    for(let k=0;k*CHUNK<ws.length;k++){
+      const part=ws.slice(k*CHUNK,(k+1)*CHUNK);
+      const n=Math.ceil(ws.length/CHUNK);
+      DUNITS.push({id:'d:'+c+':'+k, cat:c, sec:k===0?CATS[c]:'', open:k===0, title:CATS[c]+(n>1?' '+(k+1)+'/'+n:''),
+        sub:part.slice(0,4).map(o=>o.w).join(', ')+'…',
+        tip:'Mots du dictionnaire Nûrlâm de la Black Speech School : '+part.map(o=>'<b>'+esc(o.w)+'</b> ('+esc(o.f)+')').join(', ')+'.',
+        words:part.map(o=>[o.w,o.f]), sentences:[]});
+    }
+  }
+  UCACHE=null;
+}
+function units(){
+  if(UCACHE) return UCACHE;
+  const u=BASE.slice(), w=parseCustom(S.custom||'');
+  if(w.length>=4) u.push({id:'custom',title:'Mon lexique',sub:w.length+' mots ajoutés par toi',tip:'Cette unité vient de ton lexique importé.',words:w,sentences:[]});
+  return UCACHE=u.concat(DUNITS);
+}
+
+// ---------- Rendu de la carte ----------
+function unlocked(ui,li){
+  if(ui===0&&li===0) return true;
+  const U=units(); const prev = li>0 ? [ui,li-1] : [ui-1,LESSONS_PER_UNIT-1];
+  if(U[ui].id==='custom'||(li===0&&U[ui].open)) return true;
+  return !!S.done[U[prev[0]].id+':'+prev[1]];
+}
+function render(){
+  $('xp').textContent=S.xp; $('streak').textContent=S.streak; $('hearts').textContent=5;
+  $('dayxp').textContent=S.dayxp; $('daybar').style.width=Math.min(100,S.dayxp/30*100)+'%';
+  const U=units(); let curSet=false;
+  $('units').innerHTML=U.map((u,ui)=>{
+    const nodes=[...Array(LESSONS_PER_UNIT)].map((_,li)=>{
+      const k=u.id+':'+li, d=S.done[k], ok=unlocked(ui,li);
+      let cls='node'+(d?' done':ok?'':' locked');
+      if(ok&&!d&&!curSet){cls+=' cur';curSet=true}
+      const off=[0,-70,70][li%3];
+      const icon=d?ICON.done:ok?(li===LESSONS_PER_UNIT-1?ICON.eye:ICON.star):ICON.lock;
+      return `<button class="${cls}" style="translate:${off}px" data-u="${ui}" data-l="${li}" ${ok?'':'aria-disabled="true"'} aria-label="${esc(u.title)}, leçon ${li+1}${d?', terminée':ok?'':', verrouillée'}">${icon}<span class="lbl">Leçon ${li+1}</span></button>`;
+    }).join('');
+    const head=(u.id==='d:'+Object.keys(CATS).find(c=>DUNITS.some(x=>x.cat===c))+':0'?`<h2 class="sec big" id="dico">Dictionnaire complet — ${DICT.length} mots</h2><p class="small">Toutes les entrées du dictionnaire Nûrlâm de la Black Speech School, classées par thème. La première unité de chaque thème est ouverte.</p><div class="chips">${[...new Set(DUNITS.map(x=>x.cat))].map(c=>`<button class="chip" data-cat="${c}">${esc(CATS[c])}</button>`).join('')}</div>`:'')
+      +(u.sec?`<h2 class="sec"${u.cat?` id="cat-${u.cat}"`:''}>${esc(u.sec)}</h2>`:'');
+    return head+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="path">${nodes}</div></section>`;
+  }).join('');
+  drawLex();
+  if($('custom').value===''&&S.custom) $('custom').value=S.custom;
+}
+function drawLex(){
+  const q=norm($('lexq').value||'');
+  const all=DICT.length?DICT.map(o=>[o.w,o.f,o.en]):units().flatMap(u=>u.words);
+  const hit=q?all.filter(r=>norm(r[0]).includes(q)||norm(r[1]).includes(q)||(r[2]&&norm(r[2]).includes(q))):all;
+  $('lexn').textContent=hit.length+' mot'+(hit.length>1?'s':'')+(q?' trouvés':'');
+  $('lex').innerHTML=hit.slice(0,300).map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(hit.length>300?'<p class="small">Affine ta recherche pour voir la suite.</p>':'');
+}
+$('lexq').addEventListener('input',drawLex);
+$('units').addEventListener('click',e=>{
+  const ch=e.target.closest('.chip'); if(ch){$('cat-'+ch.dataset.cat)?.scrollIntoView({behavior:'smooth'});return}
+  const b=e.target.closest('.node'); if(!b||b.classList.contains('locked'))return;
+  start(+b.dataset.u,+b.dataset.l);
+});
+
+// ---------- Génération des exercices ----------
+function makeQuestions(ui,li){
+  const U=units(), u=U[ui];
+  const pool=(U[ui].cat?U.filter(x=>x.cat===U[ui].cat):U.slice(0,ui+1)).flatMap(x=>x.words);
+  if(pool.length<8) pool.push(...U.slice(0,11).flatMap(x=>x.words));
+  const W=u.words, Sn=u.sentences;
+  const qs=[];
+  const distract=(ans,list,n=3)=>shuffle(list.filter(x=>x!==ans)).slice(0,n);
+  // Leçon 1 : mots ; 2 : mots + phrases ; 3 : révision avec saisie
+  const kinds = li===0 ? ['bs2fr','fr2bs','bs2fr','pairs','fr2bs','bs2fr','fr2bs','pairs']
+              : li===1 ? ['bs2fr','build','fr2bs','pairs','build','bs2fr','build','fr2bs']
+              : ['type','build','pairs','type','fr2bs','build','type','bs2fr'];
+  let wi=0, si=0; const wq=shuffle(W), sq=shuffle(Sn);
+  for(const k0 of kinds){
+    let k=k0; if(k==='build'&&!sq.length) k='bs2fr';
+    if(k==='bs2fr'||k==='fr2bs'||k==='type'){
+      const [bs,fr]=wq[wi++%wq.length];
+      if(k==='bs2fr') qs.push({k,prompt:bs,q:'Que veut dire ce mot ?',ans:fr,opts:shuffle([fr,...distract(fr,[...new Set(pool.map(p=>p[1]))])])});
+      else if(k==='fr2bs') qs.push({k,prompt:fr,q:'Comment dit-on en Parler Noir ?',ans:bs,opts:shuffle([bs,...distract(bs,[...new Set(pool.filter(p=>p[1]!==fr).map(p=>p[0]))])])});
+      else qs.push({k,prompt:fr,q:'Écris en Parler Noir',ans:bs});
+    } else if(k==='pairs'){
+      {const seen=new Set(),pr=[];for(const x of shuffle(W)){if(seen.has(x[0])||seen.has('f'+x[1]))continue;seen.add(x[0]);seen.add('f'+x[1]);pr.push(x);if(pr.length===4)break}
+      qs.push({k,q:'Associe les paires',pairs:pr});}
+    } else {
+      const [bs,fr]=sq[si++%sq.length];
+      const toks=fr.replace(/'/g,"' ").split(' ').filter(Boolean);
+      const extra=distract(null,pool.map(p=>p[1]).flatMap(t=>t.split(' ')).filter(t=>!toks.includes(t)&&t.length>2),3);
+      qs.push({k:'build',prompt:bs,q:'Traduis cette phrase',ans:toks.join(' '),tiles:shuffle([...toks,...extra])});
+    }
+  }
+  return qs;
+}
+
+// ---------- Moteur de leçon ----------
+let L=null;
+function start(ui,li){
+  L={ui,li,qs:makeQuestions(ui,li),i:0,hearts:5,errors:0,state:'ask',sel:null};
+  $('lesson').classList.add('on'); document.body.style.overflow='hidden';
+  showQ(true);
+}
+function quit(){ $('lesson').classList.remove('on'); document.body.style.overflow=''; L=null; render(); }
+$('quit').onclick=quit;
+addEventListener('keydown',e=>{
+  if(!L)return;
+  if(e.key==='Escape')quit();
+  if(e.key==='Enter'&&!$('check').disabled&&document.activeElement?.id!=='typein'){e.preventDefault();$('check').click()}
+});
+
+function setFoot(state,msg){
+  const f=$('foot'); f.className='lfoot'+(state?' '+state:''); $('fb').innerHTML=msg||'';
+}
+function showQ(first){
+  const q=L.qs[L.i]; L.state='ask'; L.sel=null;
+  $('lbar').style.width=(L.i/L.qs.length*100)+'%'; $('lhearts').textContent=L.hearts;
+  setFoot('',''); const c=$('check'); c.textContent='Vérifier'; c.disabled=true;
+  let h=`<div class="q">${esc(q.q)}</div>`;
+  if(first&&L.i===0) h=`<div class="tip">${units()[L.ui].tip}</div>`+h;
+  if(q.k==='bs2fr'||q.k==='fr2bs'){
+    h+=`<div class="prompt">${ORC}<div class="bubble"><span class="${q.k==='bs2fr'?'bs':''}">${esc(q.prompt)}</span></div></div>`;
+    h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  } else if(q.k==='type'){
+    h+=`<div class="prompt">${ORC}<div class="bubble">${esc(q.prompt)}</div></div><input id="typein" class="typein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris ici…" aria-label="Ta réponse"><p class="small">Les accents (â, û, ú) ne sont pas obligatoires.</p>`;
+  } else if(q.k==='build'){
+    h+=`<div class="prompt">${ORC}<div class="bubble bs">${esc(q.prompt)}</div></div><div class="answer" id="ans"></div><div class="bank">${q.tiles.map((t,i)=>`<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+    q.picked=[];
+  } else if(q.k==='pairs'){
+    const L1=shuffle(q.pairs.map((p,i)=>[p[0],i])), R=shuffle(q.pairs.map((p,i)=>[p[1],i]));
+    h+=`<div class="pairs">${L1.map((l,j)=>`<button class="opt" data-s="l" data-p="${l[1]}">${esc(l[0])}</button><button class="opt" data-s="r" data-p="${R[j][1]}">${esc(R[j][0])}</button>`).join('')}</div>`;
+    q.left=null;q.right=null;q.matched=0;
+  }
+  $('stage').innerHTML=h;
+  const ti=$('typein'); if(ti){ti.focus();ti.addEventListener('input',()=>{$('check').disabled=!ti.value.trim()});ti.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('check').disabled){e.preventDefault();$('check').click()}})}
+}
+$('stage').addEventListener('click',e=>{
+  if(!L||L.state!=='ask')return;
+  const q=L.qs[L.i];
+  if(q.k==='bs2fr'||q.k==='fr2bs'){
+    const b=e.target.closest('.opt'); if(!b)return;
+    document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+    L.sel=+b.dataset.i; $('check').disabled=false;
+  } else if(q.k==='build'){
+    const t=e.target.closest('.tile'); if(!t)return;
+    const ans=$('ans');
+    if(t.parentElement.id==='ans'){ // retirer
+      const src=document.querySelector(`.bank .tile[data-i="${t.dataset.i}"]`); src.classList.remove('used');
+      q.picked=q.picked.filter(i=>i!==+t.dataset.i); t.remove();
+    } else {
+      t.classList.add('used'); q.picked.push(+t.dataset.i);
+      const n=document.createElement('button'); n.className='tile'; n.dataset.i=t.dataset.i; n.textContent=t.textContent; ans.appendChild(n);
+    }
+    $('check').disabled=!q.picked.length;
+  } else if(q.k==='pairs'){
+    const b=e.target.closest('.opt'); if(!b||b.classList.contains('gone'))return;
+    const side=b.dataset.s;
+    document.querySelectorAll(`.opt[data-s="${side}"]`).forEach(x=>x.classList.remove('sel','wrong'));
+    b.classList.add('sel'); q[side==='l'?'left':'right']=b;
+    if(q.left&&q.right){
+      const a=q.left,r=q.right; q.left=q.right=null;
+      if(a.dataset.p===r.dataset.p){a.classList.replace('sel','good');r.classList.replace('sel','good');
+        setTimeout(()=>{a.classList.add('gone');r.classList.add('gone')},250);
+        if(++q.matched===q.pairs.length) finishQ(true,'');
+      } else {a.classList.replace('sel','wrong');r.classList.replace('sel','wrong');L.errors++;
+        setTimeout(()=>{a.classList.remove('wrong');r.classList.remove('wrong')},500);}
+    }
+  }
+});
+$('check').addEventListener('click',()=>{
+  if(!L)return;
+  if(L.state==='res'){ next(); return; }
+  const q=L.qs[L.i]; let ok=false, given='';
+  if(q.k==='bs2fr'||q.k==='fr2bs'){ given=q.opts[L.sel]; ok=given===q.ans;
+    const btns=document.querySelectorAll('.opt'); btns[L.sel].classList.add(ok?'good':'wrong');
+    if(!ok) btns[q.opts.indexOf(q.ans)].classList.add('good');
+  } else if(q.k==='type'){ given=$('typein').value; ok=norm(given)===norm(q.ans)||norm(given)===norm(q.ans.replace(/-/g,'')); }
+  else if(q.k==='build'){ given=q.picked.map(i=>q.tiles[i]).join(' '); ok=norm(given)===norm(q.ans); }
+  finishQ(ok,q.ans);
+});
+function finishQ(ok,ans){
+  L.state='res';
+  if(!ok){L.hearts=Math.max(0,L.hearts-1);L.errors++;L.qs.push(L.qs[L.i]);}
+  $('lhearts').textContent=L.hearts;
+  const praise=['Lat gimbatul! Bien trouvé.','Parfait.','Le Grand Œil approuve.','Exact.'];
+  setFoot(ok?'good':'bad', ok?praise[Math.random()*praise.length|0]:`Pas tout à fait.<small>Bonne réponse : ${esc(ans)}</small>`);
+  const c=$('check'); c.disabled=false; c.textContent='Continuer'; c.focus();
+}
+function next(){
+  if(L.hearts===0){ end(false); return; }
+  L.i++; if(L.i>=L.qs.length){ end(true); return; }
+  showQ(false);
+}
+function end(won){
+  $('lbar').style.width='100%';
+  const u=units()[L.ui]; let gained=0;
+  if(won){
+    gained=10+Math.max(0,5-L.errors);
+    S.xp+=gained; S.dayxp+=gained; S.done[u.id+':'+L.li]=true;
+    const t=today();
+    if(S.last!==t){const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t}
+    save();
+  }
+  $('stage').innerHTML=`<div class="end">${ORC.replace('class="orc"','class="orc" style="width:140px"')}<h2>${won?'Leçon terminée':'Plus de vies'}</h2><p>${won?`+${gained} XP · ${L.errors} erreur${L.errors>1?'s':''}`:'Les Nazgûl t\'ont rattrapé. Réessaie la leçon.'}</p></div>`;
+  setFoot('',''); const c=$('check'); c.textContent=won?'Continuer':'Retour'; c.disabled=false;
+  c.onclick=null; L.state='end';
+  c.addEventListener('click',e=>{if(L&&L.state==='end'){e.stopImmediatePropagation();quit()}},{capture:true,once:true});
+}
+
+// ---------- Lexique personnalisé ----------
+$('saveCustom').onclick=()=>{
+  const w=parseCustom($('custom').value);
+  if(w.length<4){$('customMsg').textContent='Il faut au moins 4 lignes au format « mot = traduction ».';return}
+  S.custom=$('custom').value; save(); UCACHE=null; render();
+  $('customMsg').textContent=`Unité « Mon lexique » créée avec ${w.length} mots.`;
+};
+let armed=false;
+$('resetAll').onclick=()=>{
+  if(!armed){armed=true;$('resetAll').textContent='Confirmer ?';setTimeout(()=>{armed=false;$('resetAll').textContent='Réinitialiser'},3000);return}
+  S={xp:0,done:{},streak:0,last:'',day:today(),dayxp:0,custom:''}; save(); UCACHE=null; $('custom').value=''; armed=false; $('resetAll').textContent='Réinitialiser'; $('customMsg').textContent='Progression effacée.'; render();
+};
+
+render();
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+fetch('words.json').then(r=>r.json()).then(d=>{DICT=d;buildDict();render()}).catch(()=>{$('lexn').textContent='Le dictionnaire complet n\'a pas pu être chargé.'});
+}
+</script>
+</body>
+</html>
