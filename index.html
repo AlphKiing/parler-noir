@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Parler Noir — leçons</title>
-<meta name="claude:search" content="Application d'apprentissage du Parler Noir de Tolkien et du néo-Parler Noir (dialecte Nûrlâm), dans le style des apps de langues à leçons courtes. On suit un chemin de leçons qui serpente sur un volcan, on traduit, on assemble des phrases avec des tuiles et on associe des paires de mots, en gagnant de l'XP. Comprend le dictionnaire Nûrlâm complet classé par thème, avec recherche. Thème sombre de cendre et de braise, avec un éditeur pour ajouter son propre lexique.">
+<meta name="claude:search" content="Application d'apprentissage du Parler Noir de Tolkien et du néo-Parler Noir (dialecte Nûrlâm), dans le style des apps de langues à leçons courtes. On suit un chemin de leçons qui serpente sur un volcan, on traduit, on assemble des phrases avec des tuiles et on associe des paires de mots, en gagnant de l'XP. Comprend le dictionnaire Nûrlâm complet classé par thème, avec recherche. Le chemin des leçons traverse dix régions illustrées du Mordor, avec orques, trolls, Nazgûl et un voyageur qui marque la leçon en cours. Avec un éditeur pour ajouter son propre lexique.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#17110f">
@@ -114,9 +114,253 @@ a{color:var(--ember2)}
 .ibox ol{padding-left:22px;margin:0 0 18px}.ibox li{margin-bottom:8px}.ibox p{color:var(--mute);margin:0 0 14px}
 .tip{background:var(--bg2);border-left:4px solid var(--ember);border-radius:8px;padding:12px 14px;margin-top:18px;color:var(--mute);font-size:16px}
 .tip b{color:var(--ink)}
+
+/* ---------- décor ---------- */
+body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed}
+.hero{min-height:clamp(260px,42vw,380px);background:#180614}
+.hero>.hpic{position:absolute;inset:0}.hpic .scene{width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(12,6,8,.85))}
+.hero>h2,.hero>p{position:relative;z-index:1}
+.hme{position:absolute;left:12%;top:16%;width:clamp(56px,9vw,90px)}
+.hwr{position:absolute;left:30%;top:24%;width:clamp(36px,5vw,56px);opacity:.9}
+.land{position:relative;border-radius:22px;overflow:hidden;margin-top:12px;border:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 340px}
+.land .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.land .path{position:relative;padding:28px 0 40px}
+.node{box-shadow:0 8px 0 #8a2414,0 12px 24px rgba(0,0,0,.45)}
+.node .lbl{background:rgba(14,8,7,.78);padding:2px 10px;border-radius:999px;color:#efe4d4}
+.node.locked{background:#3b302a;box-shadow:0 8px 0 #251c18,0 12px 24px rgba(0,0,0,.45)}
+.me{position:absolute;width:58px;height:70px;bottom:-4px;pointer-events:none;animation:bob 2.4s ease-in-out infinite}
+.me.r{left:calc(100% + 6px)}.me.l{right:calc(100% + 6px);transform:scaleX(-1)}
+@keyframes bob{50%{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.me{animation:none}}
+.region{position:relative;display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;margin-top:40px;min-height:170px;border:1px solid var(--line)}
+.rpic{position:absolute;inset:0}.rpic .scene{width:100%;height:100%;display:block}
+.region::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,6,8,.88),rgba(12,6,8,.35) 70%,transparent)}
+.rtxt{position:relative;z-index:1;padding:22px 24px;align-self:end;max-width:46ch}
+.rtxt span{font-size:14px;font-weight:700;color:#ffc59a}
+.rtxt h3{font-size:clamp(30px,4.4vw,44px);color:#fff4e6;margin:2px 0 4px}
+.rtxt p{margin:0;color:#eadbc8;font-size:16px}
+.unit{margin-top:22px}
+.unit-head{background:rgba(43,32,27,.92)}
+#lbg{position:absolute;left:0;right:0;bottom:0;height:52%;opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+#lbg .scene{width:100%;height:100%;display:block}
+.ltop,.lbody,.lfoot{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<!-- ciels et halos des dix régions -->
+<linearGradient id="sky0" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a0909"/><stop offset="1" stop-color="#c8321e"/></linearGradient>
+<linearGradient id="sky1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0c1a17"/><stop offset="1" stop-color="#5f9278"/></linearGradient>
+<linearGradient id="sky2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#240b05"/><stop offset="1" stop-color="#ff8a3a"/></linearGradient>
+<linearGradient id="sky3" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#33160a"/><stop offset="1" stop-color="#e6a23a"/></linearGradient>
+<linearGradient id="sky4" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#180614"/><stop offset="1" stop-color="#b8322a"/></linearGradient>
+<linearGradient id="sky5" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#260904"/><stop offset="1" stop-color="#ff5a1a"/></linearGradient>
+<linearGradient id="sky6" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#06120d"/><stop offset="1" stop-color="#4fb88c"/></linearGradient>
+<linearGradient id="sky7" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f0a18"/><stop offset="1" stop-color="#7a52a0"/></linearGradient>
+<linearGradient id="sky8" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1a1d23"/><stop offset="1" stop-color="#9aa0ac"/></linearGradient>
+<linearGradient id="sky9" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f1f27"/><stop offset="1" stop-color="#e0b050"/></linearGradient>
+<radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0c0" stop-opacity=".75"/><stop offset=".35" stop-color="#ffc070" stop-opacity=".3"/><stop offset="1" stop-color="#ffc070" stop-opacity="0"/></radialGradient>
+<radialGradient id="gwisp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8fff0" stop-opacity=".95"/><stop offset="1" stop-color="#9fffd0" stop-opacity="0"/></radialGradient>
+<radialGradient id="geye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#ffb04a"/><stop offset="1" stop-color="#e0442a"/></radialGradient>
+<linearGradient id="glava" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e0442a"/></linearGradient>
+<linearGradient id="gwater" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d8b060" stop-opacity=".55"/><stop offset="1" stop-color="#16303a"/></linearGradient>
+</defs>
+
+<!-- ===== Personnages (pieds en bas du cadre) ===== -->
+<symbol id="ch-me" viewBox="0 0 100 120">
+  <ellipse cx="50" cy="116" rx="26" ry="4" fill="#000" opacity=".4"/>
+  <circle cx="74" cy="20" r="16" fill="#ffd27a" opacity=".28"/>
+  <path d="M72 22 L76 116" stroke="#6b4a2a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="20" r="6" fill="#fff0b0"/>
+  <path d="M30 116 Q27 72 40 50 Q50 40 60 50 Q73 72 70 116Z" fill="#4f6e3a"/>
+  <path d="M51 46 Q63 52 70 116 L52 116Z" fill="#3a5229"/>
+  <path d="M38 54 Q37 26 50 21 Q63 26 62 54 Q50 47 38 54Z" fill="#5d7f45"/>
+  <ellipse cx="50" cy="44" rx="7" ry="8" fill="#241a12"/>
+  <path d="M40 52 Q33 82 32 114" stroke="#86a865" stroke-width="2.5" fill="none"/>
+  <circle cx="72" cy="70" r="4.5" fill="#d9b48a"/>
+  <path d="M44 116 v-8 M56 116 v-8" stroke="#2b2018" stroke-width="6"/>
+</symbol>
+
+<symbol id="ch-orc" viewBox="0 0 100 120">
+  <ellipse cx="50" cy="116" rx="28" ry="4" fill="#000" opacity=".4"/>
+  <path d="M80 6 L80 116" stroke="#5a4632" stroke-width="3.5"/>
+  <path d="M75 16 L80 0 L85 16Z" fill="#c9c2b4"/>
+  <path d="M36 116 v-16 M58 116 v-16" stroke="#2b2018" stroke-width="9"/>
+  <path d="M26 104 Q22 72 36 60 Q52 50 68 60 Q78 76 74 104Z" fill="#4a3a2a"/>
+  <path d="M52 56 Q68 60 74 104 L54 104Z" fill="#382a1e"/>
+  <path d="M30 88 h44" stroke="#2a1e15" stroke-width="5"/>
+  <path d="M66 66 Q76 68 80 80 L75 84 Q70 76 62 75Z" fill="#6f8044"/>
+  <path d="M32 50 Q18 44 16 34 Q26 38 34 44Z M60 50 Q74 44 76 34 Q66 38 58 44Z" fill="#5b6b3a"/>
+  <ellipse cx="46" cy="50" rx="16" ry="15" fill="#6f8044"/>
+  <path d="M54 37 Q62 44 62 54 Q56 62 46 65 Q56 54 54 37Z" fill="#596a35"/>
+  <path d="M32 44 q14 -8 28 0" stroke="#3a4520" stroke-width="4" fill="none"/>
+  <ellipse cx="40" cy="48" rx="3.5" ry="2.5" fill="#ffd25a"/><ellipse cx="53" cy="48" rx="3.5" ry="2.5" fill="#ffd25a"/>
+  <path d="M38 58 l2 -6 2 6z M50 58 l2 -6 2 6z" fill="#f2ead8"/>
+</symbol>
+
+<symbol id="ch-uruk" viewBox="0 0 100 120">
+  <ellipse cx="50" cy="116" rx="30" ry="4" fill="#000" opacity=".4"/>
+  <path d="M36 116 v-18 M60 116 v-18" stroke="#1e1612" stroke-width="10"/>
+  <path d="M28 102 Q26 66 40 54 Q52 46 64 54 Q76 66 72 102Z" fill="#2c2420"/>
+  <path d="M52 50 Q70 58 72 102 L54 102Z" fill="#1e1814"/>
+  <path d="M74 50 Q88 40 92 52 Q90 82 76 96 Q66 84 66 60Z" fill="#3a2a22"/>
+  <path d="M74 54 Q86 46 89 55 Q87 78 77 90 Q70 80 70 62Z" fill="#5a1a14"/>
+  <ellipse cx="79" cy="68" rx="7" ry="4" fill="url(#geye)"/><path d="M79 64 Q77 68 79 72 Q81 68 79 64Z" fill="#120608"/>
+  <path d="M34 40 Q34 24 48 22 Q62 24 62 40 L60 52 Q48 58 36 52Z" fill="#3b3430"/>
+  <path d="M38 40 h20 v6 h-20z" fill="#0c0808"/>
+  <ellipse cx="43" cy="43" rx="2.5" ry="1.6" fill="#ff6a3a"/><ellipse cx="53" cy="43" rx="2.5" ry="1.6" fill="#ff6a3a"/>
+  <path d="M22 62 L8 30" stroke="#8a8a8a" stroke-width="4" stroke-linecap="round"/><path d="M26 66 Q20 60 22 54 L30 58Z" fill="#7a6a5a"/>
+</symbol>
+
+<symbol id="ch-troll" viewBox="0 0 100 120">
+  <ellipse cx="50" cy="116" rx="36" ry="5" fill="#000" opacity=".4"/>
+  <path d="M34 116 v-20 M64 116 v-20" stroke="#4e4a40" stroke-width="15" stroke-linecap="round"/>
+  <path d="M16 100 Q8 60 30 40 Q50 28 70 40 Q92 60 84 100Z" fill="#6e6a5e"/>
+  <path d="M52 34 Q80 44 84 100 L56 100Z" fill="#55524a"/>
+  <path d="M24 96 Q50 106 76 96 L74 84 Q50 92 26 84Z" fill="#4a3a28"/>
+  <path d="M84 62 Q98 70 96 90" stroke="#6e6a5e" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M90 82 L98 30 Q100 22 92 22 L84 76Z" fill="#5a4030"/><circle cx="95" cy="28" r="7" fill="#4a3424"/>
+  <ellipse cx="50" cy="34" rx="15" ry="12" fill="#7a766a"/>
+  <path d="M36 30 q14 -7 28 0" stroke="#3e3b33" stroke-width="4" fill="none"/>
+  <circle cx="44" cy="34" r="2.2" fill="#ffcf5a"/><circle cx="56" cy="34" r="2.2" fill="#ffcf5a"/>
+  <path d="M42 42 q8 4 16 0" stroke="#3e3b33" stroke-width="3" fill="none"/>
+</symbol>
+
+<symbol id="ch-wraith" viewBox="0 0 100 120">
+  <ellipse cx="50" cy="116" rx="24" ry="4" fill="#000" opacity=".45"/>
+  <path d="M28 116 L32 108 L36 116 L42 106 L48 116 L54 106 L60 116 L66 106 L72 116 Q76 70 64 44 Q50 36 36 44 Q24 70 28 116Z" fill="#0b0809"/>
+  <path d="M52 40 Q66 46 70 112 L60 116 L54 106Z" fill="#1c1619"/>
+  <path d="M36 50 Q34 22 50 14 Q66 22 64 50 Q50 42 36 50Z" fill="#141012"/>
+  <ellipse cx="50" cy="38" rx="9" ry="11" fill="#000"/>
+  <circle cx="46" cy="38" r="1.6" fill="#cfe8ff" opacity=".85"/><circle cx="54" cy="38" r="1.6" fill="#cfe8ff" opacity=".85"/>
+  <path d="M70 62 L92 14" stroke="#b8c0c8" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M66 66 L76 58" stroke="#3a3236" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 52 Q30 80 30 112" stroke="#3a3236" stroke-width="2" fill="none"/>
+</symbol>
+
+<symbol id="ch-warg" viewBox="0 0 120 80">
+  <ellipse cx="60" cy="76" rx="46" ry="4" fill="#000" opacity=".4"/>
+  <path d="M24 76 v-20 M38 76 v-16 M82 76 v-18 M96 76 v-20" stroke="#2c2826" stroke-width="7" stroke-linecap="round"/>
+  <path d="M20 56 Q18 36 40 32 L84 30 Q100 30 104 44 Q104 58 92 60 L28 62Z" fill="#45403c"/>
+  <path d="M40 34 Q60 40 92 60 L28 62 Q22 50 40 34Z" fill="#35312e"/>
+  <path d="M20 44 Q4 40 2 24 Q12 34 22 38Z" fill="#45403c"/>
+  <path d="M86 32 Q92 14 106 16 L118 26 Q116 34 106 36 L96 44Z" fill="#504a45"/>
+  <path d="M96 18 L98 6 L104 16Z M104 18 L110 8 L110 20Z" fill="#3a3532"/>
+  <ellipse cx="104" cy="24" rx="2.6" ry="1.8" fill="#ffcf3a"/>
+  <path d="M108 32 l2 4 2 -4z M113 31 l1.5 3.5 1.5 -3.5z" fill="#f2ead8"/>
+</symbol>
+
+<symbol id="ch-spider" viewBox="0 0 140 90">
+  <ellipse cx="70" cy="86" rx="56" ry="4" fill="#000" opacity=".4"/>
+  <g stroke="#1a1220" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M58 52 Q30 20 8 84"/><path d="M60 56 Q36 36 20 86"/><path d="M62 60 Q46 50 34 86"/><path d="M64 62 Q56 60 48 86"/>
+    <path d="M82 52 Q110 20 132 84"/><path d="M80 56 Q104 36 120 86"/><path d="M78 60 Q94 50 106 86"/><path d="M76 62 Q84 60 92 86"/>
+  </g>
+  <ellipse cx="70" cy="48" rx="26" ry="20" fill="#24182c"/>
+  <path d="M70 30 Q92 34 94 50 Q86 64 70 68Z" fill="#1a1220"/>
+  <ellipse cx="70" cy="64" rx="13" ry="10" fill="#2e2036"/>
+  <circle cx="64" cy="64" r="2.6" fill="#ff4a3a"/><circle cx="76" cy="64" r="2.6" fill="#ff4a3a"/><circle cx="68" cy="60" r="1.8" fill="#ff7a5a"/><circle cx="72" cy="60" r="1.8" fill="#ff7a5a"/>
+</symbol>
+
+<symbol id="ch-beast" viewBox="0 0 200 100">
+  <path d="M100 52 Q70 10 10 18 Q40 30 46 46 Q24 46 14 58 Q50 52 82 62Z" fill="#120b10"/>
+  <path d="M100 52 Q130 10 190 18 Q160 30 154 46 Q176 46 186 58 Q150 52 118 62Z" fill="#120b10"/>
+  <path d="M84 60 Q100 46 118 60 Q120 76 104 82 Q96 92 86 98 Q92 84 86 76Z" fill="#1c1218"/>
+  <path d="M112 58 Q128 48 136 52 Q132 58 120 64Z" fill="#1c1218"/>
+  <path d="M96 52 Q100 36 104 52Z" fill="#000"/>
+</symbol>
+
+<symbol id="ch-crow" viewBox="0 0 40 20">
+  <path d="M0 8 Q10 0 20 10 Q30 0 40 8 Q30 6 20 14 Q10 6 0 8Z" fill="#0a0708"/>
+</symbol>
+
+<!-- ===== Lieux (base en bas du cadre) ===== -->
+<symbol id="lm-gate" viewBox="0 0 220 200">
+  <path d="M0 200 V120 L40 110 L70 118 V200Z M150 118 L180 110 L220 120 V200Z" fill="#1a0d0b"/>
+  <path d="M60 200 V60 L74 40 L88 60 V200Z M132 200 V60 L146 40 L160 60 V200Z" fill="#120808"/>
+  <path d="M74 40 L88 60 V200 H76Z M146 40 L160 60 V200 H148Z" fill="#241412"/>
+  <rect x="88" y="110" width="44" height="90" fill="#0c0606"/>
+  <path d="M88 110 h44 M92 110 v90 M100 110 v90 M108 110 v90 M116 110 v90 M124 110 v90" stroke="#2e1a16" stroke-width="3"/>
+  <path d="M88 110 l4 -10 4 10 4 -10 4 10 4 -10 4 10 4 -10 4 10 4 -10 4 10 4 -10 4 10" fill="none" stroke="#120808" stroke-width="4"/>
+  <rect x="70" y="80" width="6" height="10" fill="#ff8a3a"/><rect x="142" y="96" width="6" height="10" fill="#ff8a3a"/><rect x="70" y="140" width="6" height="10" fill="#ff8a3a" opacity=".7"/>
+</symbol>
+
+<symbol id="lm-tower" viewBox="0 0 160 260">
+  <circle cx="80" cy="40" r="60" fill="url(#halo)"/>
+  <path d="M40 260 L48 150 L56 146 L60 96 L68 92 L70 62 L90 62 L92 92 L100 96 L104 146 L112 150 L120 260Z" fill="#0c0608"/>
+  <path d="M80 62 L90 62 L92 92 L100 96 L104 146 L112 150 L120 260 L80 260Z" fill="#1d1014"/>
+  <path d="M68 66 Q58 44 46 26 Q62 36 74 60Z M92 66 Q102 44 114 26 Q98 36 86 60Z" fill="#0c0608"/>
+  <ellipse cx="80" cy="42" rx="18" ry="10" fill="url(#geye)"/><path d="M80 32 Q76 42 80 52 Q84 42 80 32Z" fill="#120608"/>
+  <rect x="76" y="170" width="7" height="10" rx="1" fill="#ff8a3a"/><rect x="64" y="120" width="5" height="8" fill="#ff8a3a" opacity=".8"/><rect x="92" y="210" width="5" height="8" fill="#ff8a3a" opacity=".8"/>
+</symbol>
+
+<symbol id="lm-volcano" viewBox="0 0 240 200">
+  <circle cx="132" cy="38" r="26" fill="#5a4a46" opacity=".55"/><circle cx="150" cy="18" r="20" fill="#5a4a46" opacity=".4"/><circle cx="118" cy="14" r="14" fill="#5a4a46" opacity=".35"/>
+  <path d="M0 200 L104 60 Q120 46 136 60 L240 200Z" fill="#2a120c"/>
+  <path d="M120 54 Q130 54 136 60 L240 200 L150 200Z" fill="#3b1a10"/>
+  <path d="M108 58 Q120 50 132 58 L138 86 Q126 76 124 108 Q118 84 114 120 Q110 88 100 92Z" fill="url(#glava)"/>
+  <path d="M124 108 Q130 140 118 200 L126 200 Q138 150 130 104Z" fill="#ff7a2a" opacity=".85"/>
+  <ellipse cx="120" cy="56" rx="18" ry="5" fill="#ffe08a"/>
+</symbol>
+
+<symbol id="lm-morgul" viewBox="0 0 160 240">
+  <circle cx="80" cy="40" r="50" fill="url(#gwisp)" opacity=".5"/>
+  <path d="M10 240 V180 L40 170 L60 176 V240Z M100 176 L120 170 L150 180 V240Z" fill="#0d1f19"/>
+  <path d="M58 240 V90 L66 84 V54 L80 22 L94 54 V84 L102 90 V240Z" fill="#1a3a30"/>
+  <path d="M80 22 L94 54 V84 L102 90 V240 H80Z" fill="#2a5a48"/>
+  <rect x="76" y="60" width="8" height="12" fill="#bfffe0"/><rect x="70" y="120" width="6" height="10" fill="#9fffd0" opacity=".8"/><rect x="86" y="160" width="6" height="10" fill="#9fffd0" opacity=".8"/>
+  <path d="M76 22 h8 l-4 -14z" fill="#bfffe0"/>
+</symbol>
+
+<symbol id="lm-stairs" viewBox="0 0 200 240">
+  <path d="M0 240 L40 120 L70 60 L110 40 L150 80 L200 140 V240Z" fill="#1d1428"/>
+  <path d="M110 40 L150 80 L200 140 V240 L120 240Z" fill="#2a1e3a"/>
+  <path d="M60 240 l10 -14 h10 l8 -14 h10 l8 -14 h10 l6 -14 h10 l6 -14 h10 l6 -14 h8" stroke="#3e2e52" stroke-width="5" fill="none"/>
+  <path d="M100 44 V14 L110 6 L120 14 V44Z" fill="#120c1a"/><rect x="107" y="20" width="5" height="8" fill="#ffb05a"/>
+  <g stroke="#e8e0f0" stroke-width="1" opacity=".55" fill="none">
+    <path d="M150 90 L190 130 M150 90 L200 100 M150 90 L170 150 M150 90 L130 140"/>
+    <path d="M160 100 Q170 104 178 98 M166 110 Q180 116 190 106 M172 122 Q186 128 196 116"/>
+  </g>
+</symbol>
+
+<symbol id="lm-forge" viewBox="0 0 220 180">
+  <circle cx="60" cy="40" r="40" fill="url(#halo)" opacity=".8"/><circle cx="160" cy="54" r="34" fill="url(#halo)" opacity=".7"/>
+  <path d="M0 180 V110 L60 96 L120 106 L220 100 V180Z" fill="#1a0c08"/>
+  <path d="M48 110 V40 h24 V110Z M150 110 V56 h20 V110Z" fill="#120806"/>
+  <path d="M50 40 q10 -16 20 0 q-4 -10 -10 -22 q-6 12 -10 22z" fill="#ffb04a"/><path d="M152 56 q8 -14 16 0 q-3 -9 -8 -18 q-5 9 -8 18z" fill="#ffb04a"/>
+  <rect x="86" y="130" width="40" height="22" rx="4" fill="#ff7a2a"/><rect x="92" y="136" width="28" height="10" rx="3" fill="#ffd27a"/>
+</symbol>
+
+<symbol id="lm-camp" viewBox="0 0 240 140">
+  <path d="M10 140 L50 70 L90 140Z M120 140 L160 60 L200 140Z" fill="#3a2414"/>
+  <path d="M50 70 L90 140 H60Z M160 60 L200 140 H170Z" fill="#26170c"/>
+  <path d="M46 140 L50 112 L54 140Z M156 140 L160 104 L164 140Z" fill="#120806"/>
+  <path d="M100 140 q-10 -20 0 -34 q2 12 8 14 q4 -14 -2 -26 q18 16 6 46z" fill="#ffb04a"/>
+  <path d="M86 140 L120 132 M90 132 L118 140" stroke="#2a1a10" stroke-width="5"/>
+  <path d="M220 140 V40" stroke="#2a1a10" stroke-width="4"/><path d="M220 42 L196 50 L220 60Z" fill="#8a1c14"/>
+</symbol>
+
+<symbol id="lm-peaks" viewBox="0 0 260 180">
+  <path d="M0 180 L60 50 L90 90 L140 20 L190 80 L220 50 L260 120 V180Z" fill="#3a3e47"/>
+  <path d="M60 50 L74 72 L66 70 L56 78Z M140 20 L158 46 L146 42 L136 52 L128 40Z M220 50 L232 70 L222 68Z" fill="#c4c8d0"/>
+  <path d="M140 20 L190 80 L220 50 L260 120 V180 H150Z" fill="#2b2e35"/>
+</symbol>
+
+<symbol id="lm-marsh" viewBox="0 0 220 160">
+  <path d="M60 160 V90 Q58 70 44 54 M60 100 Q72 80 90 74 M60 120 Q48 108 34 106" stroke="#1a2a24" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="120" cy="150" rx="70" ry="8" fill="#9fdcc0" opacity=".25"/>
+  <ellipse cx="40" cy="152" rx="40" ry="6" fill="#9fdcc0" opacity=".2"/>
+  <path d="M150 160 v-26 M156 160 v-34 M162 160 v-22 M10 160 v-24 M16 160 v-30" stroke="#1e3a30" stroke-width="3"/>
+</symbol>
+
+<symbol id="lm-sea" viewBox="0 0 260 120">
+  <path d="M0 120 V60 Q130 46 260 60 V120Z" fill="url(#gwater)"/>
+  <path d="M20 74 q20 -6 40 0 M90 70 q24 -6 48 0 M170 76 q20 -6 40 0 M50 90 q24 -6 48 0 M150 94 q24 -6 48 0" stroke="#e8c070" stroke-width="2" opacity=".5" fill="none"/>
+  <path d="M200 60 l10 -18 l10 18z M218 60 l8 -12 l8 12z" fill="#1a2328"/>
+</symbol>
+</svg>
 <header><div class="wrap">
   <h1>Parler <span>Noir</span></h1>
   <div class="stat" title="Série de jours"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#ff7a4d"/></svg><span id="streak">0</span></div>
@@ -128,18 +372,7 @@ a{color:var(--ember2)}
 <div class="wrap"><main>
   <div>
     <div class="hero">
-      <svg class="mtn" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs><linearGradient id="lava" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb05a"/><stop offset="1" stop-color="#e0442a"/></linearGradient>
-        <radialGradient id="glow" cx=".72" cy=".25" r=".5"><stop offset="0" stop-color="#ff5a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient></defs>
-        <rect width="800" height="260" fill="url(#glow)"/>
-        <path d="M0 210 C120 170 200 190 300 160 S460 180 520 150 680 170 800 140 V260 H0z" fill="#2a1a15"/>
-        <path d="M430 260 L560 70 Q575 52 590 70 L740 260z" fill="#1d1310"/>
-        <path d="M575 60 Q585 52 594 64 L640 140 Q610 120 595 150 Q585 110 560 130z" fill="#2e1d17"/>
-        <path d="M570 70 Q582 60 592 70 Q600 110 612 150 Q590 130 586 170 Q578 120 566 140 Q574 100 570 70z" fill="url(#lava)"/>
-        <path d="M120 260 V120 L132 96 L144 120 V260z M108 118 h48 v8 h-48z" fill="#120c0a"/>
-        <ellipse cx="132" cy="92" rx="10" ry="5" fill="#ff7a4d"/><circle cx="132" cy="92" r="2.6" fill="#17110f"/>
-        <path d="M0 240 C200 220 300 236 420 226 S650 236 800 222 V260 H0z" fill="#120c0a"/>
-      </svg>
+      <div class="hpic" id="hpic"></div>
       <h2>Ash nazg durbatulûk</h2>
       <p>Un anneau pour les gouverner tous. Apprends le Parler Noir de Tolkien, puis le Nûrlâm de la Black Speech School : pronoms, corps, monde, verbes et temps, une leçon à la fois.</p>
     </div>
@@ -181,6 +414,7 @@ a{color:var(--ember2)}
 </div>
 
 <div id="lesson" role="dialog" aria-modal="true" aria-label="Leçon">
+  <div id="lbg" aria-hidden="true"></div>
   <div class="ltop"><button class="x" id="quit" aria-label="Quitter la leçon">×</button><div class="bar"><i id="lbar" style="width:0"></i></div><div class="stat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#e0442a"/></svg><span id="lhearts">5</span></div></div>
   <div class="lbody"><div class="in" id="stage"></div></div>
   <div class="lfoot" id="foot"><div class="in"><div class="fb" id="fb"></div><button class="btn" id="check" disabled>Vérifier</button></div></div>
@@ -277,6 +511,61 @@ function units(){
   return UCACHE=u.concat(DUNITS);
 }
 
+// ---------- Décor : le voyage à travers le Mordor ----------
+const REG=[
+  {n:'La Porte Noire',d:'Le Morannon garde l\'entrée du Mordor. Ses tours te regardent passer.',c:['#4a1c18','#2a1311','#160c0a'],lm:'gate',ch:['orc','uruk','troll'],fx:'ember',fly:'crow'},
+  {n:'Les Marais des Morts',d:'Des lueurs pâles dansent sur l\'eau. Ne les suis pas.',c:['#24413a','#18302a','#0e1d19'],lm:'marsh',ch:['orc','wraith','warg'],fx:'wisp',fly:'crow'},
+  {n:'Udûn',d:'Une vallée de forges, au pied des Montagnes de l\'Ombre.',c:['#3a1a10','#24120c','#140a07'],lm:'forge',ch:['uruk','orc','warg'],fx:'ember',fly:''},
+  {n:'Le plateau de Gorgoroth',d:'Une plaine de cendre, de camps et de fumées.',c:['#5a3218','#3a2010','#20130b'],lm:'camp',ch:['orc','troll','warg'],fx:'ash',fly:'crow'},
+  {n:'Barad-dûr',d:'La Tour sombre. L\'Œil ne dort jamais.',c:['#2a1020','#1a0b14','#0d070a'],lm:'tower',ch:['wraith','uruk','troll'],fx:'ember',fly:'beast'},
+  {n:'Orodruin',d:'La Montagne du Destin crache son feu. La lave coule à tes pieds.',c:['#4a1608','#2a0d06','#150806'],lm:'volcano',ch:['orc','troll','uruk'],fx:'ember',fly:'beast'},
+  {n:'Minas Morgul',d:'La tour de la sorcellerie luit d\'une lumière froide.',c:['#123026','#0c201a','#07130f'],lm:'morgul',ch:['wraith','orc','warg'],fx:'wisp',fly:'beast'},
+  {n:'Cirith Ungol',d:'L\'escalier vers le col de l\'Araignée. Attention aux toiles.',c:['#271c38','#1a1326','#0e0a16'],lm:'stairs',ch:['spider','orc','uruk'],fx:'web',fly:''},
+  {n:'Les Monts de Cendre',d:'Les Ered Lithui, gris et glacés, au nord du Mordor.',c:['#3b3f48','#272a31','#15171b'],lm:'peaks',ch:['warg','troll','orc'],fx:'ash',fly:'crow'},
+  {n:'La mer de Núrnen',d:'Au sud, les champs d\'esclaves et une mer amère.',c:['#2a3a40','#1a2a2f','#10191c'],lm:'sea',ch:['orc','uruk','warg'],fx:'ash',fly:'crow'}
+];
+const CH={orc:[100,120],uruk:[100,120],troll:[100,120],wraith:[100,120],warg:[120,80],spider:[140,90],me:[100,120]};
+const LM={gate:[220,200],tower:[160,260],volcano:[240,200],morgul:[160,240],stairs:[200,240],forge:[220,180],camp:[240,140],peaks:[260,180],marsh:[220,160],sea:[260,120]};
+const UNITS_PER_REGION=21;
+const regionOf=ui=>Math.min(REG.length-1,Math.floor(ui/UNITS_PER_REGION));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ridge(r,y,amp,n,W){let d=`M0 ${y}`;for(let i=1;i<=n;i++){const x=W*i/n, yy=y-amp*(.3+r()*.7)*(i%2?1:.45);d+=` L${x.toFixed(0)} ${yy.toFixed(0)}`}return d+` V400 H0Z`}
+const useCh=(k,x,yBottom,h,flip)=>{const [w0,h0]=CH[k],w=h*w0/h0;return `<use href="#ch-${k}" x="${(flip?-x-w:x).toFixed(0)}" y="${(yBottom-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h}"${flip?' transform="scale(-1 1)"':''}/>`};
+// Un tableau : ciel, montagnes, lieu, sol, sentier, personnages et effets.
+function scene(ui,ri,opt={}){
+  const R=REG[ri], r=rng(ui*7919+ri*131+3), W=800, H=360, side=ui%2;
+  let s=`<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#sky${ri})"/>`;
+  s+=`<circle cx="${side?170:630}" cy="${80+r()*30}" r="170" fill="url(#halo)" opacity=".55"/>`;
+  if(R.fly==='crow') for(let i=0;i<4;i++) s+=`<use href="#ch-crow" x="${(260+r()*300).toFixed(0)}" y="${(30+r()*60).toFixed(0)}" width="${16+r()*10|0}" height="9"/>`;
+  if(R.fly==='beast'&&ui%3===0) s+=`<use href="#ch-beast" x="${side?470:180}" y="${24+r()*20|0}" width="150" height="75"/>`;
+  s+=`<path d="${ridge(r,170,70,10,W)}" fill="${R.c[0]}"/>`;
+  const [lw,lh]=LM[R.lm], h=R.lm==='sea'||R.lm==='camp'?110:R.lm==='marsh'?130:210, w=h*lw/lh;
+  const lx=opt.lmX!=null?opt.lmX:side?430+r()*40:370-w-r()*40;
+  s+=`<use href="#lm-${R.lm}" x="${lx.toFixed(0)}" y="${(H-70-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h}"/>`;
+  s+=`<path d="${ridge(r,268,26,8,W)}" fill="${R.c[1]}"/>`;
+  s+=`<path d="M0 ${H-60} Q200 ${H-80} 400 ${H-62} T800 ${H-66} V${H} H0Z" fill="${R.c[2]}"/>`;
+  if(ri===5) s+=`<path d="M60 ${H-30} q60 -14 120 -4 t130 -10 M520 ${H-20} q70 -16 140 -2 t120 -8" stroke="#ff7a2a" stroke-width="3" fill="none" opacity=".8"/>`;
+  if(!opt.noPath) s+=`<path d="M400 ${H} C330 300 470 250 400 200 S330 100 400 0" stroke="#f2dcc0" stroke-opacity=".16" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M400 ${H} C330 300 470 250 400 200 S330 100 400 0" stroke="#f2dcc0" stroke-opacity=".22" stroke-width="3" stroke-dasharray="2 16" fill="none" stroke-linecap="round"/>`;
+  const cs=R.ch, a=cs[ui%cs.length], b=cs[(ui+1)%cs.length];
+  if(!opt.noChars){
+    s+=useCh(a,232,H-26,a==='troll'?96:a==='spider'||a==='warg'?54:80,false);
+    if(ui%2===0) s+=useCh(b,500,H-30,b==='troll'?92:b==='spider'||b==='warg'?50:76,true);
+  }
+  const fx=R.fx;
+  for(let i=0;i<14;i++){const x=(r()*W).toFixed(0),y=(r()*H*.8).toFixed(0);
+    if(fx==='ember') s+=`<circle cx="${x}" cy="${y}" r="${(1+r()*2).toFixed(1)}" fill="#ffb04a" opacity="${(.4+r()*.5).toFixed(2)}"/>`;
+    else if(fx==='wisp'&&i<6) s+=`<circle cx="${x}" cy="${(H-90+r()*50).toFixed(0)}" r="${(6+r()*6).toFixed(0)}" fill="url(#gwisp)"/>`;
+    else if(fx==='ash') s+=`<circle cx="${x}" cy="${y}" r="${(1+r()*1.6).toFixed(1)}" fill="#e8e0d8" opacity="${(.25+r()*.35).toFixed(2)}"/>`;
+    else if(fx==='web'&&i<2) s+=`<g stroke="#efe6f6" stroke-opacity=".35" stroke-width="1.2" fill="none" transform="translate(${i?W-120:20} ${20+r()*40|0})"><path d="M0 0 L100 0 M0 0 L0 100 M0 0 L80 80 M0 0 L95 45 M0 0 L45 95"/><path d="M30 0 Q24 24 0 30 M60 0 Q50 50 0 60 M90 0 Q76 76 0 90"/></g>`;
+  }
+  return s+'</svg>';
+}
+function regionCard(ri){
+  const R=REG[ri];
+  return `<div class="region"><div class="rpic">${scene(ri*UNITS_PER_REGION+1,ri,{noPath:true})}</div><div class="rtxt"><span>Région ${ri+1} sur ${REG.length}</span><h3>${esc(R.n)}</h3><p>${esc(R.d)}</p></div></div>`;
+}
+
 // ---------- Rendu de la carte ----------
 function unlocked(ui,li){
   if(ui===0&&li===0) return true;
@@ -295,15 +584,18 @@ function render(){
       if(ok&&!d&&!curSet){cls+=' cur';curSet=true}
       const off=[0,-70,70][li%3];
       const icon=d?ICON.done:ok?(li===LESSONS_PER_UNIT-1?ICON.eye:ICON.star):ICON.lock;
-      return `<button class="${cls}" style="translate:${off}px" data-u="${ui}" data-l="${li}" ${ok?'':'aria-disabled="true"'} aria-label="${esc(u.title)}, leçon ${li+1}${d?', terminée':ok?'':', verrouillée'}">${icon}<span class="lbl">Leçon ${li+1}</span></button>`;
+      const me=cls.includes(' cur')?`<svg class="me ${off>0?'l':'r'}" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg>`:'';
+      return `<button class="${cls}" style="translate:${off}px" data-u="${ui}" data-l="${li}" ${ok?'':'aria-disabled="true"'} aria-label="${esc(u.title)}, leçon ${li+1}${d?', terminée':ok?'':', verrouillée'}${me?', tu es ici':''}">${icon}<span class="lbl">Leçon ${li+1}</span>${me}</button>`;
     }).join('');
     const head=(u.id==='d:'+Object.keys(CATS).find(c=>DUNITS.some(x=>x.cat===c))+':0'?`<h2 class="sec big" id="dico">Dictionnaire complet — ${DICT.length} mots</h2><p class="small">Toutes les entrées du dictionnaire Nûrlâm de la Black Speech School, classées par thème. La première unité de chaque thème est ouverte.</p><div class="chips">${[...new Set(DUNITS.map(x=>x.cat))].map(c=>`<button class="chip" data-cat="${c}">${esc(CATS[c])}</button>`).join('')}</div>`:'')
       +(u.sec?`<h2 class="sec"${u.cat?` id="cat-${u.cat}"`:''}>${esc(u.sec)}</h2>`:'');
-    return head+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="path">${nodes}</div></section>`;
+    const ri=regionOf(ui), newReg=ui===0||ri!==regionOf(ui-1);
+    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${scene(ui,ri)}<div class="path">${nodes}</div></div></section>`;
   }).join('');
   drawLex();
   if($('custom').value===''&&S.custom) $('custom').value=S.custom;
 }
+$('hpic').innerHTML=scene(5,4,{noPath:true,noChars:true,lmX:440})+`<svg class="hme" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg><svg class="hwr" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-wraith"/></svg>`;
 function drawLex(){
   const q=norm($('lexq').value||'');
   const all=DICT.length?DICT.map(o=>[o.w,o.f,o.en]):units().flatMap(u=>u.words);
@@ -354,6 +646,7 @@ function makeQuestions(ui,li){
 // ---------- Moteur de leçon ----------
 let L=null;
 function start(ui,li){
+  $('lbg').innerHTML=scene(ui,regionOf(ui),{noPath:true});
   L={ui,li,qs:makeQuestions(ui,li),i:0,hearts:5,errors:0,state:'ask',sel:null};
   $('lesson').classList.add('on'); document.body.style.overflow='hidden';
   showQ(true);
