@@ -29,7 +29,7 @@ jobs:
       - name: Copier l'app web dans le projet
         run: |
           mkdir -p www
-          cp -r ../index.html ../words.json ../manifest.webmanifest ../sw.js ../fonts ../icons www/
+          cp -r ../index.html ../words.json ../manifest.webmanifest ../sw.js ../fonts ../icons ../images www/
 
       - name: Installer Capacitor
         run: npm install --no-audit --no-fund

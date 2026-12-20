@@ -125,6 +125,10 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 .hwr{position:absolute;left:30%;top:24%;width:clamp(36px,5vw,56px);opacity:.9}
 .land{position:relative;border-radius:22px;overflow:hidden;margin-top:12px;border:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 340px}
 .land .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.land .pic{filter:brightness(.62) saturate(.95)}
+.land::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(12,6,8,.35),transparent 30%,transparent 70%,rgba(12,6,8,.55));pointer-events:none}
+.land .scene.ov{z-index:0}
 .land .path{position:relative;padding:28px 0 40px}
 .node{box-shadow:0 8px 0 #8a2414,0 12px 24px rgba(0,0,0,.45)}
 .node .lbl{background:rgba(14,8,7,.78);padding:2px 10px;border-radius:999px;color:#efe4d4}
@@ -133,9 +137,9 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 .me.r{left:calc(100% + 6px)}.me.l{right:calc(100% + 6px);transform:scaleX(-1)}
 @keyframes bob{50%{translate:0 -5px}}
 @media(prefers-reduced-motion:reduce){.me{animation:none}}
-.region{position:relative;display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;margin-top:40px;min-height:170px;border:1px solid var(--line)}
+.region{position:relative;display:grid;grid-template-columns:minmax(0,1fr);border-radius:22px;overflow:hidden;margin-top:40px;min-height:clamp(230px,48vw,420px);border:1px solid var(--line)}
 .rpic{position:absolute;inset:0}.rpic .scene{width:100%;height:100%;display:block}
-.region::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,6,8,.88),rgba(12,6,8,.35) 70%,transparent)}
+.region::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(12,6,8,.9))}
 .rtxt{position:relative;z-index:1;padding:22px 24px;align-self:end;max-width:46ch}
 .rtxt span{font-size:14px;font-weight:700;color:#ffc59a}
 .rtxt h3{font-size:clamp(30px,4.4vw,44px);color:#fff4e6;margin:2px 0 4px}
@@ -143,7 +147,7 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 .unit{margin-top:22px}
 .unit-head{background:rgba(43,32,27,.92)}
 #lbg{position:absolute;left:0;right:0;bottom:0;height:52%;opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
-#lbg .scene{width:100%;height:100%;display:block}
+#lbg .scene,#lbg .pic{width:100%;height:100%;display:block}
 .ltop,.lbody,.lfoot{position:relative;z-index:1}
 </style>
 </head>
@@ -527,6 +531,8 @@ const REG=[
 const CH={orc:[100,120],uruk:[100,120],troll:[100,120],wraith:[100,120],warg:[120,80],spider:[140,90],me:[100,120]};
 const LM={gate:[220,200],tower:[160,260],volcano:[240,200],morgul:[160,240],stairs:[200,240],forge:[220,180],camp:[240,140],peaks:[260,180],marsh:[220,160],sea:[260,120]};
 const UNITS_PER_REGION=21;
+// Peintures des 10 régions (images/r1.webp … r10.webp)
+const pic=(ri,cls='pic',pos)=>`<img class="${cls}" src="images/r${ri+1}.webp" alt="" loading="${cls==='pic'&&pos==='50% 45%'?'eager':'lazy'}" decoding="async"${pos?` style="object-position:${pos}"`:''}>`;
 const regionOf=ui=>Math.min(REG.length-1,Math.floor(ui/UNITS_PER_REGION));
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function ridge(r,y,amp,n,W){let d=`M0 ${y}`;for(let i=1;i<=n;i++){const x=W*i/n, yy=y-amp*(.3+r()*.7)*(i%2?1:.45);d+=` L${x.toFixed(0)} ${yy.toFixed(0)}`}return d+` V400 H0Z`}
@@ -535,6 +541,8 @@ const useCh=(k,x,yBottom,h,flip)=>{const [w0,h0]=CH[k],w=h*w0/h0;return `<use hr
 function scene(ui,ri,opt={}){
   const R=REG[ri], r=rng(ui*7919+ri*131+3), W=800, H=360, side=ui%2;
   let s=`<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`;
+  if(opt.overlay){s=s.replace('class="scene"','class="scene ov"')}
+  if(!opt.overlay){
   s+=`<rect width="${W}" height="${H}" fill="url(#sky${ri})"/>`;
   s+=`<circle cx="${side?170:630}" cy="${80+r()*30}" r="170" fill="url(#halo)" opacity=".55"/>`;
   if(R.fly==='crow') for(let i=0;i<4;i++) s+=`<use href="#ch-crow" x="${(260+r()*300).toFixed(0)}" y="${(30+r()*60).toFixed(0)}" width="${16+r()*10|0}" height="9"/>`;
@@ -545,7 +553,8 @@ function scene(ui,ri,opt={}){
   s+=`<use href="#lm-${R.lm}" x="${lx.toFixed(0)}" y="${(H-70-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h}"/>`;
   s+=`<path d="${ridge(r,268,26,8,W)}" fill="${R.c[1]}"/>`;
   s+=`<path d="M0 ${H-60} Q200 ${H-80} 400 ${H-62} T800 ${H-66} V${H} H0Z" fill="${R.c[2]}"/>`;
-  if(ri===5) s+=`<path d="M60 ${H-30} q60 -14 120 -4 t130 -10 M520 ${H-20} q70 -16 140 -2 t120 -8" stroke="#ff7a2a" stroke-width="3" fill="none" opacity=".8"/>`;
+  }
+  if(ri===5&&!opt.overlay) s+=`<path d="M60 ${H-30} q60 -14 120 -4 t130 -10 M520 ${H-20} q70 -16 140 -2 t120 -8" stroke="#ff7a2a" stroke-width="3" fill="none" opacity=".8"/>`;
   if(!opt.noPath) s+=`<path d="M400 ${H} C330 300 470 250 400 200 S330 100 400 0" stroke="#f2dcc0" stroke-opacity=".16" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M400 ${H} C330 300 470 250 400 200 S330 100 400 0" stroke="#f2dcc0" stroke-opacity=".22" stroke-width="3" stroke-dasharray="2 16" fill="none" stroke-linecap="round"/>`;
   const cs=R.ch, a=cs[ui%cs.length], b=cs[(ui+1)%cs.length];
   if(!opt.noChars){
@@ -563,7 +572,7 @@ function scene(ui,ri,opt={}){
 }
 function regionCard(ri){
   const R=REG[ri];
-  return `<div class="region"><div class="rpic">${scene(ri*UNITS_PER_REGION+1,ri,{noPath:true})}</div><div class="rtxt"><span>Région ${ri+1} sur ${REG.length}</span><h3>${esc(R.n)}</h3><p>${esc(R.d)}</p></div></div>`;
+  return `<div class="region"><div class="rpic">${pic(ri)}</div><div class="rtxt"><span>Région ${ri+1} sur ${REG.length}</span><h3>${esc(R.n)}</h3><p>${esc(R.d)}</p></div></div>`;
 }
 
 // ---------- Rendu de la carte ----------
@@ -590,12 +599,12 @@ function render(){
     const head=(u.id==='d:'+Object.keys(CATS).find(c=>DUNITS.some(x=>x.cat===c))+':0'?`<h2 class="sec big" id="dico">Dictionnaire complet — ${DICT.length} mots</h2><p class="small">Toutes les entrées du dictionnaire Nûrlâm de la Black Speech School, classées par thème. La première unité de chaque thème est ouverte.</p><div class="chips">${[...new Set(DUNITS.map(x=>x.cat))].map(c=>`<button class="chip" data-cat="${c}">${esc(CATS[c])}</button>`).join('')}</div>`:'')
       +(u.sec?`<h2 class="sec"${u.cat?` id="cat-${u.cat}"`:''}>${esc(u.sec)}</h2>`:'');
     const ri=regionOf(ui), newReg=ui===0||ri!==regionOf(ui-1);
-    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${scene(ui,ri)}<div class="path">${nodes}</div></div></section>`;
+    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri,'pic',['50% 50%','30% 60%','70% 40%','50% 80%','20% 40%','80% 70%'][ui%6])}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`;
   }).join('');
   drawLex();
   if($('custom').value===''&&S.custom) $('custom').value=S.custom;
 }
-$('hpic').innerHTML=scene(5,4,{noPath:true,noChars:true,lmX:440})+`<svg class="hme" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg><svg class="hwr" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-wraith"/></svg>`;
+$('hpic').innerHTML=pic(0,'pic','50% 45%')+`<svg class="hme" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg><svg class="hwr" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-wraith"/></svg>`;
 function drawLex(){
   const q=norm($('lexq').value||'');
   const all=DICT.length?DICT.map(o=>[o.w,o.f,o.en]):units().flatMap(u=>u.words);
@@ -646,7 +655,7 @@ function makeQuestions(ui,li){
 // ---------- Moteur de leçon ----------
 let L=null;
 function start(ui,li){
-  $('lbg').innerHTML=scene(ui,regionOf(ui),{noPath:true});
+  $('lbg').innerHTML=pic(regionOf(ui));
   L={ui,li,qs:makeQuestions(ui,li),i:0,hearts:5,errors:0,state:'ask',sel:null};
   $('lesson').classList.add('on'); document.body.style.overflow='hidden';
   showQ(true);
