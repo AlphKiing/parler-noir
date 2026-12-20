@@ -15,6 +15,7 @@ def senses(f):
     f = re.sub(r'\([^)]*\)', '', f)
     return [s.strip(' !').lower() for s in re.split(r'[,;/]', f) if s.strip(' !')]
 idx = {}
+out, bad = {}, []
 for o in d:
     if not teach(o): continue
     for i, s in enumerate(senses(o['f'])):
@@ -23,11 +24,11 @@ for o in d:
 def res(fr):
     if fr in idx: return sorted(idx[fr], key=lambda t: (t[0], t[1]))[0][2]['w']
     if fr in BR: return BR[fr][0]
+    if fr in out: return out[fr][1]   # mot déjà construit plus haut dans le fichier
     return None
 SUF = {'urm': ('n', 'nom abstrait'), 'al': ('n', 'celui qui'), 'amb': ('n', 'lieu'),
        'ûrz': ('adj', 'adjectif'), 'arz': ('adv', 'adverbe'), 'niz': ('n', 'féminin')}
 root = lambda w: w.strip('-')
-out, bad = {}, []
 for line in open('tools/bridge_build.txt', encoding='utf-8'):
     line = line.strip()
     if not line or line.startswith('#'): continue

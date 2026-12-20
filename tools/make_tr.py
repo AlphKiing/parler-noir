@@ -152,6 +152,7 @@ for l, v in verbs.items():
     out['v'][l] = [v.get(s, '') for s in SLOTS]
 for l, e in nouns.items():
     g = FIXG.get(l) or (max(e['g'], key=e['g'].get) if e['g'] else None)
+    if not g and l in X: g = 'm'
     if not g: continue
     pl = {'œil': 'yeux', 'ciel': 'cieux'}.get(l) or e['pl'].get(g) or e['pl'].get('') or (l if l[-1] in 'sxz' else l + 's')
     out['n'][l] = [g, pl]

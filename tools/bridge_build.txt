@@ -843,3 +843,57 @@ abuser==abuser
 renvoyer==renvoyer
 enfantin=enfant+ûrz
 maternel=mère+ûrz
+# --- 3e passe : vocabulaire de guerre et de loyauté
+fidélité=nar+trahison
+loyauté=nar+trahison
+légion==armée
+légionnaire=armée+al
+garnison=tour+armée
+vassal==serviteur
+allégeance=obéir+urm
+obéissance=obéir+urm
+obéissant=obéir+ûrz
+serment=jurer+urm
+traîtrise==trahison
+traître=trahir+al
+révolte=se rebeller+urm
+rébellion=se rebeller+urm
+rebelle=se rebeller+al
+conquête=conquérir+urm
+conquérant=conquérir+al
+lâche=peur+al
+lâcheté=peur+urm
+vengeance=venger+urm
+rempart==mur
+muraille==mur
+donjon==tour
+dragon==serpent
+chevaucheur=chevaucher+al
+pillage=piller+urm
+pillard=piller+al
+massacre=massacrer+urm
+carnage=massacrer+urm
+captif==prisonnier
+capture=capturer+urm
+tortionnaire=crucifier+al
+bourreau=crucifier+al
+cruauté=cruel+urm
+discipline==règle
+punition=punir+urm
+châtiment=punir+urm
+déserteur=fuir+al
+désertion=fuir+urm
+meute=loup+bande
+alliance=ami+urm
+rival==adversaire
+fraternité=frère+urm
+héroïque=héros+ûrz
+perfide=trahir+ûrz
+perfidie==trahison
+fidèle=nar+perfide
+loyal=nar+perfide
+conspiration==complot
+conspirateur=complot+al
+cor==corne
+catapulte=lancer+outil
+embuscade=cacher+urm

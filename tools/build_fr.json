@@ -2372,6 +2372,11 @@
 "sharzash",
 "spécial"
 ],
+"meilleur": [
+"m",
+"makar",
+"mieux"
+],
 "tellement": [
 "m",
 "sharz",
@@ -2509,6 +2514,11 @@
 "yal",
 "même"
 ],
+"modèle": [
+"m",
+"tan",
+"exemple"
+],
 "marchand": [
 "c",
 "draugal",
@@ -2571,6 +2581,11 @@
 "m",
 "gâshrak",
 "livre"
+],
+"renfort": [
+"m",
+"bhokurm",
+"aide"
 ],
 "visible": [
 "c",
@@ -2653,6 +2668,11 @@
 "samd",
 "raison"
 ],
+"envier": [
+"m",
+"ghîr-",
+"envie"
+],
 "proposition": [
 "c",
 "thrâhurm",
@@ -2670,10 +2690,20 @@
 "mudh-",
 "troubler"
 ],
+"nécessité": [
+"m",
+"pon",
+"besoin"
+],
 "immédiat": [
 "m",
 "pogh",
 "immédiatement"
+],
+"plaie": [
+"m",
+"rulurm",
+"blessure"
 ],
 "basculer": [
 "m",
@@ -2684,6 +2714,11 @@
 "m",
 "hîs",
 "rapide"
+],
+"analyse": [
+"m",
+"tuglurm",
+"examen"
 ],
 "enfantin": [
 "c",
@@ -2696,5 +2731,310 @@
 "kranknizûrz",
 "krankniz « mère » + -ûrz (adjectif)",
 "adj"
+],
+"fidélité": [
+"c",
+"narfûrthurm",
+"nar- (contraire) + fûrthurm « trahison »",
+"adj"
+],
+"loyauté": [
+"c",
+"narfûrthurm",
+"nar- (contraire) + fûrthurm « trahison »",
+"adj"
+],
+"légion": [
+"m",
+"khoth",
+"armée"
+],
+"légionnaire": [
+"c",
+"khothal",
+"khoth « armée » + -al (celui qui)",
+"n"
+],
+"garnison": [
+"c",
+"lugkhoth",
+"lug « tour » + khoth « armée » (mot composé)",
+"n"
+],
+"vassal": [
+"m",
+"snaga",
+"serviteur"
+],
+"allégeance": [
+"c",
+"bûrturm",
+"bûrt « obéir » + -urm (nom abstrait)",
+"n"
+],
+"obéissance": [
+"c",
+"bûrturm",
+"bûrt « obéir » + -urm (nom abstrait)",
+"n"
+],
+"obéissant": [
+"c",
+"bûrtûrz",
+"bûrt « obéir » + -ûrz (adjectif)",
+"adj"
+],
+"serment": [
+"c",
+"gazdurm",
+"gazd « jurer » + -urm (nom abstrait)",
+"n"
+],
+"traîtrise": [
+"m",
+"fûrthurm",
+"trahison"
+],
+"traître": [
+"c",
+"fûrthal",
+"fûrth « trahir » + -al (celui qui)",
+"n"
+],
+"révolte": [
+"c",
+"shadmurm",
+"shadm « se rebeller » + -urm (nom abstrait)",
+"n"
+],
+"rébellion": [
+"c",
+"shadmurm",
+"shadm « se rebeller » + -urm (nom abstrait)",
+"n"
+],
+"rebelle": [
+"c",
+"shadmal",
+"shadm « se rebeller » + -al (celui qui)",
+"n"
+],
+"conquête": [
+"c",
+"paikurm",
+"paik « conquérir » + -urm (nom abstrait)",
+"n"
+],
+"conquérant": [
+"c",
+"paikal",
+"paik « conquérir » + -al (celui qui)",
+"n"
+],
+"lâche": [
+"c",
+"ufural",
+"ufur « peur » + -al (celui qui)",
+"n"
+],
+"lâcheté": [
+"c",
+"ufururm",
+"ufur « peur » + -urm (nom abstrait)",
+"n"
+],
+"vengeance": [
+"c",
+"grûthurm",
+"grûth « venger » + -urm (nom abstrait)",
+"n"
+],
+"rempart": [
+"m",
+"ramz",
+"mur"
+],
+"muraille": [
+"m",
+"ramz",
+"mur"
+],
+"donjon": [
+"m",
+"lug",
+"tour"
+],
+"dragon": [
+"m",
+"lûg",
+"serpent"
+],
+"chevaucheur": [
+"c",
+"bamal",
+"bam « chevaucher » + -al (celui qui)",
+"n"
+],
+"pillage": [
+"c",
+"lîzdurm",
+"lîzd « piller » + -urm (nom abstrait)",
+"n"
+],
+"pillard": [
+"c",
+"lîzdal",
+"lîzd « piller » + -al (celui qui)",
+"n"
+],
+"massacre": [
+"c",
+"fakhturm",
+"fakht « massacrer » + -urm (nom abstrait)",
+"n"
+],
+"carnage": [
+"c",
+"fakhturm",
+"fakht « massacrer » + -urm (nom abstrait)",
+"n"
+],
+"captif": [
+"m",
+"glûr",
+"prisonnier"
+],
+"capture": [
+"c",
+"dikurm",
+"dik « capturer » + -urm (nom abstrait)",
+"n"
+],
+"tortionnaire": [
+"c",
+"balgal",
+"balg « crucifier » + -al (celui qui)",
+"n"
+],
+"bourreau": [
+"c",
+"balgal",
+"balg « crucifier » + -al (celui qui)",
+"n"
+],
+"cruauté": [
+"c",
+"bolurm",
+"bol « cruel » + -urm (nom abstrait)",
+"n"
+],
+"discipline": [
+"m",
+"mogsh",
+"règle"
+],
+"punition": [
+"c",
+"danghurm",
+"dangh « punir » + -urm (nom abstrait)",
+"n"
+],
+"châtiment": [
+"c",
+"danghurm",
+"dangh « punir » + -urm (nom abstrait)",
+"n"
+],
+"déserteur": [
+"c",
+"irzal",
+"irz « fuir » + -al (celui qui)",
+"n"
+],
+"désertion": [
+"c",
+"irzurm",
+"irz « fuir » + -urm (nom abstrait)",
+"n"
+],
+"meute": [
+"c",
+"harglurg",
+"harg « loup » + lurg « bande » (mot composé)",
+"n"
+],
+"alliance": [
+"c",
+"shaukurm",
+"shauk « ami » + -urm (nom abstrait)",
+"n"
+],
+"rival": [
+"m",
+"kuth",
+"adversaire"
+],
+"fraternité": [
+"c",
+"honkurm",
+"honk « frère » + -urm (nom abstrait)",
+"n"
+],
+"héroïque": [
+"c",
+"maurdûrz",
+"maurd « héros » + -ûrz (adjectif)",
+"adj"
+],
+"perfide": [
+"c",
+"fûrthûrz",
+"fûrth « trahir » + -ûrz (adjectif)",
+"adj"
+],
+"perfidie": [
+"m",
+"fûrthurm",
+"trahison"
+],
+"fidèle": [
+"c",
+"narfûrthûrz",
+"nar- (contraire) + fûrthûrz « perfide »",
+"adj"
+],
+"loyal": [
+"c",
+"narfûrthûrz",
+"nar- (contraire) + fûrthûrz « perfide »",
+"adj"
+],
+"conspiration": [
+"m",
+"faurm",
+"complot"
+],
+"conspirateur": [
+"c",
+"faurmal",
+"faurm « complot » + -al (celui qui)",
+"n"
+],
+"cor": [
+"m",
+"ras",
+"corne"
+],
+"catapulte": [
+"c",
+"afkram",
+"af « lancer » + kram « outil » (mot composé)",
+"n"
+],
+"embuscade": [
+"c",
+"shkalurm",
+"shkal « cacher » + -urm (nom abstrait)",
+"n"
 ]
 }
