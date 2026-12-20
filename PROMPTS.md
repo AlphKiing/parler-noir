@@ -15,7 +15,7 @@ Prompts en anglais (les IA d'images les comprennent mieux). Colle d'abord le sty
 
 Format carré 1024 × 1024. Le sujet doit rester dans le cercle central, Android rogne les bords.
 
-### Logo de l'app
+### ✅ Logo de l'app
 
 ```
 App icon, square 1024x1024, full bleed, no rounded corners, NO text, NO letters. Centred and symmetrical composition. Barad-dûr, the Dark Tower of Sauron, as described in Tolkien's books: one colossal black tower seen from below, filling the middle of the image from bottom to top, made of massive jagged black stone and iron, many sharp pinnacles, buttresses and spikes, a cruel iron crown at the very top, a few narrow red-glowing slit windows. Floating just above the topmost pinnacle, the Eye of Sauron: a huge lidless eye wreathed in flame, fiery orange and yellow, with a black vertical cat-like slit pupil, glaring straight at the viewer, the brightest point of the image, casting a red glow on the tower top. Behind it a dark sky going from deep wine-red at the top to burning orange near the horizon, heavy ash clouds, a few embers. Very strong, simple, high-contrast silhouette (black tower, fiery eye) that reads clearly at 48 pixels. Keep the tower and the eye entirely inside the central 66% circle, with only sky and clouds near the edges. Original design from the books, NOT copied from any film or video game.Style: soft painterly digital illustration with visible brush strokes and textured paint, like a storybook fantasy video game, rich colours, dramatic warm light, slightly stylised, NOT flat vector, NOT a poster, no text, no letters, no watermark. Original design inspired by Tolkien's books, not copied from any film.
