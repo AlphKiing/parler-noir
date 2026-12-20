@@ -8,5 +8,8 @@
     "@capacitor/assets": "3.0.5",
     "@capacitor/cli": "6.2.0",
     "@capacitor/core": "6.2.0"
+  },
+  "dependencies": {
+    "@capacitor/local-notifications": "6.1.3"
   }
 }
