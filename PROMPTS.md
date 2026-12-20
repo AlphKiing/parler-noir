@@ -87,7 +87,7 @@ Wide landscape, 16:9 aspect ratio (1920x1080). Place the main landmark in the ce
 
 ## Les personnages
 
-Personnage entier sur fond gris clair uni (sans taches de peinture) : je retirerai le fond. Active l'option Transparency si ton modèle la propose. Mets ta Porte Noire en Style Reference pour garder le style peint des décors.
+Personnage entier sur fond gris clair uni (sans taches de peinture) : je retirerai le fond. Active l'option Transparency si ton modèle la propose. N'attache AUCUNE image de référence (ni voyageur, ni Porte Noire) : la référence ajoute des taches, du texte et des fonds sales.
 
 ### Le voyageur (toi)
 
