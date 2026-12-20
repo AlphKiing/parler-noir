@@ -81,6 +81,22 @@ a{color:var(--ember2)}
 .x{background:none;border:0;width:44px;height:44px;font-size:28px;color:var(--mute)}
 .lbody{flex:1;overflow:auto;padding:12px max(16px,4vw)}
 .lbody .in{max-width:680px;margin:0 auto}
+.learn{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px 20px;text-align:center;margin-top:10px}
+.learn .tag{display:inline-block;background:var(--ember);color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 12px}
+.learn .av{width:96px;margin:10px auto 0}
+.learn .av img,.learn .av svg{width:100%}
+.learn .big{font-family:"Pirata One",serif;font-size:clamp(46px,11vw,72px);line-height:1;color:var(--ember2);margin:12px 0 4px;word-break:break-word}
+.learn .say{color:var(--mute);font-size:16px}
+.learn .say b{color:var(--ink)}
+.learn .mean{font-size:clamp(24px,6vw,32px);font-weight:800;margin-top:14px}
+.learn .gloss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.learn .gloss span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.learn .gloss b{color:var(--ember2)}
+.learn .txt{text-align:left;color:var(--ink);font-size:17px;margin-top:12px}
+.learn .txt b{color:var(--ember2)}
+.recap{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin-top:14px;font-size:18px}
+.recap b{color:var(--ember2);font-weight:800}
+.learn .count{color:var(--mute);font-size:14px;margin-top:14px}
 .q{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin:10px 0 20px}
 .prompt{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}
 .prompt .orc{flex:none;width:86px}
@@ -760,7 +776,11 @@ function makeQuestions(ui,li){
   const kinds = li===0 ? ['bs2fr','fr2bs','bs2fr','pairs','fr2bs','bs2fr','fr2bs','pairs']
               : li===1 ? ['bs2fr','build','fr2bs','pairs','build','bs2fr','build','fr2bs']
               : ['type','build','pairs','type','fr2bs','build','type','bs2fr'];
-  return qsFrom(u.words,u.sentences,kinds,pool);
+  const W=u.words, h=Math.ceil(W.length/2);
+  // leçon 1 : seulement les mots qu'on vient d'apprendre ; leçon 2 : tous ; leçon 3 : tout, avec saisie
+  const Wq=li===0?W.slice(0,h):W;
+  const Sq=li===0?[]:(u.sentences||[]);
+  return learnCards(u,li).concat(qsFrom(Wq,Sq,kinds,pool));
 }
 function qsFrom(W,Sn,kinds,pool){
   const qs=[];
@@ -786,6 +806,37 @@ function qsFrom(W,Sn,kinds,pool){
     }
   }
   return qs;
+}
+
+// ---------- Apprentissage : cartes avant les exercices ----------
+function sayFr(w){
+  let t=w.toLowerCase().replace(/^-+|-+$/g,'');
+  const R=[[/sh/g,'ch'],[/[âá]/g,'â'],[/[ûú]/g,'OÛ'],[/[îí]/g,'î'],[/[ôó]/g,'ô'],[/[êé]/g,'ÊÊ'],[/u/g,'ou'],[/OÛ/g,'oû'],[/g(?=[eiÊy])/g,'gu'],[/e/g,'é'],[/ÊÊ/g,'ê'],[/([aoé])i/g,'$1ï']];
+  for(const [a,b] of R) t=t.replace(a,b);
+  return t;
+}
+function glossOf(bs,W){
+  const toks=bs.toLowerCase().split(/[\s]+/).filter(Boolean);
+  const keys=W.map(([b,f])=>[b.toLowerCase().replace(/^-|-$/g,''),b,f]).filter(k=>k[0].length>1).sort((a,b)=>b[0].length-a[0].length);
+  const out=[];
+  for(const tk of toks){
+    for(const part of tk.split('-').filter(Boolean)){
+      const k=keys.find(k=>part===k[0])||keys.find(k=>part.startsWith(k[0]));
+      if(k) out.push([k[1],k[2]]); 
+      const suf=k?keys.find(x=>x[1].startsWith('-')&&part.endsWith(x[0])&&part!==x[0]):null;
+      if(suf) out.push([suf[1],suf[2]]);
+    }
+  }
+  return [...new Map(out.map(x=>[x[0],x])).values()];
+}
+function learnCards(u,li){
+  const W=u.words, h=Math.ceil(W.length/2), out=[];
+  const tipc=u.tip&&!u.cat?[{k:'tip',html:u.tip}]:[];
+  if(li===0){ out.push(...tipc); W.slice(0,h).forEach((w,i,a)=>out.push({k:'learn',w,n:i+1,of:a.length})); }
+  else if(li===1){ W.slice(h).forEach((w,i,a)=>out.push({k:'learn',w,n:i+1,of:a.length}));
+    (u.sentences||[]).slice(0,4).forEach((x,i,a)=>out.push({k:'sent',s:x,n:i+1,of:a.length})); }
+  else out.push({k:'recap',words:W});
+  return out;
 }
 
 // ---------- Révisions espacées ----------
@@ -889,9 +940,17 @@ function showQ(first){
   const q=L.qs[L.i]; L.state='ask'; L.sel=null;
   $('lbar').style.width=(L.i/L.qs.length*100)+'%'; $('lhearts').textContent=L.hearts;
   setFoot('',''); const c=$('check'); c.textContent='Vérifier'; c.disabled=true;
-  let h=`<div class="q">${esc(q.q)}</div>`;
-  if(first&&L.i===0) h=`<div class="tip">${L.tip||units()[L.ui].tip}</div>`+h;
   const ORC=L.av||ORC0;
+  if(q.k==='learn'||q.k==='sent'||q.k==='tip'||q.k==='recap'){
+    let h='';
+    if(q.k==='tip') h=`<div class="learn"><span class="tag">Leçon</span><div class="av">${ORC0}</div><div class="txt">${q.html}</div></div>`;
+    else if(q.k==='learn') h=`<div class="learn"><span class="tag">Nouveau mot</span><div class="big bs">${esc(q.w[0])}</div><div class="say">Se prononce environ : <b>${esc(sayFr(q.w[0]))}</b></div><div class="mean">${esc(q.w[1])}</div>${q.w[0].endsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique un radical : on y ajoute une terminaison.</p>':q.w[0].startsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique une terminaison : elle se colle à la fin d\'un autre mot.</p>':''}<div class="count">Mot ${q.n} sur ${q.of}</div></div>`;
+    else if(q.k==='sent'){const g=glossOf(q.s[0],units()[L.ui].words);h=`<div class="learn"><span class="tag">Nouvelle phrase</span><div class="big bs" style="font-size:clamp(34px,8vw,52px)">${esc(q.s[0])}</div><div class="mean">${esc(q.s[1])}</div>${g.length?`<div class="gloss">${g.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join('')}</div>`:''}<div class="count">Phrase ${q.n} sur ${q.of}</div></div>`}
+    else h=`<div class="learn"><span class="tag">Rappel</span><p class="say" style="margin-top:12px">Relis les mots de cette unité avant le dernier exercice.</p><div class="recap">${q.words.map(([a,b])=>`<b class="bs">${esc(a)}</b><span>${esc(b)}</span>`).join('')}</div></div>`;
+    $('stage').innerHTML=h; c.textContent=q.k==='recap'?'C\'est parti':'Suivant'; c.disabled=false; L.state='learn'; c.focus(); return;
+  }
+  let h=`<div class="q">${esc(q.q)}</div>`;
+  if(first&&L.i===0&&L.tip) h=`<div class="tip">${L.tip}</div>`+h;
   if(q.k==='bs2fr'||q.k==='fr2bs'){
     h+=`<div class="prompt">${ORC}<div class="bubble"><span class="${q.k==='bs2fr'?'bs':''}">${esc(q.prompt)}</span></div></div>`;
     h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
@@ -943,7 +1002,7 @@ $('stage').addEventListener('click',e=>{
 });
 $('check').addEventListener('click',()=>{
   if(!L)return;
-  if(L.state==='res'){ next(); return; }
+  if(L.state==='res'||L.state==='learn'){ next(); return; }
   const q=L.qs[L.i]; let ok=false, given='';
   if(q.k==='bs2fr'||q.k==='fr2bs'){ given=q.opts[L.sel]; ok=given===q.ans;
     const btns=document.querySelectorAll('.opt'); btns[L.sel].classList.add(ok?'good':'wrong');
