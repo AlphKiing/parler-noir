@@ -97,6 +97,9 @@ a{color:var(--ember2)}
 .recap{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;text-align:left;margin-top:14px;font-size:18px}
 .recap b{color:var(--ember2);font-weight:800}
 .learn .count{color:var(--mute);font-size:14px;margin-top:14px}
+.gapline{font-size:clamp(24px,6vw,30px);font-weight:700;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:20px;line-height:1.6}
+.gapline .hole{display:inline-block;min-width:90px;border-bottom:3px dashed var(--ember2);color:var(--mute);text-align:center;padding:0 6px}
+.gapline .hole.on{color:var(--ember2);border-bottom-style:solid}
 .q{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin:10px 0 20px}
 .prompt{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}
 .prompt .orc{flex:none;width:86px}
@@ -774,8 +777,8 @@ function makeQuestions(ui,li){
   if(pool.length<8) pool.push(...U.slice(0,11).flatMap(x=>x.words));
   // Leçon 1 : mots ; 2 : mots + phrases ; 3 : révision avec saisie
   const kinds = li===0 ? ['bs2fr','fr2bs','bs2fr','pairs','fr2bs','bs2fr','fr2bs','pairs']
-              : li===1 ? ['bs2fr','build','fr2bs','pairs','build','bs2fr','build','fr2bs']
-              : ['type','build','pairs','type','fr2bs','build','type','bs2fr'];
+              : li===1 ? ['bs2fr','build','gap','pairs','order','bs2fr','gap','fr2bs']
+              : ['type','order','pairs','gap','fr2bs','build','type','gap'];
   const W=u.words, h=Math.ceil(W.length/2);
   // leçon 1 : seulement les mots qu'on vient d'apprendre ; leçon 2 : tous ; leçon 3 : tout, avec saisie
   const Wq=li===0?W.slice(0,h):W;
@@ -785,9 +788,26 @@ function makeQuestions(ui,li){
 function qsFrom(W,Sn,kinds,pool){
   const qs=[];
   const distract=(ans,list,n=3)=>shuffle(list.filter(x=>x!==ans)).slice(0,n);
-  let wi=0, si=0; const wq=shuffle(W), sq=shuffle(Sn);
+  let wi=0, si=0, mi=0; const wq=shuffle(W), sq=shuffle(Sn);
+  const toksOf=x=>x.trim().split(/\s+/);
+  const mq=shuffle(Sn.filter(x=>toksOf(x[0]).length>=2));
+  const allTok=[...new Set(Sn.flatMap(x=>toksOf(x[0])).concat(pool.map(p=>p[0]).filter(w=>!/^-|-$/.test(w)&&!w.includes(' '))))];
   for(const k0 of kinds){
     let k=k0; if(k==='build'&&!sq.length) k='bs2fr';
+    if((k==='gap'||k==='order')&&!mq.length) k=k==='gap'?'fr2bs':'bs2fr';
+    if(k==='gap'){
+      const [bs,fr]=mq[mi++%mq.length], t=toksOf(bs), j=Math.random()*t.length|0, ans=t[j];
+      const opts=shuffle([ans,...distract(ans,allTok.filter(x=>!t.some(y=>norm(y)===norm(x))))]);
+      qs.push({k,q:'Complète la phrase',prompt:fr,before:t.slice(0,j).join(' '),after:t.slice(j+1).join(' '),ans,opts});
+      continue;
+    }
+    if(k==='order'){
+      const long=mq.filter(x=>toksOf(x[0]).length>=3), src=long.length?long:mq;
+      const [bs,fr]=src[mi++%src.length], t=toksOf(bs);
+      const extra=distract(null,allTok.filter(x=>!t.includes(x)),2);
+      qs.push({k,q:'Remets les mots dans le bon ordre',prompt:fr,ans:t.join(' '),tiles:shuffle([...t,...extra])});
+      continue;
+    }
     if(k==='bs2fr'||k==='fr2bs'||k==='type'){
       const [bs,fr]=wq[wi++%wq.length];
       const w=[bs,fr];
@@ -874,7 +894,7 @@ function makeBoss(ri){
   const U=units(), r=regionUnits(ri);
   const W=[...new Map(r.flatMap(ui=>U[ui].words).map(x=>[x[0],x])).values()];
   const Sn=r.flatMap(ui=>U[ui].sentences||[]);
-  const kinds=['fr2bs','type','pairs','build','type','bs2fr','type','build','fr2bs','type','pairs','type'];
+  const kinds=['fr2bs','gap','pairs','build','type','order','type','gap','fr2bs','type','order','type'];
   return qsFrom(W,Sn,kinds,W);
 }
 function bossCard(ri){
@@ -956,8 +976,11 @@ function showQ(first){
     h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
   } else if(q.k==='type'){
     h+=`<div class="prompt">${ORC}<div class="bubble">${esc(q.prompt)}</div></div><input id="typein" class="typein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris ici…" aria-label="Ta réponse"><p class="small">Les accents (â, û, ú) ne sont pas obligatoires.</p>`;
-  } else if(q.k==='build'){
-    h+=`<div class="prompt">${ORC}<div class="bubble bs">${esc(q.prompt)}</div></div><div class="answer" id="ans"></div><div class="bank">${q.tiles.map((t,i)=>`<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+  } else if(q.k==='gap'){
+    h+=`<div class="prompt">${ORC}<div class="bubble">${esc(q.prompt)}</div></div><div class="gapline bs">${esc(q.before)} <span class="hole" id="hole">?</span> ${esc(q.after)}</div>`;
+    h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt bs" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+  } else if(q.k==='build'||q.k==='order'){
+    h+=`<div class="prompt">${ORC}<div class="bubble${q.k==='build'?' bs':''}">${esc(q.prompt)}</div></div><div class="answer${q.k==='order'?' bs':''}" id="ans"></div><div class="bank${q.k==='order'?' bs':''}">${q.tiles.map((t,i)=>`<button class="tile" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
     q.picked=[];
   } else if(q.k==='pairs'){
     const L1=shuffle(q.pairs.map((p,i)=>[p[0],i])), R=shuffle(q.pairs.map((p,i)=>[p[1],i]));
@@ -970,11 +993,12 @@ function showQ(first){
 $('stage').addEventListener('click',e=>{
   if(!L||L.state!=='ask')return;
   const q=L.qs[L.i];
-  if(q.k==='bs2fr'||q.k==='fr2bs'){
+  if(q.k==='bs2fr'||q.k==='fr2bs'||q.k==='gap'){
     const b=e.target.closest('.opt'); if(!b)return;
     document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
     L.sel=+b.dataset.i; $('check').disabled=false;
-  } else if(q.k==='build'){
+    if(q.k==='gap'){const ho=$('hole');ho.textContent=q.opts[L.sel];ho.classList.add('on')}
+  } else if(q.k==='build'||q.k==='order'){
     const t=e.target.closest('.tile'); if(!t)return;
     const ans=$('ans');
     if(t.parentElement.id==='ans'){ // retirer
@@ -1004,11 +1028,11 @@ $('check').addEventListener('click',()=>{
   if(!L)return;
   if(L.state==='res'||L.state==='learn'){ next(); return; }
   const q=L.qs[L.i]; let ok=false, given='';
-  if(q.k==='bs2fr'||q.k==='fr2bs'){ given=q.opts[L.sel]; ok=given===q.ans;
+  if(q.k==='bs2fr'||q.k==='fr2bs'||q.k==='gap'){ given=q.opts[L.sel]; ok=given===q.ans;
     const btns=document.querySelectorAll('.opt'); btns[L.sel].classList.add(ok?'good':'wrong');
     if(!ok) btns[q.opts.indexOf(q.ans)].classList.add('good');
   } else if(q.k==='type'){ given=$('typein').value; ok=norm(given)===norm(q.ans)||norm(given)===norm(q.ans.replace(/-/g,'')); }
-  else if(q.k==='build'){ given=q.picked.map(i=>q.tiles[i]).join(' '); ok=norm(given)===norm(q.ans); }
+  else if(q.k==='build'||q.k==='order'){ given=q.picked.map(i=>q.tiles[i]).join(' '); ok=norm(given)===norm(q.ans); }
   finishQ(ok,q.ans);
 });
 function finishQ(ok,ans){
