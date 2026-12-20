@@ -6,6 +6,8 @@ Usage : python3 tools/make_tr.py Lexique383.tsv thes_fr.dat fra-eng.tei
       ["e", mot Parler Noir, mot anglais]   par le dictionnaire français-anglais FreeDict (GPL)
       ["s", synonyme français]              par le dictionnaire des synonymes de LibreOffice (LGPL)
       ["f", mot Parler Noir + niz, masculin] féminin construit avec le suffixe -niz
+      ["m", mot Parler Noir, glose]         mot le plus proche, relu à la main (tools/bridge_*.txt)
+      ["c", mot construit, explication, nature] dérivé non officiel (tools/bridge_build.txt)
 
 Pour chaque mot français qui apparaît comme traduction dans words.json, on garde
 depuis Lexique 3.83 :
@@ -85,12 +87,19 @@ FEMPAIRS = {'sœur': 'frère', 'mère': 'père', 'fille': 'fils', 'reine': 'roi'
             'chienne': 'chien', 'servante': 'serviteur', 'sorcière': 'sorcier', 'guerrière': 'guerrier', 'esclave_no': ''}
 FEMCAT = {'people', 'race', 'animal', 'profession'}
 X = {}
+# pont relu à la main (tools/make_bridge.py) : prioritaire ; les mots examinés sans équivalent ne reçoivent rien d'automatique
+BR = json.load(open('tools/bridge_fr.json'))
+REVIEWED = {l.split('|')[0] for l in open('tools/bridge_fr_en.txt').read().split('\n') if '|' in l}
+for l, (bw, en) in BR.items(): X[l] = ['m', bw, en]
+# mots construits avec les suffixes officiels (tools/make_build.py) : marqués non officiels dans l'appli
+for l, v in json.load(open('tools/build_fr.json')).items():
+    if l not in X: X[l] = v
 def bsFor(fr, c):
     for o in d:
         if o['f'] != '?' and fr in senses(o['f']) and c in POSOF(o['p']): return o
     return None
 for l, c in missing:
-    if l in X: continue
+    if l in X or l in REVIEWED: continue
     best = None
     for fp, qs in fd.get(l, []):
         if fp and fp != c: continue
@@ -112,7 +121,7 @@ for l, c in missing:
         hit = next((s_ for s_ in syns[:3] if c in sensP.get(s_, set()) and any(l in ss[:5] for t2, ss in thes.get(s_, []) if not t2 or t2 == c)), None)
         if hit: X[l] = ['s', hit]; break
 want |= set(X)
-print('mots retrouvés :', {k: sum(1 for v in X.values() if v[0] == k) for k in 'esf'})
+print('mots retrouvés :', {k: sum(1 for v in X.values() if v[0] == k) for k in 'mcesf'})
 OE = {w.replace('œ', 'oe'): w for w in want if 'œ' in w}
 SLOTS = [f'{t}:{p}' for t in ('ind:pre', 'ind:imp', 'ind:fut') for p in ('1s', '2s', '3s', '1p', '2p', '3p')] + ['imp:pre:2s', 'par:pas']
 verbs, nouns, adjs = {}, {}, {}

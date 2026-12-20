@@ -1,0 +1,2700 @@
+{
+"là": [
+"m",
+"pot",
+"ici"
+],
+"moment": [
+"m",
+"il",
+"temps"
+],
+"mieux": [
+"m",
+"makar",
+"plus"
+],
+"premier": [
+"m",
+"yû",
+"ancien"
+],
+"besoin": [
+"m",
+"pon",
+"manque"
+],
+"amour": [
+"c",
+"brogburm",
+"brogb « aimer » + -urm (nom abstrait)",
+"n"
+],
+"vite": [
+"c",
+"hîsarz",
+"hîs « rapide » + -arz (adverbe)",
+"adv"
+],
+"question": [
+"c",
+"markhurm",
+"markh « demander » + -urm (nom abstrait)",
+"n"
+],
+"bonjour": [
+"m",
+"brosh",
+"salut"
+],
+"suite": [
+"c",
+"hîlurm",
+"hîl « suivre » + -urm (nom abstrait)",
+"n"
+],
+"instant": [
+"m",
+"il",
+"temps"
+],
+"madame": [
+"m",
+"dûr",
+"dame"
+],
+"cas": [
+"m",
+"gugsh",
+"événement"
+],
+"envie": [
+"m",
+"ghîr-",
+"désir"
+],
+"reprendre": [
+"m",
+"nork-",
+"prendre"
+],
+"ordre": [
+"c",
+"kazhurm",
+"kazh « ordonner » + -urm (nom abstrait)",
+"n"
+],
+"manquer": [
+"m",
+"saug-",
+"rater"
+],
+"merci": [
+"m",
+"kamsh-",
+"remercier"
+],
+"silence": [
+"c",
+"ghilurm",
+"ghil « silencieux » + -urm (nom abstrait)",
+"n"
+],
+"valoir": [
+"m",
+"turk",
+"valeur"
+],
+"reste": [
+"c",
+"irnurm",
+"irn « rester » + -urm (nom abstrait)",
+"n"
+],
+"reconnaître": [
+"m",
+"gol-",
+"connaître"
+],
+"nouvelle": [
+"c",
+"ûnurm",
+"ûn « nouveau » + -urm (nom abstrait)",
+"n"
+],
+"général": [
+"m",
+"dughal",
+"chef"
+],
+"service": [
+"c",
+"bûrturm",
+"bûrt « servir » + -urm (nom abstrait)",
+"n"
+],
+"préférer": [
+"m",
+"gobh-",
+"choisir"
+],
+"geste": [
+"m",
+"tan",
+"signe"
+],
+"effet": [
+"m",
+"laskâturm",
+"résultat"
+],
+"journal": [
+"c",
+"ârshgâshrak",
+"ârsh « jour » + gâshrak « livre » (mot composé)",
+"n"
+],
+"libre": [
+"c",
+"sligûrz",
+"slig « libérer » + -ûrz (adjectif)",
+"adj"
+],
+"revoir": [
+"m",
+"kin-",
+"voir"
+],
+"retour": [
+"c",
+"kruskâturm",
+"kruskât « revenir » + -urm (nom abstrait)",
+"n"
+],
+"exister": [
+"m",
+"kîb-",
+"vivre"
+],
+"voyage": [
+"c",
+"harurm",
+"har « voyager » + -urm (nom abstrait)",
+"n"
+],
+"lèvre": [
+"m",
+"gaz",
+"bouche"
+],
+"intéresser": [
+"m",
+"kizgûrz",
+"intéressant"
+],
+"début": [
+"c",
+"îsurm",
+"îs « commencer » + -urm (nom abstrait)",
+"n"
+],
+"confiance": [
+"m",
+"samburm",
+"foi"
+],
+"oncle": [
+"c",
+"honkkrank",
+"honk « frère » + krank « père » (mot composé)",
+"n"
+],
+"réussir": [
+"m",
+"faik-",
+"vaincre"
+],
+"mariage": [
+"c",
+"firurm",
+"fir « épouser » + -urm (nom abstrait)",
+"n"
+],
+"impression": [
+"c",
+"gusnurm",
+"gusn « sentir » + -urm (nom abstrait)",
+"n"
+],
+"exactement": [
+"m",
+"aktarz",
+"précisément"
+],
+"bébé": [
+"c",
+"mikdâg",
+"mik « petit » + dâg « enfant » (mot composé)",
+"n"
+],
+"assurer": [
+"m",
+"fad",
+"promettre"
+],
+"souffrir": [
+"m",
+"hrizg",
+"souffrance"
+],
+"sentiment": [
+"c",
+"gusnurm",
+"gusn « sentir » + -urm (nom abstrait)",
+"n"
+],
+"installer": [
+"m",
+"gaith-",
+"placer"
+],
+"doucement": [
+"c",
+"mûlkarz",
+"mûlk « doux » + -arz (adverbe)",
+"adv"
+],
+"aide": [
+"c",
+"bhokurm",
+"bhok « aider » + -urm (nom abstrait)",
+"n"
+],
+"sujet": [
+"m",
+"kûl",
+"chose"
+],
+"impossible": [
+"c",
+"narfalgûrz",
+"nar- (contraire) + falgûrz « possible »",
+"adj"
+],
+"prison": [
+"c",
+"glûramb",
+"glûr « emprisonner » + -amb (lieu)",
+"n"
+],
+"exemple": [
+"m",
+"tan",
+"signe"
+],
+"simplement": [
+"c",
+"ulsarz",
+"uls « simple » + -arz (adverbe)",
+"adv"
+],
+"humain": [
+"m",
+"nor",
+"homme"
+],
+"accompagner": [
+"m",
+"hîl-",
+"suivre"
+],
+"situation": [
+"m",
+"in",
+"lieu"
+],
+"chéri": [
+"c",
+"brogbal",
+"brogb « aimer » + -al (celui qui)",
+"n"
+],
+"faim": [
+"c",
+"throkhurm",
+"throkh « manger » + -urm (nom abstrait)",
+"n"
+],
+"prince": [
+"c",
+"arnnond",
+"arn « roi » + nond « fils » (mot composé)",
+"n"
+],
+"visite": [
+"c",
+"hogurm",
+"hog « rencontrer » + -urm (nom abstrait)",
+"n"
+],
+"client": [
+"c",
+"tûzal",
+"tûz « acheter » + -al (celui qui)",
+"n"
+],
+"départ": [
+"c",
+"rangurm",
+"rang « partir » + -urm (nom abstrait)",
+"n"
+],
+"contraire": [
+"c",
+"naryal",
+"nar- (contraire) + yal « même »",
+"adj"
+],
+"hôpital": [
+"c",
+"shartalamb",
+"shartal « guérisseur » + -amb (lieu)",
+"n"
+],
+"bonsoir": [
+"m",
+"ândh",
+"soir"
+],
+"lentement": [
+"c",
+"fûrzarz",
+"fûrz « lent » + -arz (adverbe)",
+"adv"
+],
+"liberté": [
+"c",
+"sligurm",
+"slig « libérer » + -urm (nom abstrait)",
+"n"
+],
+"appartement": [
+"m",
+"ozd",
+"maison"
+],
+"appel": [
+"c",
+"bugdurm",
+"bugd « appeler » + -urm (nom abstrait)",
+"n"
+],
+"poste": [
+"m",
+"lurm",
+"place"
+],
+"retard": [
+"m",
+"lad",
+"tard"
+],
+"ouvert": [
+"c",
+"badzûrz",
+"badz « ouvrir » + -ûrz (adjectif)",
+"adj"
+],
+"grand-père": [
+"c",
+"kûkrank",
+"kû « vieux » + krank « père » (mot composé)",
+"n"
+],
+"recommencer": [
+"m",
+"îs-",
+"commencer"
+],
+"grand-mère": [
+"c",
+"kûkrankniz",
+"kû « vieux » + krankniz « mère » (mot composé)",
+"n"
+],
+"entrée": [
+"c",
+"shiskurm",
+"shisk « entrer » + -urm (nom abstrait)",
+"n"
+],
+"amoureux": [
+"c",
+"brogbal",
+"brogb « aimer » + -al (celui qui)",
+"n"
+],
+"choix": [
+"c",
+"gobhurm",
+"gobh « choisir » + -urm (nom abstrait)",
+"n"
+],
+"sommeil": [
+"c",
+"lorurm",
+"lor « dormir » + -urm (nom abstrait)",
+"n"
+],
+"campagne": [
+"m",
+"rîz",
+"champ"
+],
+"bain": [
+"c",
+"yolurm",
+"yol « laver » + -urm (nom abstrait)",
+"n"
+],
+"conversation": [
+"c",
+"shugburm",
+"shugb « converser » + -urm (nom abstrait)",
+"n"
+],
+"course": [
+"c",
+"khîgurm",
+"khîg « courir » + -urm (nom abstrait)",
+"n"
+],
+"absolument": [
+"m",
+"ûk",
+"complètement"
+],
+"accident": [
+"m",
+"nîrth",
+"malheur"
+],
+"sécurité": [
+"c",
+"rûzurm",
+"rûz « sûr » + -urm (nom abstrait)",
+"n"
+],
+"avocat": [
+"c",
+"mogshal",
+"mogsh « loi » + -al (celui qui)",
+"n"
+],
+"dangereux": [
+"c",
+"baiûrz",
+"bai « danger » + -ûrz (adjectif)",
+"adj"
+],
+"billet": [
+"m",
+"prath",
+"papier"
+],
+"détail": [
+"m",
+"hik",
+"partie"
+],
+"rendez-vous": [
+"c",
+"hogurm",
+"hog « rencontrer » + -urm (nom abstrait)",
+"n"
+],
+"marquer": [
+"m",
+"mûm",
+"marque"
+],
+"étage": [
+"m",
+"tâl",
+"niveau"
+],
+"prouver": [
+"m",
+"traum-",
+"montrer"
+],
+"soin": [
+"c",
+"magdurm",
+"magd « soigner » + -urm (nom abstrait)",
+"n"
+],
+"tableau": [
+"m",
+"nobh",
+"image"
+],
+"voisin": [
+"c",
+"mushûrzal",
+"mushûrz « près » + -al (celui qui)",
+"n"
+],
+"enfance": [
+"c",
+"dâgurm",
+"dâg « enfant » + -urm (nom abstrait)",
+"n"
+],
+"marché": [
+"c",
+"bargamb",
+"barg « marchandise » + -amb (lieu)",
+"n"
+],
+"réalité": [
+"c",
+"kogurm",
+"kog « réel » + -urm (nom abstrait)",
+"n"
+],
+"contact": [
+"c",
+"graururm",
+"graur « toucher » + -urm (nom abstrait)",
+"n"
+],
+"représenter": [
+"m",
+"traum-",
+"montrer"
+],
+"paquet": [
+"m",
+"lagl",
+"sac"
+],
+"importance": [
+"c",
+"hormurm",
+"horm « important » + -urm (nom abstrait)",
+"n"
+],
+"vol": [
+"c",
+"skoiurm",
+"skoi « voler » + -urm (nom abstrait)",
+"n"
+],
+"spectacle": [
+"m",
+"lozg",
+"jeu"
+],
+"adresser": [
+"m",
+"gashn-",
+"parler"
+],
+"relation": [
+"m",
+"ghot",
+"lien"
+],
+"souffle": [
+"c",
+"thûthurm",
+"thûth « souffler » + -urm (nom abstrait)",
+"n"
+],
+"décision": [
+"c",
+"prudhurm",
+"prudh « décider » + -urm (nom abstrait)",
+"n"
+],
+"magasin": [
+"c",
+"draugamb",
+"draug « vendre » + -amb (lieu)",
+"n"
+],
+"connerie": [
+"c",
+"pahurm",
+"pah « stupide » + -urm (nom abstrait)",
+"n"
+],
+"repas": [
+"c",
+"throkhurm",
+"throkh « manger » + -urm (nom abstrait)",
+"n"
+],
+"position": [
+"m",
+"lurm",
+"place"
+],
+"inventer": [
+"m",
+"kramp-",
+"créer"
+],
+"poids": [
+"c",
+"bûrdurm",
+"bûrd « lourd » + -urm (nom abstrait)",
+"n"
+],
+"sortie": [
+"c",
+"rangurm",
+"rang « sortir » + -urm (nom abstrait)",
+"n"
+],
+"arrivée": [
+"c",
+"ghugshurm",
+"ghugsh « arriver » + -urm (nom abstrait)",
+"n"
+],
+"passion": [
+"m",
+"ghîr-",
+"désir"
+],
+"témoin": [
+"c",
+"kinal",
+"kin « voir » + -al (celui qui)",
+"n"
+],
+"meurtre": [
+"c",
+"dogurm",
+"dog « tuer » + -urm (nom abstrait)",
+"n"
+],
+"merveilleux": [
+"c",
+"ilmûrz",
+"ilm « émerveiller » + -ûrz (adjectif)",
+"adj"
+],
+"rencontre": [
+"c",
+"hogurm",
+"hog « rencontrer » + -urm (nom abstrait)",
+"n"
+],
+"brusquement": [
+"c",
+"trosharz",
+"trosh « soudain » + -arz (adverbe)",
+"adv"
+],
+"plaisanter": [
+"m",
+"hok",
+"blague"
+],
+"amitié": [
+"c",
+"shaukurm",
+"shauk « ami » + -urm (nom abstrait)",
+"n"
+],
+"pleuvoir": [
+"m",
+"miz",
+"pluie"
+],
+"acte": [
+"m",
+"bild",
+"action"
+],
+"thé": [
+"m",
+"shogurm",
+"boisson"
+],
+"jeunesse": [
+"c",
+"fîmurm",
+"fîm « jeune » + -urm (nom abstrait)",
+"n"
+],
+"folie": [
+"c",
+"trînurm",
+"trîn « fou » + -urm (nom abstrait)",
+"n"
+],
+"acteur": [
+"c",
+"tailal",
+"tail « jouer » + -al (celui qui)",
+"n"
+],
+"personnel": [
+"m",
+"boig",
+"propre"
+],
+"juge": [
+"c",
+"dampal",
+"damp « juger » + -al (celui qui)",
+"n"
+],
+"secours": [
+"c",
+"bhokurm",
+"bhok « aider » + -urm (nom abstrait)",
+"n"
+],
+"théâtre": [
+"c",
+"tailamb",
+"tail « jouer » + -amb (lieu)",
+"n"
+],
+"politique": [
+"c",
+"durburm",
+"durb « gouverner » + -urm (nom abstrait)",
+"n"
+],
+"port": [
+"c",
+"lûntamb",
+"lûnt « bateau » + -amb (lieu)",
+"n"
+],
+"chasse": [
+"c",
+"farburm",
+"farb « chasser » + -urm (nom abstrait)",
+"n"
+],
+"costume": [
+"m",
+"fath",
+"vêtements"
+],
+"étude": [
+"c",
+"nûrlurm",
+"nûrl « étudier » + -urm (nom abstrait)",
+"n"
+],
+"veille": [
+"c",
+"honurm",
+"hon « veiller » + -urm (nom abstrait)",
+"n"
+],
+"nombreux": [
+"c",
+"makûrz",
+"mak « beaucoup » + -ûrz (adjectif)",
+"adj"
+],
+"arrêt": [
+"c",
+"puzgurm",
+"puzg « arrêter » + -urm (nom abstrait)",
+"n"
+],
+"demande": [
+"c",
+"markhurm",
+"markh « demander » + -urm (nom abstrait)",
+"n"
+],
+"amant": [
+"c",
+"brogbal",
+"brogb « aimer » + -al (celui qui)",
+"n"
+],
+"saint": [
+"m",
+"bâlûrz",
+"divin"
+],
+"exprimer": [
+"m",
+"gashn-",
+"dire"
+],
+"franc": [
+"m",
+"ruzg",
+"honnête"
+],
+"différence": [
+"c",
+"bhadûrzurm",
+"bhadûrz « différent » + -urm (nom abstrait)",
+"n"
+],
+"crise": [
+"m",
+"nîrth",
+"détresse"
+],
+"victoire": [
+"c",
+"faikurm",
+"faik « vaincre » + -urm (nom abstrait)",
+"n"
+],
+"vitesse": [
+"c",
+"hîsurm",
+"hîs « rapide » + -urm (nom abstrait)",
+"n"
+],
+"violence": [
+"c",
+"gorurm",
+"gor « violent » + -urm (nom abstrait)",
+"n"
+],
+"peinture": [
+"c",
+"kilgurm",
+"kilg « peindre » + -urm (nom abstrait)",
+"n"
+],
+"montre": [
+"c",
+"ilkram",
+"il « temps » + kram « outil » (mot composé)",
+"n"
+],
+"expression": [
+"c",
+"gashnurm",
+"gashn « dire » + -urm (nom abstrait)",
+"n"
+],
+"charmant": [
+"m",
+"fân",
+"beau"
+],
+"perdu": [
+"c",
+"bûfûrz",
+"bûf « perdre » + -ûrz (adjectif)",
+"adj"
+],
+"élève": [
+"c",
+"nûrlal",
+"nûrl « apprendre » + -al (celui qui)",
+"n"
+],
+"compris": [
+"c",
+"zûrbûrz",
+"zûrb « comprendre » + -ûrz (adjectif)",
+"adj"
+],
+"cuir": [
+"m",
+"daft",
+"peau"
+],
+"succès": [
+"c",
+"faikurm",
+"faik « vaincre » + -urm (nom abstrait)",
+"n"
+],
+"naissance": [
+"c",
+"nozdurm",
+"nozd « naître » + -urm (nom abstrait)",
+"n"
+],
+"tache": [
+"m",
+"dug",
+"saleté"
+],
+"grâce": [
+"m",
+"fânurm",
+"beauté"
+],
+"heureusement": [
+"c",
+"glazarz",
+"glaz « heureux » + -arz (adverbe)",
+"adv"
+],
+"leçon": [
+"c",
+"nûrlurm",
+"nûrl « apprendre » + -urm (nom abstrait)",
+"n"
+],
+"double": [
+"c",
+"krulûrz",
+"krul « deux » + -ûrz (adjectif)",
+"adj"
+],
+"inspecteur": [
+"c",
+"honal",
+"hon « regarder » + -al (celui qui)",
+"n"
+],
+"solitude": [
+"c",
+"ashûkurm",
+"ashûk « seul » + -urm (nom abstrait)",
+"n"
+],
+"cellule": [
+"c",
+"mikronk",
+"mik « petit » + ronk « salle » (mot composé)",
+"n"
+],
+"rapidement": [
+"c",
+"hîsarz",
+"hîs « rapide » + -arz (adverbe)",
+"adv"
+],
+"club": [
+"m",
+"lurg",
+"bande"
+],
+"attente": [
+"c",
+"darburm",
+"darb « attendre » + -urm (nom abstrait)",
+"n"
+],
+"palais": [
+"c",
+"arnozd",
+"arn « roi » + ozd « maison » (mot composé)",
+"n"
+],
+"qualité": [
+"m",
+"turk",
+"valeur"
+],
+"quai": [
+"m",
+"fâlz",
+"rivage"
+],
+"élément": [
+"m",
+"hik",
+"partie"
+],
+"douceur": [
+"c",
+"mûlkurm",
+"mûlk « doux » + -urm (nom abstrait)",
+"n"
+],
+"angoisse": [
+"m",
+"ufur",
+"peur"
+],
+"artiste": [
+"c",
+"saual",
+"sau « art » + -al (celui qui)",
+"n"
+],
+"danse": [
+"c",
+"lîdurm",
+"lîd « danser » + -urm (nom abstrait)",
+"n"
+],
+"nerveux": [
+"c",
+"ufurûrz",
+"ufur « peur » + -ûrz (adjectif)",
+"adj"
+],
+"émotion": [
+"c",
+"gusnurm",
+"gusn « sentir » + -urm (nom abstrait)",
+"n"
+],
+"dessin": [
+"c",
+"togdurm",
+"togd « dessiner » + -urm (nom abstrait)",
+"n"
+],
+"excuse": [
+"c",
+"gonturm",
+"gont « pardonner » + -urm (nom abstrait)",
+"n"
+],
+"évoquer": [
+"m",
+"bhol-",
+"rappeler"
+],
+"inconnu": [
+"c",
+"narimb",
+"nar- (contraire) + imb « connu »",
+"adj"
+],
+"terrasse": [
+"m",
+"dîlg",
+"toit"
+],
+"commettre": [
+"m",
+"kramp-",
+"faire"
+],
+"social": [
+"c",
+"haiûrz",
+"hai « peuple » + -ûrz (adjectif)",
+"adj"
+],
+"alcool": [
+"m",
+"shogurm",
+"boisson"
+],
+"unité": [
+"c",
+"ashurm",
+"ash « un » + -urm (nom abstrait)",
+"n"
+],
+"empire": [
+"c",
+"durburm",
+"durb « gouverner » + -urm (nom abstrait)",
+"n"
+],
+"pardon": [
+"c",
+"gonturm",
+"gont « pardonner » + -urm (nom abstrait)",
+"n"
+],
+"fournir": [
+"m",
+"throg-",
+"donner"
+],
+"réserver": [
+"m",
+"tud-",
+"garder"
+],
+"demi": [
+"m",
+"pir",
+"moitié"
+],
+"inquiet": [
+"c",
+"mudhûrz",
+"mudh « souci » + -ûrz (adjectif)",
+"adj"
+],
+"uniforme": [
+"m",
+"fath",
+"vêtements"
+],
+"paysan": [
+"c",
+"rîzal",
+"rîz « champ » + -al (celui qui)",
+"n"
+],
+"maîtresse": [
+"c",
+"gothniz",
+"goth « maître » + -niz (féminin)",
+"n"
+],
+"millier": [
+"m",
+"mink",
+"mille"
+],
+"portrait": [
+"m",
+"nobh",
+"image"
+],
+"parfaire": [
+"m",
+"gorz-",
+"finir"
+],
+"nul": [
+"m",
+"narash",
+"rien"
+],
+"retraite": [
+"c",
+"kruturm",
+"krut « reculer » + -urm (nom abstrait)",
+"n"
+],
+"enquête": [
+"c",
+"sogurm",
+"sog « chercher » + -urm (nom abstrait)",
+"n"
+],
+"conclure": [
+"m",
+"gorz-",
+"finir"
+],
+"fatigue": [
+"c",
+"kûbrurm",
+"kûbr « fatiguer » + -urm (nom abstrait)",
+"n"
+],
+"prière": [
+"c",
+"hasurm",
+"has « prier » + -urm (nom abstrait)",
+"n"
+],
+"habituer": [
+"m",
+"okturm",
+"habitude"
+],
+"explication": [
+"c",
+"rizûrburm",
+"rizûrb « expliquer » + -urm (nom abstrait)",
+"n"
+],
+"fermé": [
+"c",
+"gukrûrz",
+"gukr « fermer » + -ûrz (adjectif)",
+"adj"
+],
+"utile": [
+"c",
+"ushdûrz",
+"ushd « utiliser » + -ûrz (adjectif)",
+"adj"
+],
+"tendresse": [
+"c",
+"bazgurm",
+"bazg « tendre » + -urm (nom abstrait)",
+"n"
+],
+"paysage": [
+"c",
+"uzgnobh",
+"uzg « pays » + nobh « image » (mot composé)",
+"n"
+],
+"date": [
+"m",
+"ârsh",
+"jour"
+],
+"étudiant": [
+"c",
+"nûrlal",
+"nûrl « étudier » + -al (celui qui)",
+"n"
+],
+"chasseur": [
+"c",
+"farbal",
+"farb « chasser » + -al (celui qui)",
+"n"
+],
+"imagination": [
+"c",
+"nothurm",
+"noth « imaginer » + -urm (nom abstrait)",
+"n"
+],
+"urgence": [
+"c",
+"khîgurm",
+"khîg « se dépêcher » + -urm (nom abstrait)",
+"n"
+],
+"cimetière": [
+"c",
+"khadamb",
+"khad « tombe » + -amb (lieu)",
+"n"
+],
+"boutique": [
+"c",
+"draugamb",
+"draug « vendre » + -amb (lieu)",
+"n"
+],
+"ouvrier": [
+"c",
+"bulal",
+"bul « travailler » + -al (celui qui)",
+"n"
+],
+"secrétaire": [
+"c",
+"zarbal",
+"zarb « écrire » + -al (celui qui)",
+"n"
+],
+"examen": [
+"c",
+"tuglurm",
+"tugl « essayer » + -urm (nom abstrait)",
+"n"
+],
+"fiancé": [
+"c",
+"fadal",
+"fad « promesse » + -al (celui qui)",
+"n"
+],
+"changement": [
+"c",
+"bhadurm",
+"bhad « changer » + -urm (nom abstrait)",
+"n"
+],
+"écrivain": [
+"c",
+"zarbal",
+"zarb « écrire » + -al (celui qui)",
+"n"
+],
+"promenade": [
+"c",
+"prakurm",
+"prak « marcher » + -urm (nom abstrait)",
+"n"
+],
+"mystérieux": [
+"c",
+"darnûrz",
+"darn « secret » + -ûrz (adjectif)",
+"adj"
+],
+"carrière": [
+"m",
+"bul",
+"travail"
+],
+"apparemment": [
+"c",
+"thakarz",
+"thak « paraître » + -arz (adverbe)",
+"adv"
+],
+"tantôt": [
+"m",
+"ilmûd",
+"parfois"
+],
+"quelquefois": [
+"m",
+"ilmûd",
+"parfois"
+],
+"venu": [
+"c",
+"skâtûrz",
+"skât « venir » + -ûrz (adjectif)",
+"adj"
+],
+"inspirer": [
+"m",
+"sûm-",
+"respirer"
+],
+"péché": [
+"m",
+"saug",
+"faute"
+],
+"centaine": [
+"m",
+"tusk",
+"cent"
+],
+"collègue": [
+"m",
+"shauk",
+"compagnon"
+],
+"lecture": [
+"c",
+"honburm",
+"honb « lire » + -urm (nom abstrait)",
+"n"
+],
+"extraordinaire": [
+"c",
+"narthang",
+"nar- (contraire) + thang « normal »",
+"adj"
+],
+"propriétaire": [
+"c",
+"tabzal",
+"tabz « posséder » + -al (celui qui)",
+"n"
+],
+"procès": [
+"c",
+"dampurm",
+"damp « juger » + -urm (nom abstrait)",
+"n"
+],
+"résistance": [
+"c",
+"hazdurm",
+"hazd « résister » + -urm (nom abstrait)",
+"n"
+],
+"épreuve": [
+"c",
+"tuglurm",
+"tugl « essayer » + -urm (nom abstrait)",
+"n"
+],
+"fâcher": [
+"m",
+"uruth",
+"colère"
+],
+"curiosité": [
+"c",
+"kizgûrzurm",
+"kizgûrz « curieux » + -urm (nom abstrait)",
+"n"
+],
+"paupière": [
+"c",
+"hontdaft",
+"hont « œil » + daft « peau » (mot composé)",
+"n"
+],
+"baigner": [
+"m",
+"yol-",
+"laver"
+],
+"domaine": [
+"m",
+"ghâmp",
+"terre"
+],
+"bêtise": [
+"c",
+"pahurm",
+"pah « stupide » + -urm (nom abstrait)",
+"n"
+],
+"fatigué": [
+"c",
+"kûbrûrz",
+"kûbr « fatiguer » + -ûrz (adjectif)",
+"adj"
+],
+"vieillard": [
+"c",
+"kûnor",
+"kû « vieux » + nor « homme » (mot composé)",
+"n"
+],
+"responsabilité": [
+"m",
+"bolk-",
+"devoir"
+],
+"évident": [
+"m",
+"kilk",
+"clair"
+],
+"directement": [
+"c",
+"ruzgarz",
+"ruzg « droit » + -arz (adverbe)",
+"adv"
+],
+"auteur": [
+"c",
+"zarbal",
+"zarb « écrire » + -al (celui qui)",
+"n"
+],
+"échange": [
+"c",
+"kurburm",
+"kurb « échanger » + -urm (nom abstrait)",
+"n"
+],
+"patience": [
+"c",
+"brondurm",
+"brond « patienter » + -urm (nom abstrait)",
+"n"
+],
+"sensation": [
+"c",
+"gusnurm",
+"gusn « sentir » + -urm (nom abstrait)",
+"n"
+],
+"facilement": [
+"c",
+"ulsarz",
+"uls « facile » + -arz (adverbe)",
+"adv"
+],
+"texte": [
+"c",
+"zarburm",
+"zarb « écrire » + -urm (nom abstrait)",
+"n"
+],
+"cauchemar": [
+"c",
+"fiktaur",
+"fik « mauvais » + taur « rêve » (mot composé)",
+"n"
+],
+"fuite": [
+"c",
+"irzurm",
+"irz « fuir » + -urm (nom abstrait)",
+"n"
+],
+"franchement": [
+"c",
+"ruzgarz",
+"ruzg « honnête » + -arz (adverbe)",
+"adv"
+],
+"enchanté": [
+"c",
+"lûfûrz",
+"lûf « enchanter » + -ûrz (adjectif)",
+"adj"
+],
+"tristesse": [
+"c",
+"dufurm",
+"duf « triste » + -urm (nom abstrait)",
+"n"
+],
+"peintre": [
+"c",
+"kilgal",
+"kilg « peindre » + -al (celui qui)",
+"n"
+],
+"sérieusement": [
+"c",
+"hormarz",
+"horm « sérieux » + -arz (adverbe)",
+"adv"
+],
+"divers": [
+"m",
+"bhadûrz",
+"différent"
+],
+"identité": [
+"m",
+"îz",
+"nom"
+],
+"privé": [
+"m",
+"boig",
+"propre"
+],
+"poème": [
+"m",
+"laush",
+"chanson"
+],
+"moustache": [
+"m",
+"thârg",
+"barbe"
+],
+"désespoir": [
+"c",
+"narkhard",
+"nar- (contraire) + khard « espoir »",
+"adj"
+],
+"réaction": [
+"c",
+"gauthurm",
+"gauth « répondre » + -urm (nom abstrait)",
+"n"
+],
+"discussion": [
+"c",
+"shugburm",
+"shugb « converser » + -urm (nom abstrait)",
+"n"
+],
+"inquiétude": [
+"m",
+"mudh-",
+"souci"
+],
+"saigner": [
+"m",
+"ghor",
+"sang"
+],
+"réagir": [
+"m",
+"gauth-",
+"répondre"
+],
+"division": [
+"c",
+"sorghurm",
+"sorgh « diviser » + -urm (nom abstrait)",
+"n"
+],
+"malheureusement": [
+"c",
+"nîrtharz",
+"nîrth « malheur » + -arz (adverbe)",
+"adv"
+],
+"possibilité": [
+"c",
+"falgûrzurm",
+"falgûrz « possible » + -urm (nom abstrait)",
+"n"
+],
+"dizaine": [
+"m",
+"nuk",
+"dix"
+],
+"armoire": [
+"m",
+"kolkh",
+"coffre"
+],
+"maudit": [
+"c",
+"skûnûrz",
+"skûn « maudire » + -ûrz (adjectif)",
+"adj"
+],
+"douloureux": [
+"c",
+"nûlûrz",
+"nûl « douleur » + -ûrz (adjectif)",
+"adj"
+],
+"entreprendre": [
+"m",
+"îs-",
+"commencer"
+],
+"tradition": [
+"m",
+"okturm",
+"coutume"
+],
+"luxe": [
+"c",
+"abzurm",
+"abz « riche » + -urm (nom abstrait)",
+"n"
+],
+"profondément": [
+"c",
+"nûzarz",
+"nûz « profond » + -arz (adverbe)",
+"adv"
+],
+"approche": [
+"c",
+"skâturm",
+"skât « approcher » + -urm (nom abstrait)",
+"n"
+],
+"libération": [
+"c",
+"sligurm",
+"slig « libérer » + -urm (nom abstrait)",
+"n"
+],
+"portier": [
+"c",
+"hûmal",
+"hûm « porte » + -al (celui qui)",
+"n"
+],
+"magique": [
+"c",
+"dushûrz",
+"dush « magie » + -ûrz (adjectif)",
+"adj"
+],
+"produit": [
+"c",
+"krampurm",
+"kramp « faire » + -urm (nom abstrait)",
+"n"
+],
+"physique": [
+"m",
+"turm",
+"corps"
+],
+"blessé": [
+"c",
+"rulûrz",
+"rul « blesser » + -ûrz (adjectif)",
+"adj"
+],
+"certitude": [
+"c",
+"rûzurm",
+"rûz « sûr » + -urm (nom abstrait)",
+"n"
+],
+"royal": [
+"c",
+"arnûrz",
+"arn « roi » + -ûrz (adjectif)",
+"adj"
+],
+"raisonnable": [
+"c",
+"samdûrz",
+"samd « raison » + -ûrz (adjectif)",
+"adj"
+],
+"glacé": [
+"c",
+"goghûrz",
+"gogh « glace » + -ûrz (adjectif)",
+"adj"
+],
+"chapitre": [
+"m",
+"hik",
+"partie"
+],
+"chauffer": [
+"m",
+"gashûrz",
+"chaud"
+],
+"voyageur": [
+"c",
+"haral",
+"har « voyager » + -al (celui qui)",
+"n"
+],
+"particulièrement": [
+"c",
+"sharzasharz",
+"sharzash « spécial » + -arz (adverbe)",
+"adv"
+],
+"assis": [
+"c",
+"duzûrz",
+"duz « asseoir » + -ûrz (adjectif)",
+"adj"
+],
+"rougir": [
+"m",
+"karn",
+"rouge"
+],
+"zéro": [
+"m",
+"narash",
+"rien"
+],
+"jugement": [
+"c",
+"dampurm",
+"damp « juger » + -urm (nom abstrait)",
+"n"
+],
+"populaire": [
+"c",
+"haiûrz",
+"hai « peuple » + -ûrz (adjectif)",
+"adj"
+],
+"permission": [
+"c",
+"dabhurm",
+"dabh « permettre » + -urm (nom abstrait)",
+"n"
+],
+"écriture": [
+"c",
+"zarburm",
+"zarb « écrire » + -urm (nom abstrait)",
+"n"
+],
+"foutu": [
+"c",
+"skûnûrz",
+"skûn « maudire » + -ûrz (adjectif)",
+"adj"
+],
+"voeu": [
+"m",
+"fad-",
+"promesse"
+],
+"féminin": [
+"c",
+"nizûrz",
+"niz « femme » + -ûrz (adjectif)",
+"adj"
+],
+"commerce": [
+"c",
+"draugurm",
+"draug « vendre » + -urm (nom abstrait)",
+"n"
+],
+"union": [
+"c",
+"gaidurm",
+"gaid « unir » + -urm (nom abstrait)",
+"n"
+],
+"danseur": [
+"c",
+"lîdal",
+"lîd « danser » + -al (celui qui)",
+"n"
+],
+"satisfaction": [
+"c",
+"thlûkurm",
+"thlûk « satisfaire » + -urm (nom abstrait)",
+"n"
+],
+"enterrement": [
+"c",
+"yargurm",
+"yarg « enterrer » + -urm (nom abstrait)",
+"n"
+],
+"urgent": [
+"c",
+"khîgûrz",
+"khîg « se dépêcher » + -ûrz (adjectif)",
+"adj"
+],
+"familial": [
+"c",
+"nurûrz",
+"nur « famille » + -ûrz (adjectif)",
+"adj"
+],
+"ralentir": [
+"m",
+"fûrz",
+"lent"
+],
+"joueur": [
+"c",
+"tailal",
+"tail « jouer » + -al (celui qui)",
+"n"
+],
+"situer": [
+"m",
+"gaith-",
+"placer"
+],
+"assistant": [
+"c",
+"bhokal",
+"bhok « aider » + -al (celui qui)",
+"n"
+],
+"appétit": [
+"c",
+"harburm",
+"harb « avoir faim » + -urm (nom abstrait)",
+"n"
+],
+"théorie": [
+"m",
+"nobh",
+"idée"
+],
+"humanité": [
+"c",
+"norurm",
+"nor « homme » + -urm (nom abstrait)",
+"n"
+],
+"armé": [
+"c",
+"yakûrz",
+"yak « arme » + -ûrz (adjectif)",
+"adj"
+],
+"quotidien": [
+"c",
+"ârshûrz",
+"ârsh « jour » + -ûrz (adjectif)",
+"adj"
+],
+"dignité": [
+"m",
+"gorm",
+"honneur"
+],
+"marin": [
+"c",
+"lûntal",
+"lûnt « bateau » + -al (celui qui)",
+"n"
+],
+"entretien": [
+"c",
+"shugburm",
+"shugb « converser » + -urm (nom abstrait)",
+"n"
+],
+"vente": [
+"c",
+"draugurm",
+"draug « vendre » + -urm (nom abstrait)",
+"n"
+],
+"fini": [
+"c",
+"gorzûrz",
+"gorz « finir » + -ûrz (adjectif)",
+"adj"
+],
+"faiblesse": [
+"c",
+"dozurm",
+"doz « faible » + -urm (nom abstrait)",
+"n"
+],
+"précaution": [
+"c",
+"gîrdurm",
+"gîrd « prudent » + -urm (nom abstrait)",
+"n"
+],
+"habitant": [
+"c",
+"fulgal",
+"fulg « habiter » + -al (celui qui)",
+"n"
+],
+"offre": [
+"c",
+"thrâhurm",
+"thrâh « proposer » + -urm (nom abstrait)",
+"n"
+],
+"endormi": [
+"c",
+"lorûrz",
+"lor « dormir » + -ûrz (adjectif)",
+"adj"
+],
+"communiquer": [
+"m",
+"gashn-",
+"parler"
+],
+"littérature": [
+"c",
+"gâshrakurm",
+"gâshrak « livre » + -urm (nom abstrait)",
+"n"
+],
+"cavalier": [
+"c",
+"bamal",
+"bam « chevaucher » + -al (celui qui)",
+"n"
+],
+"scandale": [
+"m",
+"bagd-",
+"honte"
+],
+"cassé": [
+"c",
+"shotûrz",
+"shot « briser » + -ûrz (adjectif)",
+"adj"
+],
+"maréchal": [
+"c",
+"gothdughal",
+"goth « guerre » + dughal « chef » (mot composé)",
+"n"
+],
+"citoyen": [
+"c",
+"goial",
+"goi « cité » + -al (celui qui)",
+"n"
+],
+"cercueil": [
+"c",
+"mâtkolkh",
+"mât « mort » + kolkh « coffre » (mot composé)",
+"n"
+],
+"affection": [
+"c",
+"brogburm",
+"brogb « aimer » + -urm (nom abstrait)",
+"n"
+],
+"perspective": [
+"m",
+"kin",
+"vue"
+],
+"continue": [
+"m",
+"frun-",
+"continuer"
+],
+"flotte": [
+"c",
+"lûntlurg",
+"lûnt « bateau » + lurg « bande » (mot composé)",
+"n"
+],
+"paisible": [
+"c",
+"borzûrz",
+"borz « paix » + -ûrz (adjectif)",
+"adj"
+],
+"traitement": [
+"c",
+"magdurm",
+"magd « traiter » + -urm (nom abstrait)",
+"n"
+],
+"professionnel": [
+"m",
+"sripsh",
+"expert"
+],
+"essai": [
+"c",
+"tuglurm",
+"tugl « essayer » + -urm (nom abstrait)",
+"n"
+],
+"médical": [
+"c",
+"shartûrz",
+"shart « remède » + -ûrz (adjectif)",
+"adj"
+],
+"phare": [
+"c",
+"thîrlug",
+"thîr « lumière » + lug « tour » (mot composé)",
+"n"
+],
+"couvent": [
+"c",
+"gorthalamb",
+"gorthal « prêtre » + -amb (lieu)",
+"n"
+],
+"nocturne": [
+"c",
+"fughûrz",
+"fugh « nuit » + -ûrz (adjectif)",
+"adj"
+],
+"interminable": [
+"c",
+"narnau",
+"nar- (contraire) + nau « fin »",
+"adj"
+],
+"province": [
+"m",
+"uzg",
+"pays"
+],
+"transport": [
+"c",
+"kolurm",
+"kol « porter » + -urm (nom abstrait)",
+"n"
+],
+"protection": [
+"c",
+"lazgurm",
+"lazg « protéger » + -urm (nom abstrait)",
+"n"
+],
+"découverte": [
+"c",
+"gimburm",
+"gimb « découvrir » + -urm (nom abstrait)",
+"n"
+],
+"menteur": [
+"c",
+"lanal",
+"lan « mentir » + -al (celui qui)",
+"n"
+],
+"plainte": [
+"c",
+"nîthurm",
+"nîth « se plaindre » + -urm (nom abstrait)",
+"n"
+],
+"demeure": [
+"m",
+"ozd",
+"maison"
+],
+"respiration": [
+"c",
+"sûmurm",
+"sûm « respirer » + -urm (nom abstrait)",
+"n"
+],
+"chanteur": [
+"c",
+"lashal",
+"lash « chanter » + -al (celui qui)",
+"n"
+],
+"poésie": [
+"m",
+"laush",
+"chanson"
+],
+"mélange": [
+"c",
+"osturm",
+"ost « mélanger » + -urm (nom abstrait)",
+"n"
+],
+"essentiel": [
+"m",
+"horm",
+"important"
+],
+"apparition": [
+"m",
+"gûl",
+"fantôme"
+],
+"tranquillement": [
+"c",
+"ghilarz",
+"ghil « tranquille » + -arz (adverbe)",
+"adv"
+],
+"administration": [
+"c",
+"durburm",
+"durb « gouverner » + -urm (nom abstrait)",
+"n"
+],
+"religieux": [
+"c",
+"samburmûrz",
+"samburm « foi » + -ûrz (adjectif)",
+"adj"
+],
+"disparition": [
+"c",
+"bhanurm",
+"bhan « disparaître » + -urm (nom abstrait)",
+"n"
+],
+"fraîcheur": [
+"c",
+"ginurm",
+"gin « frais » + -urm (nom abstrait)",
+"n"
+],
+"triomphe": [
+"c",
+"faikurm",
+"faik « vaincre » + -urm (nom abstrait)",
+"n"
+],
+"tentative": [
+"c",
+"tuglurm",
+"tugl « essayer » + -urm (nom abstrait)",
+"n"
+],
+"oubli": [
+"c",
+"ribholurm",
+"ribhol « oublier » + -urm (nom abstrait)",
+"n"
+],
+"soigneusement": [
+"c",
+"gîrdarz",
+"gîrd « prudent » + -arz (adverbe)",
+"adv"
+],
+"bonté": [
+"c",
+"nîrurm",
+"nîr « bon » + -urm (nom abstrait)",
+"n"
+],
+"occupation": [
+"m",
+"bul",
+"travail"
+],
+"équipage": [
+"c",
+"lûntlurg",
+"lûnt « bateau » + lurg « bande » (mot composé)",
+"n"
+],
+"neveu": [
+"c",
+"honknond",
+"honk « frère » + nond « fils » (mot composé)",
+"n"
+],
+"berger": [
+"c",
+"graghal",
+"gragh « troupeau » + -al (celui qui)",
+"n"
+],
+"suffisant": [
+"m",
+"thlûk",
+"assez"
+],
+"invitation": [
+"c",
+"broskurm",
+"brosk « inviter » + -urm (nom abstrait)",
+"n"
+],
+"infini": [
+"c",
+"narnau",
+"nar- (contraire) + nau « fin »",
+"adj"
+],
+"refus": [
+"c",
+"narbhurm",
+"narbh « refuser » + -urm (nom abstrait)",
+"n"
+],
+"dialogue": [
+"c",
+"shugburm",
+"shugb « converser » + -urm (nom abstrait)",
+"n"
+],
+"épisode": [
+"m",
+"gugsh",
+"événement"
+],
+"richesse": [
+"c",
+"abzurm",
+"abz « riche » + -urm (nom abstrait)",
+"n"
+],
+"passant": [
+"c",
+"skîtal",
+"skît « passer » + -al (celui qui)",
+"n"
+],
+"musical": [
+"c",
+"linshûrz",
+"linsh « musique » + -ûrz (adjectif)",
+"adj"
+],
+"instituteur": [
+"c",
+"gustal",
+"gust « enseigner » + -al (celui qui)",
+"n"
+],
+"fatal": [
+"c",
+"mâtûrz",
+"mât « mort » + -ûrz (adjectif)",
+"adj"
+],
+"murmure": [
+"c",
+"shlûshurm",
+"shlûsh « murmurer » + -urm (nom abstrait)",
+"n"
+],
+"descente": [
+"c",
+"dhuturm",
+"dhut « descendre » + -urm (nom abstrait)",
+"n"
+],
+"empoisonner": [
+"m",
+"holm",
+"poison"
+],
+"volume": [
+"m",
+"dulz",
+"taille"
+],
+"réception": [
+"c",
+"nânturm",
+"nânt « recevoir » + -urm (nom abstrait)",
+"n"
+],
+"adorable": [
+"c",
+"brogbûrz",
+"brogb « aimer » + -ûrz (adjectif)",
+"adj"
+],
+"espérance": [
+"m",
+"khard-",
+"espoir"
+],
+"indépendance": [
+"c",
+"sligurm",
+"slig « libérer » + -urm (nom abstrait)",
+"n"
+],
+"choeur": [
+"c",
+"lashlurg",
+"lash « chanter » + lurg « bande » (mot composé)",
+"n"
+],
+"coupé": [
+"c",
+"akûrz",
+"ak « couper » + -ûrz (adjectif)",
+"adj"
+],
+"signature": [
+"c",
+"îzmûm",
+"îz « nom » + mûm « marque » (mot composé)",
+"n"
+],
+"longtemps": [
+"c",
+"rodharz",
+"rodh « long » + -arz (adverbe)",
+"adv"
+],
+"surtout": [
+"m",
+"sharzash",
+"spécial"
+],
+"tellement": [
+"m",
+"sharz",
+"très"
+],
+"travers": [
+"m",
+"as",
+"à travers"
+],
+"avancer": [
+"m",
+"ukh-",
+"aller"
+],
+"pire": [
+"m",
+"fik",
+"mauvais"
+],
+"étranger": [
+"m",
+"râz",
+"étrange"
+],
+"rejoindre": [
+"m",
+"hog-",
+"rencontrer"
+],
+"scène": [
+"m",
+"in",
+"lieu"
+],
+"cri": [
+"c",
+"goshnurm",
+"goshn « crier » + -urm (nom abstrait)",
+"n"
+],
+"quartier": [
+"m",
+"hik",
+"partie"
+],
+"nature": [
+"m",
+"ghâmp",
+"terre"
+],
+"engager": [
+"m",
+"ushd-",
+"employer"
+],
+"phrase": [
+"m",
+"ghîsh",
+"mot"
+],
+"joue": [
+"m",
+"thak",
+"visage"
+],
+"mériter": [
+"m",
+"gamb-",
+"gagner"
+],
+"vérifier": [
+"m",
+"hond-",
+"examiner"
+],
+"prêter": [
+"m",
+"throg-",
+"donner"
+],
+"régler": [
+"m",
+"krukramp-",
+"réparer"
+],
+"ridicule": [
+"m",
+"pah",
+"stupide"
+],
+"dépasser": [
+"m",
+"skît-",
+"passer"
+],
+"remplacer": [
+"m",
+"bhad-",
+"changer"
+],
+"parfait": [
+"m",
+"gûk",
+"complet"
+],
+"responsable": [
+"m",
+"dughal",
+"chef"
+],
+"innocent": [
+"m",
+"foig",
+"pur"
+],
+"caresser": [
+"m",
+"graur-",
+"toucher"
+],
+"allié": [
+"m",
+"shauk",
+"ami"
+],
+"reine": [
+"c",
+"arnniz",
+"arn « roi » + -niz (féminin)",
+"n"
+],
+"semblable": [
+"m",
+"yal",
+"même"
+],
+"marchand": [
+"c",
+"draugal",
+"draug « vendre » + -al (celui qui)",
+"n"
+],
+"blessure": [
+"c",
+"rulurm",
+"rul « blesser » + -urm (nom abstrait)",
+"n"
+],
+"créature": [
+"m",
+"alai",
+"bête"
+],
+"absurde": [
+"m",
+"pah",
+"stupide"
+],
+"fonction": [
+"m",
+"krauk",
+"tâche"
+],
+"tabac": [
+"m",
+"barth",
+"herbe"
+],
+"brutal": [
+"m",
+"bol",
+"cruel"
+],
+"élégant": [
+"m",
+"fân",
+"beau"
+],
+"fierté": [
+"m",
+"mîb",
+"fier"
+],
+"tragique": [
+"m",
+"duf",
+"triste"
+],
+"admiration": [
+"c",
+"ilmurm",
+"ilm « admirer » + -urm (nom abstrait)",
+"n"
+],
+"bible": [
+"m",
+"gâshrak",
+"livre"
+],
+"visible": [
+"c",
+"kinûrz",
+"kin « voir » + -ûrz (adjectif)",
+"adj"
+],
+"invisible": [
+"c",
+"narkin",
+"nar- (contraire) + kin « voir »",
+"adj"
+],
+"caresse": [
+"c",
+"graururm",
+"graur « toucher » + -urm (nom abstrait)",
+"n"
+],
+"noce": [
+"c",
+"firurm",
+"fir « épouser » + -urm (nom abstrait)",
+"n"
+],
+"sinistre": [
+"m",
+"mor",
+"sombre"
+],
+"insupportable": [
+"m",
+"bhau",
+"terrible"
+],
+"riz": [
+"m",
+"blûz",
+"grain"
+],
+"désastre": [
+"m",
+"nîrth",
+"malheur"
+],
+"romantique": [
+"c",
+"brogbûrz",
+"brogb « aimer » + -ûrz (adjectif)",
+"adj"
+],
+"amateur": [
+"c",
+"brogbal",
+"brogb « aimer » + -al (celui qui)",
+"n"
+],
+"domestique": [
+"m",
+"snaga",
+"serviteur"
+],
+"vase": [
+"m",
+"khûz",
+"pot"
+],
+"massif": [
+"m",
+"dau",
+"grand"
+],
+"original": [
+"m",
+"yû",
+"ancien"
+],
+"logique": [
+"m",
+"samd",
+"raison"
+],
+"proposition": [
+"c",
+"thrâhurm",
+"thrâh « proposer » + -urm (nom abstrait)",
+"n"
+],
+"exécution": [
+"c",
+"dûmburm",
+"dûmb « exécuter » + -urm (nom abstrait)",
+"n"
+],
+"bouleverser": [
+"m",
+"mudh-",
+"troubler"
+],
+"immédiat": [
+"m",
+"pogh",
+"immédiatement"
+],
+"basculer": [
+"m",
+"zad-",
+"tomber"
+],
+"vivement": [
+"m",
+"hîs",
+"rapide"
+],
+"enfantin": [
+"c",
+"dâgûrz",
+"dâg « enfant » + -ûrz (adjectif)",
+"adj"
+],
+"maternel": [
+"c",
+"kranknizûrz",
+"krankniz « mère » + -ûrz (adjectif)",
+"adj"
+]
+}

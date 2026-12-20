@@ -1275,6 +1275,7 @@ function trBuild(){
     (u.sentences||[]).forEach(([b,f])=>{memB.set(norm(b),f); if(!memF.has(norm(f))) memF.set(norm(f),b)});
   });
   for(const l of bs.values()) l.sort((a,b)=>a.rank-b.rank);
+  if(TR&&TR.x) for(const [fw,X] of Object.entries(TR.x)) if(X[0]==='c'||X[0]==='f'){ const k=deacc(X[1]); if(!bs.has(k)) bs.set(k,[{w:X[1],ka:X[1],k,f:fw,p:X[0]==='c'?X[3]:'n',c:'',root:false,suf:false,g:fw,rank:9}]); }
   const inBase=new Set([...bs.values()].flat().filter(e=>e.rank===1).map(e=>e.k));
   const pref=e=>(inBase.has(e.k)?0:1)+(e.c==='tolkien'?0:.5);
   for(const l of fr.values()) l.sort((a,b)=>a[1]-b[1]||pref(a[0])-pref(b[0])||a[0].w.length-b[0].w.length);
@@ -1432,8 +1433,10 @@ function pickBS(word,want){
   const L=TRX.fr.get(word);
   if(L){ const x=L.find(([e])=>f(e)); if(x) return x[0]; }
   const X=TR&&TR.x&&TR.x[word]; if(!X||TRDEPTH) return null;
-  if(X[0]==='e'){ const e=bsByW(X[1]); if(e&&f(e)){ TRVIA.set(word,`≈ par l'anglais « ${X[2]} »`); return e; } }
+  if(X[0]==='m'){ const e=bsByW(X[1]); if(e&&f(e)){ TRVIA.set(word,`≈ mot le plus proche : « ${e.g} »`); return e; } }
+  else if(X[0]==='e'){ const e=bsByW(X[1]); if(e&&f(e)){ TRVIA.set(word,`≈ par l'anglais « ${X[2]} »`); return e; } }
   else if(X[0]==='s'){ TRDEPTH=1; const e=pickBS(X[1],want); TRDEPTH=0; if(e){ TRVIA.set(word,`≈ par le synonyme « ${X[1]} »`); return e; } }
+  else if(X[0]==='c'&&want!=='v'&&(!want||want===(X[3]==='adj'?'a':X[3]))){ TRVIA.set(word,`mot construit (non officiel) : ${X[2]}`); return {w:X[1],ka:X[1],k:deacc(X[1]),p:X[3],c:'',root:false,suf:false,g:word,rank:0}; }
   else if(X[0]==='f'&&want!=='v'&&want!=='a'){ TRVIA.set(word,`mot construit : « ${X[2]} » + -niz (féminin)`); return {w:X[1],ka:X[1],k:deacc(X[1]),p:'n',c:'',root:false,suf:false,g:word,rank:0}; }
   return null;
 }
@@ -1557,7 +1560,7 @@ $('trgo').onclick=()=>{
   const unk=(r.text.match(/\[[^\]]+\]/g)||[]).length;
   $('trout').innerHTML=`<div class="trres"><div class="trtxt${TRDIR?' bs':''}">${shown}</div>
     <div class="row2"><button class="chip" id="trcopy">Copier</button>${TRDIR&&canSpeak()?`<button class="chip" data-say="${esc(r.text.replace(/\[[^\]]+\]/g,''))}">🔊 Écouter</button>`:''}</div>
-    ${r.approx?`<p class="small" style="margin-top:8px">≈ ${r.approx} mot${r.approx>1?'s':''} absent${r.approx>1?'s':''} du dictionnaire, remplacé${r.approx>1?'s':''} par un équivalent (par l'anglais ou un synonyme) : à vérifier dans le détail.</p>`:''}
+    ${r.approx?`<p class="small" style="margin-top:8px">≈ ${r.approx} mot${r.approx>1?'s':''} absent${r.approx>1?'s':''} du dictionnaire, remplacé${r.approx>1?'s':''} par le mot le plus proche ou construit avec les suffixes du Nûrlâm (non officiel) : à vérifier dans le détail.</p>`:''}
     ${unk?`<p class="small" style="margin-top:8px">${unk} mot${unk>1?'s':''} introuvable${unk>1?'s':''} dans le dictionnaire.</p>`:''}
     ${r.chips.length?`<details${r.approx?' open':''}><summary>Voir le détail mot par mot</summary><ul>${(r.via||[]).map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}${r.chips.map(([a,b])=>`<li><b>${esc(a.replace(/\bde le\b/g,'du').replace(/\bde les\b/g,'des').replace(/\bà le\b/g,'au').replace(/\bà les\b/g,'aux'))}</b> → ${esc(b)}</li>`).join('')}</ul></details>`:''}</div>`;
   $('trcopy').onclick=async()=>{try{await navigator.clipboard.writeText(r.text);$('trcopy').textContent='Copié'}catch(e){$('trcopy').textContent='Sélectionne le texte pour le copier'}};

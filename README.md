@@ -15,5 +15,7 @@ Application web installable (PWA) pour apprendre le Parler Noir de Tolkien et le
 - Traducteur (`tr.json`, `tools/make_tr.py`) : traduction mot à mot avec la grammaire de base du Nûrlâm. Il s'appuie sur :
   - [Lexique 3.83](http://www.lexique.org) (CC BY-SA 4.0) pour les conjugaisons, le genre et le pluriel des mots français ;
   - le dictionnaire français-anglais [FreeDict fra-eng](https://github.com/freedict/fd-dictionaries) (GPL 2) et le dictionnaire des synonymes français de LibreOffice par Frédéric Labbé (LGPL 2.1), pour retrouver des équivalents approximatifs aux mots absents du dictionnaire. Ces équivalents sont marqués « ≈ » dans l'appli.
+  - un pont relu à la main (`tools/bridge_fr_en.txt`, `tools/make_bridge.py`) : environ 1 800 mots français courants, chacun associé au mot du dictionnaire le plus proche ;
+  - des mots construits (`tools/bridge_build.txt`, `tools/make_build.py`) à partir de racines officielles et des suffixes du Nûrlâm (-urm, -al, -amb, -ûrz, -arz, -niz, nar-, mots composés). Ils ne sont **pas officiels** et l'appli les présente comme tels. Les mots modernes (taxi, téléphone…) restent [entre crochets].
 
 Projet de fans non officiel, sans lien avec la Black Speech School ni avec les ayants droit de Tolkien.
