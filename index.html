@@ -1286,7 +1286,10 @@ function trBuild(){
     for(const [l,[g,pl]] of Object.entries(TR.n)) if(pl!==l) nl.set(pl,l);
     for(const [l,F] of Object.entries(TR.a)) F.forEach((x,i)=>{ if(x!==l&&!al.has(x)) al.set(x,[l,i>0]); });
   }
-  return TRX={bs,fr,memB,memF,vf,nl,al};
+  const frA=new Map();
+  for(const m of [fr,vf,nl,al]) for(const k of m.keys()) if(!frA.has(deacc(k))) frA.set(deacc(k),k);
+  if(TR&&TR.x) for(const k of Object.keys(TR.x)) if(!frA.has(deacc(k))) frA.set(deacc(k),k);
+  return TRX={bs,fr,memB,memF,vf,nl,al,frA};
 }
 
 // --- Parler Noir -> français ---
@@ -1382,7 +1385,7 @@ function bs2fr(text){
     const W=[]; let det=null, preAdj=[], subj=false;
     for(let i=0;i<A.length;i++){
       const a=A[i];
-      if(a.kind==='?'){ W.push('['+a.tok+']'); continue; }
+      if(a.kind==='?'){ W.push(/^\p{Lu}/u.test(a.tok)?a.tok:'['+a.tok+']'); subj=/^\p{Lu}/u.test(a.tok); continue; }
       if(a.kind==='v'){ W.push(frVerb(a,subj)); subj=false; det=null; continue; }
       const e=a.e;
       if(e.k==='ash'&&A[i+1]&&A[i+1].kind==='w'){ det={ind:true}; continue; }
@@ -1422,27 +1425,38 @@ const SUBJ={je:0,"j'":0,tu:1,il:2,elle:2,on:2,nous:3,vous:4,ils:5,elles:5};
 const OBJ={me:'iz',"m'":'iz',te:'am',"t'":'am',le:'an',la:'an',"l'":'an',les:'ul',nous:'ak',vous:'af',lui:'an',leur:'ul'};
 const NEGW=new Set(['pas','jamais','plus','point','rien']);
 const bsArt=w=>w+(/[aeiouâêîôûáéíóú]$/.test(w)?'m':'um');
+let TRVIA=new Map(), TRDEPTH=0;
+function bsByW(raw){ const k=deacc(raw.replace(/^-+|-+$/g,'')), w=raw.replace(/^-+|-+$/g,''); const l=TRX.bs.get(k)||[]; return l.find(e=>e.w===w)||l[0]||null; }
 function pickBS(word,want){
-  const L=TRX.fr.get(word); if(!L) return null;
   const f=e=>want==='v'?e.root:want==='n'?isNoun(e)&&!e.root:want==='a'?/adj/.test(e.p):!e.root&&!e.suf;
-  const x=L.find(([e])=>f(e)); return x?x[0]:null;
+  const L=TRX.fr.get(word);
+  if(L){ const x=L.find(([e])=>f(e)); if(x) return x[0]; }
+  const X=TR&&TR.x&&TR.x[word]; if(!X||TRDEPTH) return null;
+  if(X[0]==='e'){ const e=bsByW(X[1]); if(e&&f(e)){ TRVIA.set(word,`≈ par l'anglais « ${X[2]} »`); return e; } }
+  else if(X[0]==='s'){ TRDEPTH=1; const e=pickBS(X[1],want); TRDEPTH=0; if(e){ TRVIA.set(word,`≈ par le synonyme « ${X[1]} »`); return e; } }
+  else if(X[0]==='f'&&want!=='v'&&want!=='a'){ TRVIA.set(word,`mot construit : « ${X[2]} » + -niz (féminin)`); return {w:X[1],ka:X[1],k:deacc(X[1]),p:'n',c:'',root:false,suf:false,g:word,rank:0}; }
+  return null;
 }
+const FRCLOSED=new Set(['le','la',"l'",'les','un','une','des','du','au','aux','de',"d'",'à','et','ou','mais','ne',"n'",'pas','je',"j'",'tu','il','elle','on','nous','vous','ils','elles','me',"m'",'te',"t'",'se',"s'",'ce','cet','cette','ces','qui','que',"qu'",'en','y','dans','sur','sous','avec','pour','par','sans','vers','chez','entre','lui','leur','leurs']);
+function frKnown(w){ return FRCLOSED.has(w)||TRX.fr.has(w)||TRX.vf.has(w)||TRX.nl.has(w)||TRX.al.has(w)||!!(TR&&TR.x&&TR.x[w])||/^[.,!?;:]$/.test(w); }
 function frTok(text){
-  let t=' '+text.toLowerCase().replace(/[’`]/g,"'")+' ';
-  t=t.replace(/([ \-])(l|d|j|m|t|s|n|qu|c)'/g,"$1$2' ").replace(/([.,!?;:])/g,' $1 ');
-  const raw=t.split(/\s+/).filter(Boolean), out=[];
+  let t=' '+text.replace(/[’`]/g,"'")+' ';
+  t=t.replace(/([ \-])(l|d|j|m|t|s|n|qu|c)'/gi,"$1$2' ").replace(/([.,!?;:])/g,' $1 ');
+  const raw=t.split(/\s+/).filter(Boolean), T=[], O=[];
+  const push=(w,o)=>{T.push(w);O.push(o)};
   for(let i=0;i<raw.length;i++){
-    const w=raw[i];
-    if(w==="aujourd'"&&raw[i+1]==='hui'){out.push("aujourd'hui");i++;continue}
-    if(w==='du') out.push('de','le'); else if(w==='au') out.push('à','le'); else if(w==='aux') out.push('à','les'); else out.push(w);
+    const o=raw[i]; let w=o.toLowerCase();
+    if(w==="aujourd'"&&(raw[i+1]||'').toLowerCase()==='hui'){push("aujourd'hui",o+raw[i+1]);i++;continue}
+    if(!frKnown(w)&&TRX.frA.has(deacc(w))) w=TRX.frA.get(deacc(w));
+    if(w==='du') {push('de',o);push('le','');} else if(w==='au'){push('à',o);push('le','')} else if(w==='aux'){push('à',o);push('les','')} else push(w,o);
   }
-  return out;
+  return [T,O];
 }
 function fr2bs(text){
-  trBuild(); const T=frTok(text), out=[], chips=[];
+  trBuild(); TRVIA=new Map(); const [T,O]=frTok(text), out=[], chips=[];
   const vforms=w=>TRX.vf.get(w)||[];
-  const nounL=w=>TRX.fr.has(w)&&pickBS(w,'n')?w:TRX.nl.has(w)&&pickBS(TRX.nl.get(w),'n')?TRX.nl.get(w):null;
-  const adjL=w=>TRX.fr.has(w)&&pickBS(w,'a')?[w,false]:TRX.al.has(w)&&pickBS(TRX.al.get(w)[0],'a')?TRX.al.get(w):null;
+  const nounL=w=>pickBS(w,'n')?w:TRX.nl.has(w)&&pickBS(TRX.nl.get(w),'n')?TRX.nl.get(w):null;
+  const adjL=w=>pickBS(w,'a')?[w,false]:TRX.al.has(w)&&pickBS(TRX.al.get(w)[0],'a')?TRX.al.get(w):null;
   const isFin=w=>vforms(w).some(v=>v.t<=3);
   let cl={subj:null,subjN:false,neg:false,obj:null,verbs:0}, i=0, np=null, prep=null;
   const flushNP=()=>{ if(!np) return; const p=np; np=null;
@@ -1470,6 +1484,7 @@ function fr2bs(text){
       while(i<T.length){ const v=T[i]; if(DETS[v]&&!sub.noun&&!sub.det){sub.det=DETS[v];sub.src.push(v);i++;continue}
         const nl=!sub.noun&&nounL(v); if(nl){sub.noun=pickBS(nl,'n').w;sub.src.push(v);i++;continue}
         const al=sub.noun&&adjL(v); if(al){sub.adjs.push(pickBS(al[0],'a').w);sub.src.push(v);i++;continue} break; }
+      if(keep.noun==='hai'&&sub.noun&&!keep.adjs.length){ const s2=sub.noun+'-hai'; out[at]=s2; chips.push([keep.src.join(' ')+' '+sub.src.join(' '),s2+' (nom de peuple en -hai)']); if(!cl.verbs){cl.subjN=true;cl.subjPl=true} continue; }
       const kp=[]; if(keep.num) kp.push(keep.num); if(keep.det==='ind') kp.push('ash'); if(keep.det==='defpl'||keep.det==='dem'||keep.det==='dempl') kp.push('za');
       kp.push(keep.det==='def'?bsArt(keep.noun):keep.noun, ...keep.adjs);
       const gs=[sub.det==='def'?bsArt(sub.noun):sub.noun,...sub.adjs].join(' ')+'-ob';
@@ -1520,11 +1535,14 @@ function fr2bs(text){
     if(al){ const p=newNP(); p.adjs.push(pickBS(al[0],'a').w); p.src.push(w); i++; if(!p.noun&&!nounL(T[i]||'')){} continue; }
     flushNP();
     const e=pickBS(w)||(TRX.vf.get(w)&&pickBS(TRX.vf.get(w)[0].inf,'v'));
+    const o=O[i]||w, prevP=i===0||/^[.,!?;:]$/.test(T[i-1]);
+    if(!e&&/^\p{Lu}/u.test(o)&&(!prevP||vforms(T[i+1]||'').some(v=>v.t<=2))){ out.push(o); chips.push([o,'nom propre, gardé tel quel']); if(!cl.verbs){cl.subjN=true;cl.subjPl=false} i++; continue; }
     const s=e?e.w:'['+w+']'; out.push(s); chips.push([w,s]); i++;
   }
   flushNP();
   let res=out.filter(Boolean).join(' ').replace(/\s+([.,!?;:])/g,'$1');
-  return {text:capS(res),chips};
+  const used=new Set(T); const via=[...TRVIA].filter(([k])=>used.has(k)||[...used].some(u=>(TRX.vf.get(u)||[]).some(v=>v.inf===k)||TRX.nl.get(u)===k||(TRX.al.get(u)||[])[0]===k));
+  return {text:capS(res),chips,via,approx:via.length};
 }
 
 let TRDIR=0;
@@ -1539,8 +1557,9 @@ $('trgo').onclick=()=>{
   const unk=(r.text.match(/\[[^\]]+\]/g)||[]).length;
   $('trout').innerHTML=`<div class="trres"><div class="trtxt${TRDIR?' bs':''}">${shown}</div>
     <div class="row2"><button class="chip" id="trcopy">Copier</button>${TRDIR&&canSpeak()?`<button class="chip" data-say="${esc(r.text.replace(/\[[^\]]+\]/g,''))}">🔊 Écouter</button>`:''}</div>
+    ${r.approx?`<p class="small" style="margin-top:8px">≈ ${r.approx} mot${r.approx>1?'s':''} absent${r.approx>1?'s':''} du dictionnaire, remplacé${r.approx>1?'s':''} par un équivalent (par l'anglais ou un synonyme) : à vérifier dans le détail.</p>`:''}
     ${unk?`<p class="small" style="margin-top:8px">${unk} mot${unk>1?'s':''} introuvable${unk>1?'s':''} dans le dictionnaire.</p>`:''}
-    ${r.chips.length?`<details><summary>Voir le détail mot par mot</summary><ul>${r.chips.map(([a,b])=>`<li><b>${esc(a)}</b> → ${esc(b)}</li>`).join('')}</ul></details>`:''}</div>`;
+    ${r.chips.length?`<details${r.approx?' open':''}><summary>Voir le détail mot par mot</summary><ul>${(r.via||[]).map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}${r.chips.map(([a,b])=>`<li><b>${esc(a.replace(/\bde le\b/g,'du').replace(/\bde les\b/g,'des').replace(/\bà le\b/g,'au').replace(/\bà les\b/g,'aux'))}</b> → ${esc(b)}</li>`).join('')}</ul></details>`:''}</div>`;
   $('trcopy').onclick=async()=>{try{await navigator.clipboard.writeText(r.text);$('trcopy').textContent='Copié'}catch(e){$('trcopy').textContent='Sélectionne le texte pour le copier'}};
 };
 $('trin').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('trgo').click()}});

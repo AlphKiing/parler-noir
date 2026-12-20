@@ -11,5 +11,9 @@ Application web installable (PWA) pour apprendre le Parler Noir de Tolkien et le
 
 - Unités « Canon » : vocabulaire attesté dans les textes de Tolkien.
 - Unités Nûrlâm et dictionnaire complet (2 098 mots, `words.json`) : vocabulaire et grammaire du dialecte Nûrlâm de la Black Speech School — source : https://blackspeech.de/new/index.php?page=dictionary. Traductions françaises faites à partir des définitions anglaises.
+- Phrases d'exemple des unités du dictionnaire (`phrases.json`) : fabriquées automatiquement à partir des règles de grammaire du Nûrlâm (`tools/make_phrases.py`), pas tirées des textes de la Black Speech School.
+- Traducteur (`tr.json`, `tools/make_tr.py`) : traduction mot à mot avec la grammaire de base du Nûrlâm. Il s'appuie sur :
+  - [Lexique 3.83](http://www.lexique.org) (CC BY-SA 4.0) pour les conjugaisons, le genre et le pluriel des mots français ;
+  - le dictionnaire français-anglais [FreeDict fra-eng](https://github.com/freedict/fd-dictionaries) (GPL 2) et le dictionnaire des synonymes français de LibreOffice par Frédéric Labbé (LGPL 2.1), pour retrouver des équivalents approximatifs aux mots absents du dictionnaire. Ces équivalents sont marqués « ≈ » dans l'appli.
 
 Projet de fans non officiel, sans lien avec la Black Speech School ni avec les ayants droit de Tolkien.
