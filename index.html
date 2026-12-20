@@ -599,7 +599,7 @@ function render(){
     const head=(u.id==='d:'+Object.keys(CATS).find(c=>DUNITS.some(x=>x.cat===c))+':0'?`<h2 class="sec big" id="dico">Dictionnaire complet — ${DICT.length} mots</h2><p class="small">Toutes les entrées du dictionnaire Nûrlâm de la Black Speech School, classées par thème. La première unité de chaque thème est ouverte.</p><div class="chips">${[...new Set(DUNITS.map(x=>x.cat))].map(c=>`<button class="chip" data-cat="${c}">${esc(CATS[c])}</button>`).join('')}</div>`:'')
       +(u.sec?`<h2 class="sec"${u.cat?` id="cat-${u.cat}"`:''}>${esc(u.sec)}</h2>`:'');
     const ri=regionOf(ui), newReg=ui===0||ri!==regionOf(ui-1);
-    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri,'pic',['50% 50%','30% 60%','70% 40%','50% 80%','20% 40%','80% 70%'][ui%6])}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`;
+    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri)}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`;
   }).join('');
   drawLex();
   if($('custom').value===''&&S.custom) $('custom').value=S.custom;
