@@ -604,6 +604,13 @@ const CATS={people:'Gens',race:'Peuples et races',quantity:'Nombres et quantité
 const CHUNK=12;
 let DICT=[], DUNITS=[], UCACHE=null;
 const teachable=o=>o.f!=='?'&&!o.f.startsWith('(')&&!/fix|clitic/.test(o.p);
+let PHR={};
+function dictSents(part){
+  const L1=[],L2=[];
+  for(const o of part){ const p=PHR[o.w+'|'+o.f]||[]; if(p[0])L1.push(p[0]); if(p[1])L2.push(p[1]); }
+  return L1.concat(L2).slice(0,6);
+}
+const HELP=[['urukum',"l'orque"],['kinâ','voit'],['za','les, ces'],['tark','humain(s)'],['uruk','orque(s)'],['olog','troll'],['ash','un, une'],['krul','deux'],['krig','trois'],['hant','quatre'],['-um','le, la (article)']];
 function buildDict(){
   DUNITS=[];
   for(const c of Object.keys(CATS)){
@@ -614,7 +621,7 @@ function buildDict(){
       DUNITS.push({id:'d:'+c+':'+k, cat:c, sec:k===0?CATS[c]:'', open:k===0, title:CATS[c]+(n>1?' '+(k+1)+'/'+n:''),
         sub:part.slice(0,4).map(o=>o.w).join(', ')+'…',
         tip:'Mots du dictionnaire Nûrlâm de la Black Speech School : '+part.map(o=>'<b>'+esc(o.w)+'</b> ('+esc(o.f)+')').join(', ')+'.',
-        words:part.map(o=>[o.w,o.f]), sentences:[]});
+        words:part.map(o=>[o.w,o.f]), sentences:dictSents(part)});
     }
   }
   UCACHE=null;
@@ -843,8 +850,9 @@ function glossOf(bs,W){
     for(const part of tk.split('-').filter(Boolean)){
       const k=keys.find(k=>part===k[0])||keys.find(k=>part.startsWith(k[0]));
       if(k) out.push([k[1],k[2]]); 
-      const suf=k?keys.find(x=>x[1].startsWith('-')&&part.endsWith(x[0])&&part!==x[0]):null;
+      const suf=k&&part!==k[0]?keys.find(x=>x[1].startsWith('-')&&part.endsWith(x[0])&&part!==x[0]):null;
       if(suf) out.push([suf[1],suf[2]]);
+      if(k&&k[1].endsWith('-')&&part!==k[0]){ if(part.endsWith('â')) out.push(['-â','verbe, sujet singulier']); else if(part.endsWith('û')) out.push(['-û','verbe, sujet pluriel']); }
     }
   }
   return [...new Map(out.map(x=>[x[0],x])).values()];
@@ -965,7 +973,7 @@ function showQ(first){
     let h='';
     if(q.k==='tip') h=`<div class="learn"><span class="tag">Leçon</span><div class="av">${ORC0}</div><div class="txt">${q.html}</div></div>`;
     else if(q.k==='learn') h=`<div class="learn"><span class="tag">Nouveau mot</span><div class="big bs">${esc(q.w[0])}</div><div class="say">Se prononce environ : <b>${esc(sayFr(q.w[0]))}</b></div><div class="mean">${esc(q.w[1])}</div>${q.w[0].endsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique un radical : on y ajoute une terminaison.</p>':q.w[0].startsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique une terminaison : elle se colle à la fin d\'un autre mot.</p>':''}<div class="count">Mot ${q.n} sur ${q.of}</div></div>`;
-    else if(q.k==='sent'){const g=glossOf(q.s[0],units()[L.ui].words);h=`<div class="learn"><span class="tag">Nouvelle phrase</span><div class="big bs" style="font-size:clamp(34px,8vw,52px)">${esc(q.s[0])}</div><div class="mean">${esc(q.s[1])}</div>${g.length?`<div class="gloss">${g.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join('')}</div>`:''}<div class="count">Phrase ${q.n} sur ${q.of}</div></div>`}
+    else if(q.k==='sent'){const g=glossOf(q.s[0],units()[L.ui].words.concat(HELP));h=`<div class="learn"><span class="tag">Nouvelle phrase</span><div class="big bs" style="font-size:clamp(34px,8vw,52px)">${esc(q.s[0])}</div><div class="mean">${esc(q.s[1])}</div>${g.length?`<div class="gloss">${g.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join('')}</div>`:''}<div class="count">Phrase ${q.n} sur ${q.of}</div></div>`}
     else h=`<div class="learn"><span class="tag">Rappel</span><p class="say" style="margin-top:12px">Relis les mots de cette unité avant le dernier exercice.</p><div class="recap">${q.words.map(([a,b])=>`<b class="bs">${esc(a)}</b><span>${esc(b)}</span>`).join('')}</div></div>`;
     $('stage').innerHTML=h; c.textContent=q.k==='recap'?'C\'est parti':'Suivant'; c.disabled=false; L.state='learn'; c.focus(); return;
   }
@@ -1160,7 +1168,7 @@ render();
   };
 }
 try{if(!window.Capacitor&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-fetch('words.json').then(r=>r.json()).then(d=>{DICT=d;buildDict();render()}).catch(()=>{$('lexn').textContent='Le dictionnaire complet n\'a pas pu être chargé.'});
+Promise.all([fetch('words.json').then(r=>r.json()),fetch('phrases.json').then(r=>r.json()).catch(()=>({}))]).then(([d,p])=>{DICT=d;PHR=p;buildDict();render()}).catch(()=>{$('lexn').textContent='Le dictionnaire complet n\'a pas pu être chargé.'});
 }
 </script>
 </body>
