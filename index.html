@@ -149,6 +149,29 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 #lbg{position:absolute;left:0;right:0;bottom:0;height:52%;opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
 #lbg .scene,#lbg .pic{width:100%;height:100%;display:block}
 .ltop,.lbody,.lfoot{position:relative;z-index:1}
+/* ---------- menu des zones ---------- */
+.zbtn{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;font-weight:800;font-size:15px}
+.zbtn svg{width:20px;height:20px}
+@media(max-width:480px){.zbtn span{display:none}.zbtn{padding:0 10px}}
+#zback{position:fixed;inset:0;z-index:20;background:rgba(10,6,5,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+#zback.on{opacity:1;pointer-events:auto}
+#zones{position:fixed;top:0;bottom:0;left:0;z-index:21;width:min(340px,88vw);background:var(--bg2);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;transform:translateX(-102%);transition:transform .25s ease;padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));visibility:hidden}
+#zones.on{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){#zones,#zback{transition:none}}
+.zhead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.zhead h2{font-size:30px;color:var(--ember2)}
+.zclose{background:none;border:0;width:44px;height:44px;font-size:28px;color:var(--mute)}
+.zitem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid transparent;border-radius:16px;padding:8px;margin-bottom:10px}
+.zitem:hover{border-color:var(--line)}
+.zitem[aria-current="true"]{border-color:var(--ember)}
+.zitem img{width:92px;height:62px;object-fit:cover;border-radius:10px;display:block}
+.zitem small{display:block;color:#ffc59a;font-weight:700;font-size:13px}
+.zitem b{display:block;font-family:"Pirata One",serif;font-weight:400;font-size:22px;line-height:1.05}
+.zitem .zp{display:block;height:6px;border-radius:9px;background:#3b302a;margin-top:6px;overflow:hidden}
+.zitem .zp i{display:block;height:100%;background:var(--ember2)}
+.zitem .zst{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.znav{display:flex;gap:12px;justify-content:space-between;margin-top:34px;flex-wrap:wrap}
+.znav .btn{flex:1 1 200px}
 </style>
 </head>
 <body>
@@ -366,6 +389,7 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 </symbol>
 </svg>
 <header><div class="wrap">
+  <button class="zbtn" id="zopen" aria-controls="zones" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Zones</span></button>
   <h1>Parler <span>Noir</span></h1>
   <div class="stat" title="Série de jours"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#ff7a4d"/></svg><span id="streak">0</span></div>
   <div class="stat" title="Points d'expérience"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e0c05a"/></svg><span id="xp">0</span></div>
@@ -373,9 +397,11 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
   <button class="btn inst" id="install" hidden>Installer</button>
 </div></header>
 
+<div id="zback"></div>
+<nav id="zones" aria-label="Zones du Mordor" aria-hidden="true"><div class="zhead"><h2>Les zones</h2><button class="zclose" id="zclose" aria-label="Fermer le menu">×</button></div><div id="zlist"></div></nav>
 <div class="wrap"><main>
   <div>
-    <div class="hero">
+    <div class="hero" id="hero">
       <div class="hpic" id="hpic"></div>
       <h2>Ash nazg durbatulûk</h2>
       <p>Un anneau pour les gouverner tous. Apprends le Parler Noir de Tolkien, puis le Nûrlâm de la Black Speech School : pronoms, corps, monde, verbes et temps, une leçon à la fois.</p>
@@ -585,12 +611,19 @@ function unlocked(ui,li){
 function render(){
   $('xp').textContent=S.xp; $('streak').textContent=S.streak; $('hearts').textContent=5;
   $('dayxp').textContent=S.dayxp; $('daybar').style.width=Math.min(100,S.dayxp/30*100)+'%';
-  const U=units(); let curSet=false;
+  const U=units(); let curKey=null;
+  outer: for(let ui=0;ui<U.length;ui++) for(let li=0;li<LESSONS_PER_UNIT;li++){ if(!S.done[U[ui].id+':'+li]&&unlocked(ui,li)){curKey=ui+':'+li;break outer} }
+  const curReg=curKey?regionOf(+curKey.split(':')[0]):0;
+  if(S.zone==null||S.zone>=REG.length) S.zone=curReg;
+  const Z=S.zone;
+  $('hero').hidden=Z!==0;
+  drawZones(U,curReg);
   $('units').innerHTML=U.map((u,ui)=>{
+    if(regionOf(ui)!==Z) return '';
     const nodes=[...Array(LESSONS_PER_UNIT)].map((_,li)=>{
       const k=u.id+':'+li, d=S.done[k], ok=unlocked(ui,li);
       let cls='node'+(d?' done':ok?'':' locked');
-      if(ok&&!d&&!curSet){cls+=' cur';curSet=true}
+      if(curKey===ui+':'+li) cls+=' cur';
       const off=[0,-70,70][li%3];
       const icon=d?ICON.done:ok?(li===LESSONS_PER_UNIT-1?ICON.eye:ICON.star):ICON.lock;
       const me=cls.includes(' cur')?`<svg class="me ${off>0?'l':'r'}" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg>`:'';
@@ -599,8 +632,9 @@ function render(){
     const head=(u.id==='d:'+Object.keys(CATS).find(c=>DUNITS.some(x=>x.cat===c))+':0'?`<h2 class="sec big" id="dico">Dictionnaire complet — ${DICT.length} mots</h2><p class="small">Toutes les entrées du dictionnaire Nûrlâm de la Black Speech School, classées par thème. La première unité de chaque thème est ouverte.</p><div class="chips">${[...new Set(DUNITS.map(x=>x.cat))].map(c=>`<button class="chip" data-cat="${c}">${esc(CATS[c])}</button>`).join('')}</div>`:'')
       +(u.sec?`<h2 class="sec"${u.cat?` id="cat-${u.cat}"`:''}>${esc(u.sec)}</h2>`:'');
     const ri=regionOf(ui), newReg=ui===0||ri!==regionOf(ui-1);
-    return head+(newReg?regionCard(ri):'')+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri)}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`;
-  }).join('');
+    const rhead=newReg?regionCard(ri):'';
+    return rhead+head+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri)}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`;
+  }).join('')+`<div class="znav">${Z>0?`<button class="btn ghost" data-z="${Z-1}">← ${esc(REG[Z-1].n)}</button>`:''}${Z<REG.length-1&&regionOf(U.length-1)>Z?`<button class="btn" data-z="${Z+1}">${esc(REG[Z+1].n)} →</button>`:''}</div>`;
   drawLex();
   if($('custom').value===''&&S.custom) $('custom').value=S.custom;
 }
@@ -613,8 +647,28 @@ function drawLex(){
   $('lex').innerHTML=hit.slice(0,300).map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(hit.length>300?'<p class="small">Affine ta recherche pour voir la suite.</p>':'');
 }
 $('lexq').addEventListener('input',drawLex);
+// ---------- Menu des zones ----------
+function drawZones(U,curReg){
+  const last=regionOf(U.length-1);
+  $('zlist').innerHTML=REG.slice(0,last+1).map((R,ri)=>{
+    let tot=0,dn=0; U.forEach((u,ui)=>{if(regionOf(ui)===ri) for(let li=0;li<LESSONS_PER_UNIT;li++){tot++; if(S.done[u.id+':'+li]) dn++}});
+    const st=dn===tot?'Terminée':ri===curReg?'Tu es ici':dn?'En cours':'';
+    return `<button class="zitem" data-z="${ri}" aria-current="${ri===S.zone}"><img src="images/r${ri+1}.webp" alt="" loading="lazy" decoding="async"><span><small>Zone ${ri+1}</small><b>${esc(R.n)}</b><span class="zp"><i style="width:${tot?dn/tot*100:0}%"></i></span><span class="zst">${dn} / ${tot} leçons${st?' · '+st:''}</span></span></button>`;
+  }).join('');
+}
+function openZones(on){
+  $('zones').classList.toggle('on',on); $('zback').classList.toggle('on',on);
+  $('zones').setAttribute('aria-hidden',!on); $('zopen').setAttribute('aria-expanded',on);
+  if(on) ($('zlist').querySelector('[aria-current="true"]')||$('zclose')).focus(); else $('zopen').focus();
+}
+function goZone(z){ S.zone=z; save(); render(); window.scrollTo(0,0); }
+$('zopen').onclick=()=>openZones(true);
+$('zclose').onclick=$('zback').onclick=()=>openZones(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zones').classList.contains('on')) openZones(false)});
+$('zlist').addEventListener('click',e=>{const b=e.target.closest('[data-z]'); if(!b)return; openZones(false); goZone(+b.dataset.z)});
 $('units').addEventListener('click',e=>{
-  const ch=e.target.closest('.chip'); if(ch){$('cat-'+ch.dataset.cat)?.scrollIntoView({behavior:'smooth'});return}
+  const zb=e.target.closest('[data-z]'); if(zb){goZone(+zb.dataset.z);return}
+  const ch=e.target.closest('.chip'); if(ch){const ui=units().findIndex(x=>x.cat===ch.dataset.cat); if(ui<0)return; if(regionOf(ui)!==S.zone){S.zone=regionOf(ui);save();render()} $('cat-'+ch.dataset.cat)?.scrollIntoView({behavior:'smooth'});return}
   const b=e.target.closest('.node'); if(!b||b.classList.contains('locked'))return;
   start(+b.dataset.u,+b.dataset.l);
 });
