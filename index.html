@@ -233,6 +233,46 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 .ach div.off{opacity:.45}
 .ach div span small{display:block;color:var(--mute);font-size:13px}
 .newach{margin-top:14px;color:#e8c46a;font-weight:800}
+.ico{width:1.25em;height:1.25em;vertical-align:-.28em;display:inline-block}
+.gt{display:inline-flex;align-items:center;gap:6px}
+.ach div i .ico{width:30px;height:30px}
+.newach .ico{width:26px;height:26px;margin-right:4px}
+.listen button .ico{width:52px;height:52px;vertical-align:middle}
+.listen button.slow .ico{width:36px;height:36px}
+.sayb .ico,.chip .ico{width:20px;height:20px;vertical-align:-5px}
+@font-face{font-family:"Alcarin Tengwar";src:url(fonts/AlcarinTengwar-Regular.woff2) format("woff2");font-display:swap}
+.tg{font-family:"Alcarin Tengwar",serif;color:var(--ember2);line-height:1.5;font-weight:400}
+.tgout{font-size:34px;min-height:58px;margin-top:10px;padding:8px 12px;background:#140e0c;border:1px solid var(--line);border-radius:12px;word-break:break-word;text-shadow:0 0 10px rgba(255,90,42,.45)}
+.tgw{font-size:30px;margin-top:4px;text-shadow:0 0 10px rgba(255,90,42,.4)}
+.tgq{font-size:44px}
+.opt.tgo{font-size:28px}
+.tggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
+.tggrid div{display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 2px}
+.tggrid .tg{font-size:30px}
+.tggrid b{font-size:13px;color:var(--mute);font-weight:700;text-align:center}
+#tgtab h4{margin-top:10px;font-size:15px;color:var(--mute)}
+.trtg{font-size:30px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.errl{display:grid;gap:2px;max-height:300px;overflow:auto}
+.errl div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.errl b{color:var(--ember2)}
+.errl span{color:var(--mute);font-size:15px}
+.errl i{font-style:normal;font-weight:800;color:var(--bad)}
+.offst{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--card);color:var(--mute);font-size:14px}
+.offst:empty{display:none}
+.offst.ok{color:var(--ok)}
+.oic{width:28px;height:28px;flex:none}
+.offbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#3a2a10;color:#f3d79a;text-align:center;font-weight:700;font-size:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.eyeopen{width:160px;margin:0 auto -6px;filter:drop-shadow(0 0 18px rgba(255,90,42,.8))}
+.eyeopen svg{width:100%;display:block}
+.eyeopen .lid{transform-origin:60px 30px;animation:eyeo 1.4s cubic-bezier(.2,.8,.2,1) both}
+.eyeopen .pupil{transform-origin:60px 30px;animation:eyep 1.4s .5s both}
+@keyframes eyeo{0%{transform:scaleY(.02)}60%{transform:scaleY(1.08)}100%{transform:scaleY(1)}}
+@keyframes eyep{0%{transform:scaleX(2.2);opacity:0}100%{transform:scaleX(1);opacity:1}}
+.end h2,.end .newach{animation:rise .6s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.eyeopen .lid,.eyeopen .pupil,.end h2,.end .newach{animation:none}}
+
 .pron{width:100%;border-collapse:collapse;font-size:15px}
 .pron td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .pron td:first-child{color:var(--ember2);font-weight:800;white-space:nowrap;width:64px}
@@ -287,6 +327,50 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 <path d="M15 14.5V39M33 14.5V39" stroke="url(#gEmb)" stroke-width="1.6"/>
 <rect x="20" y="19" width="8" height="10" rx="1.5" fill="#2a1d18" stroke="url(#gGold)" stroke-width="1.6"/>
 <path d="M24 22.2a1.4 1.4 0 1 1 0 .1l.9 3.8h-1.8z" fill="url(#gFire)" filter="url(#fGlow)"/></symbol>
+<symbol id="i-tg" viewBox="0 0 48 48"><rect x="9" y="6" width="30" height="36" rx="4" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2"/>
+<g fill="none" stroke="url(#gGold)" stroke-width="2.6" stroke-linecap="round" filter="url(#fGlow)"><path d="M18 14v22"/><path d="M18 17q9-2 9 6t-9 6"/><path d="M31 15v12"/></g>
+<g fill="#ff7a4d"><circle cx="27" cy="11" r="1.2"/><circle cx="31" cy="10" r="1.2"/><circle cx="29" cy="7.6" r="1.2"/></g></symbol>
+<symbol id="i-err" viewBox="0 0 48 48"><path d="M12 7h20l6 6v28H12z" fill="#e9d6b8" stroke="#7a5a3a" stroke-width="1.2" stroke-linejoin="round"/><path d="M32 7v6h6" fill="#cdb592" stroke="#7a5a3a" stroke-width="1.2"/>
+<g stroke="#8a6a4a" stroke-width="1.4" stroke-linecap="round"><path d="M16 15h12M16 20h16M16 25h9"/></g>
+<g stroke="#c0281a" stroke-width="2.6" stroke-linecap="round" filter="url(#fGlow)"><path d="M22 28l10 9M32 28l-10 9"/></g><path d="M12 30q3 2 0 4" fill="none" stroke="#c0281a" stroke-width="1.6"/></symbol>
+<symbol id="i-snd" viewBox="0 0 48 48"><path d="M6 30q14-2 22-14l4 3q-6 14-24 16z" fill="url(#gBronze)" stroke="url(#gEmb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 16l4 3l3-5-4-3z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.6"/>
+<path d="M9 33l2 6M14 32l1.5 6" stroke="url(#gEmb)" stroke-width="1.6" stroke-linecap="round"/>
+<g fill="none" stroke="url(#gEmb)" stroke-width="2.2" stroke-linecap="round" filter="url(#fGlow)"><path d="M37 21q4 4 1 9"/><path d="M41 16q7 8 1 18"/></g></symbol>
+<symbol id="i-speak" viewBox="0 0 48 48"><path d="M8 19h8l11-9v28l-11-9H8z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2.2" stroke-linejoin="round"/>
+<g fill="none" stroke="url(#gEmb)" stroke-width="2.8" stroke-linecap="round" filter="url(#fGlow)"><path d="M32 18q4 6 0 12"/><path d="M37 13q8 11 0 22"/></g></symbol>
+<symbol id="i-slow" viewBox="0 0 48 48"><path d="M14 6h20M14 42h20" stroke="url(#gEmb)" stroke-width="3" stroke-linecap="round"/><path d="M16 7q0 11 8 17q-8 6-8 17h16q0-11-8-17q8-6 8-17z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M19 38q5-7 10 0z" fill="url(#gFire)" filter="url(#fGlow)"/><path d="M20 13h8l-4 6z" fill="url(#gFire)"/></symbol>
+<symbol id="i-shield" viewBox="0 0 48 48"><path d="M24 5l15 5v12c0 10-7 17-15 21C16 39 9 32 9 22V10z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M17 23q7-8 14 0q-7 8-14 0z" fill="url(#gFire)" filter="url(#fGlow)"/><path d="M24 19.5v7" stroke="#140c0a" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-goal" viewBox="0 0 48 48"><circle cx="22" cy="26" r="15" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2"/><circle cx="22" cy="26" r="9" fill="none" stroke="url(#gEmb)" stroke-width="2"/><circle cx="22" cy="26" r="3.4" fill="url(#gFire)" filter="url(#fGlow)"/>
+<path d="M22 26L40 8" stroke="#efe4d4" stroke-width="2.2" stroke-linecap="round"/><path d="M36 6l6 0-1 5zM40 8l3 3" stroke="url(#gEmb)" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="a-step" viewBox="0 0 48 48"><g fill="url(#gEmb)"><path d="M13 30q-3-8 2-14t8 2q0 8-4 13t-6-1z"/><path d="M27 20q-2-8 3-12t7 3q0 8-4 12t-6-3z" opacity=".85"/>
+<circle cx="12" cy="13" r="1.8"/><circle cx="16" cy="11" r="1.8"/><circle cx="20" cy="12" r="1.8"/><circle cx="29" cy="5" r="1.6"/><circle cx="33" cy="4" r="1.6"/><circle cx="36.5" cy="6" r="1.6"/></g></symbol>
+<symbol id="a-sword" viewBox="0 0 48 48"><path d="M24 4l4 6v22h-8V10z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M24 8v22" stroke="#ff7a4d" stroke-width="1" filter="url(#fGlow)"/>
+<path d="M13 32h22l-2 4H15z" fill="url(#gGold)" stroke="#5a2a0e" stroke-width="1"/><rect x="22" y="36" width="4" height="7" fill="#3a2418"/><circle cx="24" cy="44.5" r="2.2" fill="url(#gFire)"/></symbol>
+<symbol id="a-axe" viewBox="0 0 48 48"><path d="M30 6l3 2-17 34-3-1z" fill="#5a3a24" stroke="#2a160b" stroke-width="1"/><path d="M27 10q12-2 15 10q-8-4-17 1z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M30 12q8 0 10 6" stroke="#ff7a4d" stroke-width="1" fill="none" filter="url(#fGlow)"/></symbol>
+<symbol id="a-swords" viewBox="0 0 48 48"><g stroke-linejoin="round"><path d="M8 8l4-1 24 24-3 3L9 12z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.6"/><path d="M40 8l-4-1-24 24 3 3 24-22z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.6"/></g>
+<path d="M29 34l7-7M19 34l-7-7" stroke="url(#gGold)" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="2.6" fill="url(#gFire)"/><circle cx="10" cy="38" r="2.6" fill="url(#gFire)"/></symbol>
+<symbol id="a-flame" viewBox="0 0 48 48"><path d="M24 4c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-10 6-14 0 4 2 6 4 6 0-6-2-10 2-16z" fill="url(#gFire)" stroke="#ffc27a" stroke-width="1.2" filter="url(#fGlow)"/><path d="M24 26c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 3-5 5-10z" fill="#ffe08a"/></symbol>
+<symbol id="a-volc" viewBox="0 0 48 48"><path d="M4 42l14-24h12l14 24z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 18q6 4 12 0l-4 10 3 14h-4l-2-10-3 10h-3z" fill="url(#gFire)" filter="url(#fGlow)"/>
+<g fill="#8a7a70" opacity=".8"><circle cx="20" cy="10" r="4"/><circle cx="27" cy="7" r="5"/><circle cx="33" cy="11" r="3.5"/></g></symbol>
+<symbol id="a-eye" viewBox="0 0 48 48"><path d="M3 24q21-22 42 0q-21 22-42 0z" fill="url(#gFire)" stroke="#ffc27a" stroke-width="1.4" filter="url(#fGlow)"/><path d="M24 12q3 12 0 24q-3-12 0-24z" fill="#120806"/>
+<path d="M7 18q-3-6 0-12M41 18q3-6 0-12M24 8V2" stroke="url(#gEmb)" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="a-bat" viewBox="0 0 48 48"><path d="M24 14l3 5 4-2q5-6 13-6-3 4-2 9-4-1-6 2-3-1-6 3l-6 7-6-7q-3-4-6-3-2-3-6-2 1-5-2-9 8 0 13 6l4 2z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="22" cy="20" r="1.2" fill="#ff7a4d"/><circle cx="26" cy="20" r="1.2" fill="#ff7a4d"/></symbol>
+<symbol id="a-bolt" viewBox="0 0 48 48"><path d="M27 3L10 27h11l-3 18 20-26H26z" fill="url(#gGold)" stroke="#ffe3a0" stroke-width="1.2" stroke-linejoin="round" filter="url(#fGlow)"/></symbol>
+<symbol id="a-burst" viewBox="0 0 48 48"><path d="M24 2l4 12 11-7-5 12 12 3-12 5 7 11-12-5-3 13-4-12-11 7 5-12-12-3 12-5-7-11 12 5z" fill="url(#gFire)" stroke="#ffc27a" stroke-width="1" stroke-linejoin="round" filter="url(#fGlow)"/><circle cx="24" cy="24" r="5" fill="#ffe08a"/></symbol>
+<symbol id="a-scroll" viewBox="0 0 48 48"><path d="M12 10h22v26q0 4-4 4H12z" fill="#e9d6b8" stroke="#7a5a3a" stroke-width="1.2"/><rect x="8" y="6" width="28" height="6" rx="3" fill="url(#gBronze)" stroke="#3a1f0e"/><rect x="12" y="36" width="28" height="6" rx="3" fill="url(#gBronze)" stroke="#3a1f0e"/>
+<g stroke="#8a6a4a" stroke-width="1.4" stroke-linecap="round"><path d="M16 17h14M16 22h12M16 27h14"/></g><circle cx="27" cy="31" r="2.6" fill="#c0281a"/></symbol>
+<symbol id="a-skull" viewBox="0 0 48 48"><path d="M24 5c10 0 16 7 16 15 0 5-3 8-5 9v6h-4v-3h-3v3h-8v-3h-3v3H9v-6c-2-1-5-4-5-9 0-8 6-15 16-15z" fill="#d9cbb4" stroke="#6a5a48" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M12 20q4-3 8 1q-1 5-5 5q-3-1-3-6zM36 20q-4-3-8 1q1 5 5 5q3-1 3-6z" fill="#120806"/><circle cx="16" cy="22" r="1.4" fill="#ff7a4d" filter="url(#fGlow)"/><circle cx="32" cy="22" r="1.4" fill="#ff7a4d" filter="url(#fGlow)"/><path d="M24 25l-2 4h4z" fill="#120806"/></symbol>
+<symbol id="a-wolf" viewBox="0 0 48 48"><path d="M10 6l8 9h12l8-9 1 14q2 6-3 11l-4 4-4 8h-8l-4-8-4-4q-5-5-3-11z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M14 22l6 2M34 22l-6 2" stroke="url(#gFire)" stroke-width="2.4" stroke-linecap="round" filter="url(#fGlow)"/><path d="M20 36l4 3 4-3" fill="none" stroke="#efe4d4" stroke-width="1.4"/></symbol>
+<symbol id="a-trophy" viewBox="0 0 48 48"><path d="M14 6h20v9q0 11-10 13Q14 26 14 15z" fill="url(#gGold)" stroke="#5a2a0e" stroke-width="1.2"/><path d="M14 9H7q0 9 8 10M34 9h7q0 9-8 10" fill="none" stroke="url(#gGold)" stroke-width="2.4"/>
+<path d="M21 28h6v6h-6z" fill="url(#gGold)"/><path d="M14 34h20l2 7H12z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 14q5-5 10 0q-5 5-10 0z" fill="#a8200f"/></symbol>
+<symbol id="a-lock" viewBox="0 0 48 48"><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#6e625a" stroke-width="3.4"/><rect x="11" y="21" width="26" height="20" rx="3" fill="#2b201b" stroke="#6e625a" stroke-width="2"/><path d="M24 27a2.4 2.4 0 1 1 0 .1l1.4 6h-2.8z" fill="#6e625a"/></symbol>
+
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
@@ -501,6 +585,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
   <path d="M200 60 l10 -18 l10 18z M218 60 l8 -12 l8 12z" fill="#1a2328"/>
 </symbol>
 </svg>
+<div id="offbar" class="offbar" hidden>Tu es hors ligne : l'appli continue de fonctionner normalement.</div>
 <header><div class="wrap">
   <button class="zbtn" id="zopen" aria-controls="zones" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Zones</span></button>
   <h1>Parler <span>Noir</span></h1>
@@ -511,14 +596,14 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 </div></header>
 
 <div id="zback"></div>
-<nav id="zones" aria-label="Zones du Mordor" aria-hidden="true"><div class="zhead"><h2>Les zones</h2><button class="zclose" id="zclose" aria-label="Fermer le menu">×</button></div><div id="zlist"></div><div class="zlinks"><button data-go="s-tr"><svg class="zic" aria-hidden="true"><use href="#i-tr"/></svg><span>Traducteur</span></button><button data-go="s-ach"><svg class="zic" aria-hidden="true"><use href="#i-ach"/></svg><span>Trophées</span></button><button data-go="s-lex"><svg class="zic" aria-hidden="true"><use href="#i-lex"/></svg><span>Dictionnaire</span></button><button data-go="s-pron"><svg class="zic" aria-hidden="true"><use href="#i-pron"/></svg><span>Prononciation</span></button><button data-go="s-rem" id="zl-rem" hidden><svg class="zic" aria-hidden="true"><use href="#i-rem"/></svg><span>Rappel</span></button><button data-go="s-save"><svg class="zic" aria-hidden="true"><use href="#i-save"/></svg><span>Sauvegarde</span></button></div></nav>
+<nav id="zones" aria-label="Zones du Mordor" aria-hidden="true"><div class="zhead"><h2>Les zones</h2><button class="zclose" id="zclose" aria-label="Fermer le menu">×</button></div><div id="zlist"></div><div class="zlinks"><button data-go="s-tr"><svg class="zic" aria-hidden="true"><use href="#i-tr"/></svg><span>Traducteur</span></button><button data-go="s-tg"><svg class="zic" aria-hidden="true"><use href="#i-tg"/></svg><span>Tengwar</span></button><button data-go="s-err"><svg class="zic" aria-hidden="true"><use href="#i-err"/></svg><span>Carnet d'erreurs</span></button><button data-go="s-ach"><svg class="zic" aria-hidden="true"><use href="#i-ach"/></svg><span>Trophées</span></button><button data-go="s-lex"><svg class="zic" aria-hidden="true"><use href="#i-lex"/></svg><span>Dictionnaire</span></button><button data-go="s-pron"><svg class="zic" aria-hidden="true"><use href="#i-pron"/></svg><span>Prononciation</span></button><button data-go="s-rem" id="zl-rem" hidden><svg class="zic" aria-hidden="true"><use href="#i-rem"/></svg><span>Rappel</span></button><button data-go="s-save"><svg class="zic" aria-hidden="true"><use href="#i-save"/></svg><span>Sauvegarde</span></button><button data-go="s-snd"><svg class="zic" aria-hidden="true"><use href="#i-snd"/></svg><span>Sons</span></button></div><p class="offst" id="offst"></p></nav>
 <div class="wrap"><main>
   <div>
     <div class="goal" id="goal">
-      <div class="grow"><b>🎯 Objectif du jour</b><span class="gx"><span id="dayxp">0</span> / <span id="goalv">30</span> XP</span>
+      <div class="grow"><b class="gt"><svg class="ico" aria-hidden="true"><use href="#i-goal"/></svg>Objectif du jour</b><span class="gx"><span id="dayxp">0</span> / <span id="goalv">30</span> XP</span>
         <select id="goalsel" aria-label="Choisir l'objectif du jour"><option value="10">10 XP · tranquille</option><option value="20">20 XP · normal</option><option value="30">30 XP · sérieux</option><option value="50">50 XP · intense</option></select></div>
       <div class="bar"><i id="daybar" style="width:0"></i></div>
-      <div class="gfoot"><span id="goalmsg"></span><span title="Une protection empêche ta série de retomber à zéro si tu manques un jour. Tu en gagnes une tous les 7 jours de série (2 au maximum).">🛡️ Protections de série : <b id="frz">0</b>/2</span></div>
+      <div class="gfoot"><span id="goalmsg"></span><span title="Une protection empêche ta série de retomber à zéro si tu manques un jour. Tu en gagnes une tous les 7 jours de série (2 au maximum)."><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg> Protections de série : <b id="frz">0</b>/2</span></div>
     </div>
     <div class="hero" id="hero">
       <div class="hpic" id="hpic"></div>
@@ -536,6 +621,21 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
       <button class="btn" id="trgo" style="width:100%;margin-top:10px">Traduire</button>
       <div id="trout"></div>
       <p class="small" style="margin-top:10px">Traduction automatique, mot à mot, avec la grammaire de base du Nûrlâm : articles, pronoms, temps, négation. Elle aide à comprendre un texte ou à faire un premier jet, mais elle se trompe sur les phrases compliquées. Les mots inconnus restent [entre crochets].</p>
+    </section>
+    <section id="s-tg">
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-tg"/></svg>Tengwar</h3>
+      <p>L'écriture de l'inscription de l'Anneau. Écris un mot pour le voir en tengwar :</p>
+      <input id="tgin" class="typein" style="font-size:16px;padding:10px 12px" value="Ash nazg durbatulûk" aria-label="Mot à écrire en tengwar" autocomplete="off" spellcheck="false">
+      <div class="tg tgout" id="tgout"></div>
+      <button class="btn" id="tggo" style="width:100%;margin-top:10px">Apprendre les lettres</button>
+      <details style="margin-top:10px"><summary>Toutes les lettres</summary><div id="tgtab"></div></details>
+      <p class="small" style="margin-top:10px">Transcription simplifiée, dans l'esprit de l'inscription de l'Anneau : la voyelle se pose sur la consonne qui suit. Police Alcarin Tengwar de Toshi Omagari (licence OFL).</p>
+    </section>
+    <section id="s-err">
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-err"/></svg>Carnet d'erreurs</h3>
+      <p id="errn"></p>
+      <div class="errl" id="errl"></div>
+      <button class="btn" id="errgo" style="width:100%;margin-top:10px" hidden>S'entraîner sur mes erreurs</button>
     </section>
     <section id="s-ach">
       <h3 class="hic"><svg aria-hidden="true"><use href="#i-ach"/></svg>Trophées</h3>
@@ -572,6 +672,12 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
       <label class="row"><input type="checkbox" id="remon"> Activer le rappel</label>
       <div class="row">À <select id="remh"></select></div>
       <p class="small" id="remmsg" style="margin-top:10px"></p>
+    </section>
+    <section id="s-snd">
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-snd"/></svg>Sons</h3>
+      <label class="row"><input type="checkbox" id="sndfx"> Effets sonores (gong, tambours)</label>
+      <label class="row"><input type="checkbox" id="sndamb"> Ambiance pendant les leçons (vent et tambours de guerre)</label>
+      <button class="chip" id="sndtest" style="margin-top:8px">Essayer</button>
     </section>
     <section id="s-save">
       <h3 class="hic"><svg aria-hidden="true"><use href="#i-save"/></svg>Sauvegarde</h3>
@@ -661,7 +767,7 @@ const LESSONS_PER_UNIT = 3, Q_PER_LESSON = 8;
 // ---------- État ----------
 const KEY='parlerNoir.v1';
 let S = {xp:0, done:{}, streak:0, last:'', day:'', dayxp:0, custom:''};
-const fresh=()=>({srs:{},ach:{},boss:{},stats:{perfect:0,reviews:0},rem:{on:false,h:19}});
+const fresh=()=>({srs:{},ach:{},boss:{},stats:{perfect:0,reviews:0},rem:{on:false,h:19},miss:{},snd:{fx:true,amb:false}});
 const dIdx=s=>{const [y,m,d]=String(s).split('-').map(Number);return y?Math.round(Date.UTC(y,m-1,d)/864e5):null};
 const goalXP=()=>[10,20,30,50].includes(S.goal)?S.goal:30;
 let FRZMSG='';
@@ -670,7 +776,7 @@ function checkStreak(){
   if(!S.last||!S.streak) return;
   const miss=dIdx(today())-dIdx(S.last)-1; if(!(miss>0)) return;
   if(S.freeze>=miss){ S.freeze-=miss; const y=new Date();y.setDate(y.getDate()-1);S.last=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
-    FRZMSG=`🛡️ ${miss>1?miss+' protections ont':'Une protection a'} sauvé ta série (${miss} jour${miss>1?'s':''} manqué${miss>1?'s':''}).`; }
+    FRZMSG=`${miss>1?miss+' protections ont':'Une protection a'} sauvé ta série (${miss} jour${miss>1?'s':''} manqué${miss>1?'s':''}).`; }
   else { S.streak=0; FRZMSG=''; }
   save();
 }
@@ -686,6 +792,147 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9' -]/g,'').replace(/\s+/g,' ').trim();
+
+// ---------- Icônes dessinées (sprite SVG en haut de la page) ----------
+const ICO=(id,c='ico')=>`<svg class="${c}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+// ---------- Tengwar : écriture de l'inscription de l'Anneau (transcription simplifiée) ----------
+// Voyelle courte posée sur la consonne qui suit ; voyelle finale ou suivie d'une voyelle : porteur court ;
+// voyelle longue (â, û…) : porteur long. Police : Alcarin Tengwar (OFL), codage Free Tengwar.
+const TGC={t:'\uE000',p:'\uE001',ch:'\uE002',k:'\uE003',c:'\uE003',q:'\uE003',d:'\uE004',b:'\uE005',j:'\uE006',g:'\uE007',th:'\uE008',f:'\uE009',sh:'\uE00A',kh:'\uE00B',dh:'\uE00C',v:'\uE00D',zh:'\uE00E',gh:'\uE00F',n:'\uE010',m:'\uE011',w:'\uE015',y:'\uE016',l:'\uE022',s:'\uE024',z:'\uE026',h:'\uE028',x:'\uE003\uE024'};
+const TGV={a:'\uE040',e:'\uE046',i:'\uE044',o:'\uE04A',u:'\uE04C'};
+const TGL={'â':'a','á':'a','ê':'e','é':'e','î':'i','í':'i','ô':'o','ó':'o','û':'u','ú':'u'};
+const TGP={',':'\uE060','.':'\uE061',';':'\uE061',':':'\uE061','!':'\uE065','?':'\uE066'};
+const TG_SC='\uE02E', TG_LC='\uE02C', TG_R='\uE020', TG_O='\uE014';
+function tengWord(w){
+  const s=w.toLowerCase().normalize('NFC'); let out='', pend=null, i=0;
+  const flush=()=>{ if(pend){ out+=TG_SC+TGV[pend]; pend=null; } };
+  while(i<s.length){
+    const c=s[i], d2=s.substr(i,2), nx=s[i+1]||'';
+    if(TGV[c]){
+      if(pend&&(c==='i'||(c==='u'&&(pend==='a'||pend==='o')))&&!TGV[nx]&&!TGL[nx]){ out+=(c==='i'?TGC.y:TGC.w)+TGV[pend]; pend=null; i++; continue; }
+      flush(); pend=c; i++; continue; }
+    if(TGL[c]){ flush(); out+=TG_LC+TGV[TGL[c]]; i++; continue; }
+    let g;
+    if(['th','sh','kh','gh','dh','zh','ch'].includes(d2)){ g=TGC[d2]; i+=2; }
+    else if(c==='r'){ g=(TGV[nx]||TGL[nx])?TG_R:TG_O; i++; }
+    else if(TGC[c]){ g=TGC[c]; i++; }
+    else { flush(); out+=TGP[c]||c; i++; continue; }
+    out+=g+(pend?TGV[pend]:''); pend=null;
+  }
+  flush(); return out;
+}
+const teng=t=>String(t).split(/(\s+)/).map(p=>/\s/.test(p)?p:tengWord(p)).join('');
+const TGTAB=[
+  ['Consonnes de base',[['t','t'],['p','p'],['k','k'],['d','d'],['b','b'],['g','g'],['j','j'],['ch','ch']]],
+  ['Consonnes soufflées',[['th','th'],['f','f'],['sh','sh'],['kh','kh'],['gh','gh'],['v','v'],['zh','zh'],['dh','dh']]],
+  ['Nasales, liquides, sifflantes',[['n','n'],['m','m'],['r (+ voyelle)','ra'],['r (sinon)','rk'],['l','l'],['s','s'],['z','z'],['h','h'],['w','w'],['y','y']]],
+  ['Voyelles (posées sur la lettre suivante)',[['a','ag'],['e','eg'],['i','ig'],['o','og'],['u','ug']]],
+  ['Voyelles longues (porteur long)',[['â','â'],['ê','ê'],['î','î'],['ô','ô'],['û','û']]]];
+const tgCell=([lab,src])=>`<div><span class="tg">${esc(teng(src))}</span><b>${esc(lab)}</b></div>`;
+function drawTeng(){
+  $('tgtab').innerHTML=TGTAB.map(([h,l])=>`<h4>${esc(h)}</h4><div class="tggrid">${l.map(tgCell).join('')}</div>`).join('');
+}
+function makeTeng(){
+  const letters=TGTAB.slice(0,3).flatMap(x=>x[1]).filter(x=>!x[0].startsWith('r'));
+  const vow=TGTAB[3][1];
+  const tips=[
+    {k:'tip',html:`<p><b>Les tengwar</b> sont l'écriture elfique dont Sauron s'est servi pour graver l'Anneau. Chaque signe est une <b>consonne</b>.</p><div class="tggrid">${letters.slice(0,8).map(tgCell).join('')}</div>`},
+    {k:'tip',html:`<p>Les sons « soufflés » ont leur propre signe, et la boucle se ferme ou s'ouvre selon le son.</p><div class="tggrid">${letters.slice(8,16).map(tgCell).join('')}</div>`},
+    {k:'tip',html:`<p>Les <b>voyelles</b> ne sont pas des lettres : ce sont de petits signes posés <b>sur la consonne qui suit</b>. Une voyelle longue (â, û…) se pose sur un grand trait.</p><div class="tggrid">${vow.map(tgCell).join('')}${TGTAB[4][1].slice(0,2).map(tgCell).join('')}</div><p class="small">Exemple : <b>nazg</b> = <span class="tg" style="font-size:30px">${teng('nazg')}</span></p>`}];
+  const qs=[];
+  const lp=shuffle(letters).slice(0,7);
+  lp.forEach(([lab,src])=>qs.push({k:'bs2fr',tg:true,prompt:teng(src),q:'Quelle lettre est-ce ?',ans:lab,opts:shuffle([lab,...shuffle(letters.filter(x=>x[0]!==lab).map(x=>x[0])).slice(0,3)])}));
+  const vp=shuffle(vow).slice(0,2);
+  vp.forEach(([lab,src])=>qs.push({k:'bs2fr',tg:true,prompt:teng(src),q:'Quelle voyelle est posée sur ce g ?',ans:lab,opts:shuffle(vow.map(x=>x[0]))}));
+  const words=shuffle(['nazg','burzum','ash','uruk','ghâsh','durbatulûk','gimbatul','krimpatul','lug','mor','thrak','snaga','agh','búbhosh','olog','shakh']).slice(0,5);
+  const all=['nazg','burzum','ash','uruk','ghâsh','durbatulûk','gimbatul','krimpatul','lug','mor','thrak','snaga','agh','olog','shakh','gul','krul','dug','sharkû'];
+  words.forEach((w,i)=>{ const o=shuffle([w,...shuffle(all.filter(x=>x!==w)).slice(0,3)]);
+    if(i%2) qs.push({k:'fr2bs',tgo:true,prompt:w,q:'Lequel s\'écrit ainsi en tengwar ?',ans:w,opts:o});
+    else qs.push({k:'bs2fr',tg:true,prompt:teng(w),q:'Lis ce mot écrit en tengwar',ans:w,opts:o}); });
+  return tips.concat(qs);
+}
+
+// ---------- Carnet d'erreurs ----------
+function errAdd(w){ const k=w[0]+'|'+w[1], e=S.miss[k]||{w:w[0],f:w[1],n:0}; e.n++; e.last=today(); S.miss[k]=e; }
+function errHit(w){ const k=w[0]+'|'+w[1], e=S.miss[k]; if(!e)return; e.n--; if(e.n<=0) delete S.miss[k]; }
+const errList=()=>Object.values(S.miss).sort((a,b)=>b.n-a.n||String(b.last).localeCompare(String(a.last)));
+function drawErr(){
+  const L0=errList(); $('errn').textContent=L0.length?`${L0.length} mot${L0.length>1?'s':''} à retravailler. Chaque bonne réponse à l'entraînement retire une erreur.`:'Aucune erreur pour l\'instant. Les mots que tu rates apparaîtront ici.';
+  $('errl').innerHTML=L0.slice(0,30).map(e=>`<div><b class="bs">${esc(e.w)}</b><span>${esc(e.f)}</span><i title="Nombre d'erreurs">${e.n}×</i></div>`).join('');
+  $('errgo').hidden=!L0.length;
+}
+function makeErr(){
+  const W=errList().slice(0,8).map(e=>[e.w,e.f]);
+  const pool=units().flatMap(u=>u.words);
+  const K=['fr2bs','bs2fr','type','listen'];
+  return W.flatMap((w,i)=>qsFrom([w],[],[K[i%4],K[(i+2)%4]],pool));
+}
+
+// ---------- Sons (synthétisés, aucun fichier) ----------
+const SND=(()=>{
+  let ctx=null, amb=null;
+  const on=k=>S.snd&&S.snd[k];
+  const ac=()=>{ try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }catch(e){ ctx=null; } return ctx; };
+  function tone(f,t0,dur,type='sine',vol=.3,f2){ const c=ac(); if(!c)return; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+dur); o.connect(g).connect(c.destination); o.start(t0); o.stop(t0+dur+.05); }
+  function noiseBuf(c,sec){ const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
+  function drum(t0,vol=.5){ tone(90,t0,.45,'sine',vol,38); const c=ctx, n=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); n.buffer=noiseBuf(c,.15); f.type='lowpass'; f.frequency.value=600; g.gain.setValueAtTime(vol*.4,t0); g.gain.exponentialRampToValueAtTime(0.0001,t0+.15); n.connect(f).connect(g).connect(c.destination); n.start(t0); }
+  function gong(t0,vol=.22){ [[110,1],[164,.6],[221,.45],[331,.25]].forEach(([f,v])=>tone(f,t0,2.2,'sine',vol*v)); }
+  function fx(kind){
+    if(!on('fx')) return; const c=ac(); if(!c) return; const t=c.currentTime+.02;
+    if(kind==='good'){ gong(t,.2); tone(330,t,.25,'triangle',.08); }
+    else if(kind==='bad'){ tone(72,t,.5,'sawtooth',.18,55); tone(77,t,.5,'sawtooth',.12,50); }
+    else if(kind==='win'){ [0,.18,.36,.62].forEach((d,i)=>drum(t+d,i===3?.7:.45)); gong(t+.62,.28); }
+    else if(kind==='lose'){ tone(110,t,1.4,'sawtooth',.14,40); drum(t,.5); drum(t+.5,.4); }
+  }
+  function ambient(start){
+    if(!start){ if(amb){ try{ amb.stop(); }catch(e){} amb=null; } return; }
+    if(amb||!on('amb')) return; const c=ac(); if(!c) return;
+    const n=c.createBufferSource(); n.buffer=noiseBuf(c,4); n.loop=true;
+    const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=400; f.Q.value=.8;
+    const g=c.createGain(); g.gain.value=.05;
+    const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.12; lg.gain.value=220; lfo.connect(lg).connect(f.frequency); lfo.start();
+    n.connect(f).connect(g).connect(c.destination); n.start();
+    let alive=true; const beat=()=>{ if(!alive) return; const t=c.currentTime+.05; drum(t,.16); drum(t+.42,.1); setTimeout(beat,2600); }; beat();
+    amb={stop(){ alive=false; g.gain.setTargetAtTime(0.0001,c.currentTime,.3); setTimeout(()=>{try{n.stop();lfo.stop()}catch(e){}},1200); }};
+  }
+  return {fx,ambient,ac};
+})();
+function drawSnd(){ $('sndfx').checked=!!S.snd.fx; $('sndamb').checked=!!S.snd.amb; }
+
+// ---------- Animations de victoire ----------
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function embers(host){
+  if(RM()) return; const cv=document.createElement('canvas'); cv.className='embers'; host.appendChild(cv);
+  const W=cv.width=host.clientWidth*devicePixelRatio, H=cv.height=host.clientHeight*devicePixelRatio, x=cv.getContext('2d');
+  const P=Array.from({length:90},()=>({x:Math.random()*W,y:H+Math.random()*H*.4,r:(1+Math.random()*2.6)*devicePixelRatio,v:(1.2+Math.random()*3)*devicePixelRatio,s:Math.random()*6.28,h:20+Math.random()*25}));
+  const t0=performance.now();
+  (function f(t){ const k=(t-t0)/1000; x.clearRect(0,0,W,H);
+    for(const p of P){ p.y-=p.v; p.x+=Math.sin(p.s+k*2)*.8*devicePixelRatio; const a=Math.max(0,1-k/3.2)*Math.min(1,(H-p.y)/(H*.2));
+      x.beginPath(); x.fillStyle=`hsla(${p.h},100%,${55+p.r*4}%,${a})`; x.shadowColor='#ff5a2a'; x.shadowBlur=8*devicePixelRatio; x.arc(p.x,p.y,p.r,0,6.28); x.fill(); }
+    if(k<3.4) requestAnimationFrame(f); else cv.remove(); })(t0);
+}
+const EYEOPEN='<div class="eyeopen" aria-hidden="true"><svg viewBox="0 0 120 60"><defs><radialGradient id="eyeG" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#ffe08a"/><stop offset=".4" stop-color="#ff7a4d"/><stop offset="1" stop-color="#8a1a0c"/></radialGradient></defs><path class="lid" d="M4 30Q60-14 116 30Q60 74 4 30z" fill="url(#eyeG)"/><path class="pupil" d="M60 8q6 22 0 44q-6-22 0-44z" fill="#120806"/></svg></div>';
+
+// ---------- Hors ligne ----------
+async function drawOffline(){
+  const el=$('offst'); if(!el) return;
+  const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+  if(native){ el.innerHTML=ICO('i-save','oic')+'<span>Appli installée : tout fonctionne sans connexion.</span>'; el.className='offst ok'; return; }
+  if(!('caches' in window)||!navigator.serviceWorker){ el.innerHTML='<span>Ce navigateur ne permet pas le mode hors ligne.</span>'; el.className='offst'; return; }
+  try{
+    const txt=await (await caches.match('sw.js')||await fetch('sw.js')).text();
+    const files=JSON.parse(txt.match(/FILES=(\[[^\]]*\])/)[1]).filter(f=>f!=='./');
+    let n=0; for(const f of files) if(await caches.match(f,{ignoreSearch:true})) n++;
+    const ok=n===files.length;
+    el.className='offst'+(ok?' ok':'');
+    el.innerHTML=ICO(ok?'i-save':'i-slow','oic')+`<span>${ok?'Disponible hors ligne : leçons, dictionnaire, traducteur et images sont enregistrés sur cet appareil.':`Préparation du mode hors ligne… ${n}/${files.length} fichiers enregistrés.`}</span>`;
+    if(!ok) setTimeout(drawOffline,3000);
+  }catch(e){ el.innerHTML='<span>Mode hors ligne en préparation…</span>'; el.className='offst'; setTimeout(drawOffline,4000); }
+}
+function drawNet(){ const b=$('offbar'); if(b) b.hidden=navigator.onLine!==false; }
+addEventListener('online',drawNet); addEventListener('offline',drawNet);
 
 function parseCustom(txt){
   return txt.split('\n').map(l=>l.split('=')).filter(p=>p.length>=2&&p[0].trim()&&p[1].trim()).map(p=>[p[0].trim(),p.slice(1).join('=').trim()]);
@@ -799,7 +1046,7 @@ function drawGoal(){
   $('dayxp').textContent=S.dayxp; $('goalv').textContent=g; $('goalsel').value=g; $('frz').textContent=S.freeze||0;
   $('daybar').style.width=Math.min(100,S.dayxp/g*100)+'%'; $('daybar').parentElement.classList.toggle('done',ok);
   const m=$('goalmsg'); m.className=ok?'gmsg':'';
-  m.textContent=FRZMSG||(ok?'Objectif atteint ! Le Grand Œil est satisfait.':S.dayxp?`Encore ${g-S.dayxp} XP pour aujourd'hui.`:'Une leçon rapporte environ 15 XP.');
+  m.innerHTML=(FRZMSG?ICO('i-shield'):'')+esc(FRZMSG||(ok?'Objectif atteint ! Le Grand Œil est satisfait.':S.dayxp?`Encore ${g-S.dayxp} XP pour aujourd'hui.`:'Une leçon rapporte environ 15 XP.'));
 }
 $('goalsel').addEventListener('change',()=>{S.goal=+$('goalsel').value;save();drawGoal()});
 function render(){
@@ -833,7 +1080,7 @@ function render(){
     const rhead=newReg?regionCard(ri):'';
     return rhead+head+`<section class="unit"><div class="unit-head"><div class="n">${ui+1}</div><div><h3>${esc(u.title)}</h3><p>${esc(u.sub)}</p></div></div><div class="land">${pic(ri)}${scene(ui,ri,{overlay:true})}<div class="path">${nodes}</div></div></section>`+(ui===lastUi?bossCard(ri):'');
   }).join('')+`<div class="znav">${Z>0?`<button class="btn ghost" data-z="${Z-1}">← ${esc(REG[Z-1].n)}</button>`:''}${Z<REG.length-1&&regionOf(U.length-1)>Z?`<button class="btn" data-z="${Z+1}">${esc(REG[Z+1].n)} →</button>`:''}</div>`;
-  drawLex(); drawAch();
+  drawLex(); drawAch(); drawErr(); drawSnd();
   if($('custom').value===''&&S.custom) $('custom').value=S.custom;
 }
 $('hpic').innerHTML=pic(0,'pic','50% 45%')+`<svg class="hme" viewBox="0 0 100 120" aria-hidden="true"><use href="#ch-me"/></svg><img class="hwr" src="images/spectre.webp" alt="">`;
@@ -884,7 +1131,7 @@ function makeQuestions(ui,li){
   // Leçon 1 : mots ; 2 : mots + phrases ; 3 : révision avec saisie
   const kinds = li===0 ? ['bs2fr','fr2bs','bs2fr','pairs','fr2bs','listen','fr2bs','pairs']
               : li===1 ? ['bs2fr','build','gap','pairs','order','listen','gap','fr2bs']
-              : ['write','order','pairs','gap','listen','build','type','gap'];
+              : ['write','order','pairs','gap','listen','build','type','dict'];
   const W=u.words, h=Math.ceil(W.length/2);
   // leçon 1 : seulement les mots qu'on vient d'apprendre ; leçon 2 : tous ; leçon 3 : tout, avec saisie
   const Wq=li===0?W.slice(0,h):W;
@@ -901,6 +1148,7 @@ function qsFrom(W,Sn,kinds,pool){
   for(const k0 of kinds){
     let k=k0; if(k==='build'&&!sq.length) k='bs2fr';
     if((k==='gap'||k==='order')&&!mq.length) k=k==='gap'?'fr2bs':'bs2fr';
+    if(k==='dict'){ if(mq.length&&canSpeak()){ const [bs,fr]=mq[mi++%mq.length]; qs.push({k:'type',dict:true,sent:true,q:'Dictée : écoute et écris la phrase en Parler Noir',ans:bs,mean:fr}); continue; } k='write'; }
     if(k==='write'){ if(mq.length){ const [bs,fr]=mq[mi++%mq.length]; qs.push({k:'type',sent:true,prompt:fr,q:'Traduis toute la phrase en Parler Noir',ans:bs}); continue; } k='type'; }
     if(k==='listen'&&!canSpeak()) k='bs2fr';
     if(k==='listen'){ const [bs,fr]=wq[wi++%wq.length]; qs.push({k,w:[bs,fr],q:'Écoute et choisis le mot entendu',ans:bs,mean:fr,opts:shuffle([bs,...distract(bs,[...new Set(pool.map(p=>p[0]).filter(x=>norm(x)!==norm(bs)))])])}); continue; }
@@ -1028,28 +1276,28 @@ function bossCard(ri){
 // ---------- Trophées ----------
 const lessonsDone=()=>Object.keys(S.done).length;
 const ACH=[
-  ['l1','👣','Premier pas','Terminer ta première leçon',()=>lessonsDone()>=1],
-  ['l10','🗡️','Apprenti du Mordor','Terminer 10 leçons',()=>lessonsDone()>=10],
-  ['l50','🪓','Orque aguerri','Terminer 50 leçons',()=>lessonsDone()>=50],
-  ['l150','⚔️','Capitaine','Terminer 150 leçons',()=>lessonsDone()>=150],
-  ['l300','👑','Seigneur du Parler Noir','Terminer 300 leçons',()=>lessonsDone()>=300],
-  ['s3','🔥','Trois jours de suite','Une série de 3 jours',()=>S.streak>=3],
-  ['s7','🌋','Une semaine dans l\'Ombre','Une série de 7 jours',()=>S.streak>=7],
-  ['s30','👁️','Un mois sous l\'Œil','Une série de 30 jours',()=>S.streak>=30],
-  ['p1','🎯','Sans faute','Une leçon sans aucune erreur',()=>S.stats.perfect>=1],
-  ['p10','🦇','Précision de Nazgûl','10 leçons sans erreur',()=>S.stats.perfect>=10],
-  ['x1000','⚡','Mille éclairs','Gagner 1 000 XP',()=>S.xp>=1000],
-  ['x5000','💥','Cinq mille éclairs','Gagner 5 000 XP',()=>S.xp>=5000],
-  ['r1','📜','Rien n\'est oublié','Faire une séance de révision',()=>S.stats.reviews>=1],
-  ['r10','📚','Mémoire de la Tour','Faire 10 séances de révision',()=>S.stats.reviews>=10],
-  ['b1','💀','Premier boss','Vaincre un boss de zone',()=>Object.keys(S.boss).length>=1],
-  ['b5','🐺','Chasseur de boss','Vaincre 5 boss',()=>Object.keys(S.boss).length>=5],
-  ['ball','🏆','Vainqueur du Mordor','Vaincre tous les boss',()=>Object.keys(S.boss).length>=regionOf(units().length-1)+1]];
+  ['l1','a-step','Premier pas','Terminer ta première leçon',()=>lessonsDone()>=1],
+  ['l10','a-sword','Apprenti du Mordor','Terminer 10 leçons',()=>lessonsDone()>=10],
+  ['l50','a-axe','Orque aguerri','Terminer 50 leçons',()=>lessonsDone()>=50],
+  ['l150','a-swords','Capitaine','Terminer 150 leçons',()=>lessonsDone()>=150],
+  ['l300','i-ach','Seigneur du Parler Noir','Terminer 300 leçons',()=>lessonsDone()>=300],
+  ['s3','a-flame','Trois jours de suite','Une série de 3 jours',()=>S.streak>=3],
+  ['s7','a-volc','Une semaine dans l\'Ombre','Une série de 7 jours',()=>S.streak>=7],
+  ['s30','a-eye','Un mois sous l\'Œil','Une série de 30 jours',()=>S.streak>=30],
+  ['p1','i-goal','Sans faute','Une leçon sans aucune erreur',()=>S.stats.perfect>=1],
+  ['p10','a-bat','Précision de Nazgûl','10 leçons sans erreur',()=>S.stats.perfect>=10],
+  ['x1000','a-bolt','Mille éclairs','Gagner 1 000 XP',()=>S.xp>=1000],
+  ['x5000','a-burst','Cinq mille éclairs','Gagner 5 000 XP',()=>S.xp>=5000],
+  ['r1','a-scroll','Rien n\'est oublié','Faire une séance de révision',()=>S.stats.reviews>=1],
+  ['r10','i-lex','Mémoire de la Tour','Faire 10 séances de révision',()=>S.stats.reviews>=10],
+  ['b1','a-skull','Premier boss','Vaincre un boss de zone',()=>Object.keys(S.boss).length>=1],
+  ['b5','a-wolf','Chasseur de boss','Vaincre 5 boss',()=>Object.keys(S.boss).length>=5],
+  ['ball','a-trophy','Vainqueur du Mordor','Vaincre tous les boss',()=>Object.keys(S.boss).length>=regionOf(units().length-1)+1]];
 function checkAch(){const got=[];for(const a of ACH){if(!S.ach[a[0]]&&a[4]()){S.ach[a[0]]=today();got.push(a)}}if(got.length)save();return got}
 function drawAch(){
   const n=ACH.filter(a=>S.ach[a[0]]).length;
   $('achn').textContent=n+' sur '+ACH.length+' débloqués';
-  $('achl').innerHTML=ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i aria-hidden="true">${S.ach[a[0]]?a[1]:'🔒'}</i><span>${esc(a[2])}<small>${esc(a[3])}</small></span></div>`).join('');
+  $('achl').innerHTML=ACH.map(a=>`<div class="${S.ach[a[0]]?'':'off'}"><i aria-hidden="true">${ICO(S.ach[a[0]]?a[1]:'a-lock')}</i><span>${esc(a[2])}<small>${esc(a[3])}</small></span></div>`).join('');
 }
 function bumpStreak(){
   const t=today();
@@ -1061,16 +1309,19 @@ function bumpStreak(){
 // ---------- Moteur de leçon ----------
 let L=null;
 function start(ui,li,mode='lesson'){
-  const ri=mode==='boss'?li:mode==='review'?S.zone||0:regionOf(ui);
+  const ri=mode==='boss'?li:(mode==='review'||mode==='teng'||mode==='err')?S.zone||0:regionOf(ui);
   $('lbg').innerHTML=pic(ri);
   L={ui,li,mode,ri,i:0,hearts:mode==='boss'?3:5,errors:0,state:'ask',sel:null};
   if(mode==='review'){L.qs=makeReview();L.tip='<b>Révisions.</b> Les mots où tu t\'es trompé reviennent ici, de plus en plus espacés : demain, dans 3 jours, une semaine, deux semaines, un mois. Réponds juste à chaque fois et ils sortent de la liste.'}
+  else if(mode==='teng'){L.qs=makeTeng()}
+  else if(mode==='err'){L.qs=makeErr();L.tip='<b>Carnet d\'erreurs.</b> Les mots que tu as le plus ratés. Chaque bonne réponse retire une erreur du carnet.'}
   else if(mode==='boss'){L.qs=makeBoss(ri);const [n,d]=BOSS[ri];L.av=avatar(bossKind(ri),'orc');L.tip=`<b>${esc(n)}</b> te barre la route. ${esc(d)} Tu n'as que <b>3 vies</b>.`}
   else L.qs=makeQuestions(ui,li);
   $('lesson').classList.add('on'); document.body.style.overflow='hidden';
+  SND.ambient(true);
   showQ(true);
 }
-function quit(){ $('lesson').classList.remove('on'); document.body.style.overflow=''; L=null; render(); }
+function quit(){ SND.ambient(false); $('lesson').classList.remove('on'); document.body.style.overflow=''; L=null; render(); }
 $('quit').onclick=quit;
 addEventListener('keydown',e=>{
   if(!L)return;
@@ -1089,20 +1340,23 @@ function showQ(first){
   if(q.k==='learn'||q.k==='sent'||q.k==='tip'||q.k==='recap'){
     let h='';
     if(q.k==='tip') h=`<div class="learn"><span class="tag">Leçon</span><div class="av">${ORC0}</div><div class="txt">${q.html}</div></div>`;
-    else if(q.k==='learn') h=`<div class="learn"><span class="tag">Nouveau mot</span><div class="big bs">${esc(q.w[0])}</div><div class="say">Se prononce environ : <b>${esc(sayFr(q.w[0]))}</b></div>${canSpeak()?`<button class="sayb" data-say="${esc(q.w[0])}">🔊 Écouter</button>`:''}<div class="mean">${esc(q.w[1])}</div>${q.w[0].endsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique un radical : on y ajoute une terminaison.</p>':q.w[0].startsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique une terminaison : elle se colle à la fin d\'un autre mot.</p>':''}<div class="count">Mot ${q.n} sur ${q.of}</div></div>`;
-    else if(q.k==='sent'){const g=glossOf(q.s[0],units()[L.ui].words.concat(HELP));h=`<div class="learn"><span class="tag">Nouvelle phrase</span><div class="big bs" style="font-size:clamp(34px,8vw,52px)">${esc(q.s[0])}</div><div class="mean">${esc(q.s[1])}</div>${canSpeak()?`<button class="sayb" data-say="${esc(q.s[0])}">🔊 Écouter</button>`:''}${g.length?`<div class="gloss">${g.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join('')}</div>`:''}<div class="count">Phrase ${q.n} sur ${q.of}</div></div>`}
+    else if(q.k==='learn') h=`<div class="learn"><span class="tag">Nouveau mot</span><div class="big bs">${esc(q.w[0])}</div><div class="tg tgw">${esc(teng(q.w[0].replace(/^-+|-+$/g,'')))}</div><div class="say">Se prononce environ : <b>${esc(sayFr(q.w[0]))}</b></div>${canSpeak()?`<button class="sayb" data-say="${esc(q.w[0])}">${ICO('i-speak')} Écouter</button>`:''}<div class="mean">${esc(q.w[1])}</div>${q.w[0].endsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique un radical : on y ajoute une terminaison.</p>':q.w[0].startsWith('-')?'<p class="say" style="margin-top:8px">Le tiret indique une terminaison : elle se colle à la fin d\'un autre mot.</p>':''}<div class="count">Mot ${q.n} sur ${q.of}</div></div>`;
+    else if(q.k==='sent'){const g=glossOf(q.s[0],units()[L.ui].words.concat(HELP));h=`<div class="learn"><span class="tag">Nouvelle phrase</span><div class="big bs" style="font-size:clamp(34px,8vw,52px)">${esc(q.s[0])}</div><div class="tg tgw">${esc(teng(q.s[0]))}</div><div class="mean">${esc(q.s[1])}</div>${canSpeak()?`<button class="sayb" data-say="${esc(q.s[0])}">${ICO('i-speak')} Écouter</button>`:''}${g.length?`<div class="gloss">${g.map(([a,b])=>`<span><b>${esc(a)}</b> = ${esc(b)}</span>`).join('')}</div>`:''}<div class="count">Phrase ${q.n} sur ${q.of}</div></div>`}
     else h=`<div class="learn"><span class="tag">Rappel</span><p class="say" style="margin-top:12px">Relis les mots de cette unité avant le dernier exercice.</p><div class="recap">${q.words.map(([a,b])=>`<b class="bs">${esc(a)}</b><span>${esc(b)}</span>`).join('')}</div></div>`;
     $('stage').innerHTML=h; c.textContent=q.k==='recap'?'C\'est parti':'Suivant'; c.disabled=false; L.state='learn'; c.focus(); return;
   }
   let h=`<div class="q">${esc(q.q)}</div>`;
   if(first&&L.i===0&&L.tip) h=`<div class="tip">${L.tip}</div>`+h;
   if(q.k==='listen'){
-    h+=`<div class="listen"><button data-say="${esc(q.ans)}" aria-label="Écouter le mot">🔊</button><button class="slow" data-say="${esc(q.ans)}" data-slow="1" aria-label="Écouter lentement">🐢</button></div>`;
+    h+=`<div class="listen"><button data-say="${esc(q.ans)}" aria-label="Écouter le mot">${ICO('i-speak')}</button><button class="slow" data-say="${esc(q.ans)}" data-slow="1" aria-label="Écouter lentement">${ICO('i-slow')}</button></div>`;
     h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt bs" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
     setTimeout(()=>speak(q.ans),250);
   } else if(q.k==='bs2fr'||q.k==='fr2bs'){
-    h+=`<div class="prompt">${ORC}<div class="bubble"><span class="${q.k==='bs2fr'?'bs':''}">${esc(q.prompt)}</span></div></div>`;
-    h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    h+=`<div class="prompt">${ORC}<div class="bubble"><span class="${q.tg?'tg tgq':q.k==='bs2fr'?'bs':''}">${esc(q.prompt)}</span></div></div>`;
+    h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt${q.tgo?' tg tgo':''}" data-i="${i}">${esc(q.tgo?teng(o):o)}</button>`).join('')}</div>`;
+  } else if(q.k==='type'&&q.dict){
+    h+=`<div class="listen"><button data-say="${esc(q.ans)}" aria-label="Écouter la phrase">${ICO('i-speak')}</button><button class="slow" data-say="${esc(q.ans)}" data-slow="1" aria-label="Écouter lentement">${ICO('i-slow')}</button></div><input id="typein" class="typein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris ce que tu entends…" aria-label="Ta réponse"><p class="small">Ni les accents ni la ponctuation ne comptent.</p>`;
+    setTimeout(()=>speak(q.ans),300);
   } else if(q.k==='type'){
     h+=`<div class="prompt">${ORC}<div class="bubble">${esc(q.prompt)}</div></div><input id="typein" class="typein" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Écris ici…" aria-label="Ta réponse"><p class="small">Les accents (â, û, ú) ne sont pas obligatoires.</p>`;
   } else if(q.k==='gap'){
@@ -1162,16 +1416,18 @@ $('check').addEventListener('click',()=>{
     if(!ok) btns[q.opts.indexOf(q.ans)].classList.add('good');
   } else if(q.k==='type'){ given=$('typein').value; ok=norm(given)===norm(q.ans)||norm(given)===norm(q.ans.replace(/-/g,'')); }
   else if(q.k==='build'||q.k==='order'){ given=q.picked.map(i=>q.tiles[i]).join(' '); ok=norm(given)===norm(q.ans); }
-  finishQ(ok,q.k==='listen'?q.ans+' = '+q.mean:q.ans);
+  finishQ(ok,q.k==='listen'||q.dict?q.ans+' = '+q.mean:q.ans);
 });
 function finishQ(ok,ans){
   L.state='res';
   const q0=L.qs[L.i];
-  if(!ok){L.hearts=Math.max(0,L.hearts-1);L.errors++;if(q0.w){srsMiss(q0.w);q0.missed=true}L.qs.push(q0);}
+  if(!ok){L.hearts=Math.max(0,L.hearts-1);L.errors++;if(q0.w){srsMiss(q0.w);errAdd(q0.w);q0.missed=true;save()}L.qs.push(q0);}
   else if(L.mode==='review'&&q0.w&&!q0.missed){srsHit(q0.w)}
+  else if(L.mode==='err'&&q0.w&&!q0.missed){errHit(q0.w);save()}
+  SND.fx(ok?'good':'bad');
   $('lhearts').textContent=L.hearts;
   const praise=['Lat gimbatul! Bien trouvé.','Parfait.','Le Grand Œil approuve.','Exact.'];
-  setFoot(ok?'good':'bad', ok?praise[Math.random()*praise.length|0]+(q0.k==='listen'?`<small>${esc(ans)}</small>`:''):`Pas tout à fait.<small>Bonne réponse : ${esc(ans)}</small>`);
+  setFoot(ok?'good':'bad', ok?praise[Math.random()*praise.length|0]+(q0.k==='listen'||q0.dict?`<small>${esc(ans)}</small>`:''):`Pas tout à fait.<small>Bonne réponse : ${esc(ans)}</small>`);
   const c=$('check'); c.disabled=false; c.textContent='Continuer'; c.focus();
 }
 function next(){
@@ -1185,13 +1441,16 @@ function end(won){
   let gained=0, title=won?'Leçon terminée':'Plus de vies';
   if(won){
     if(L.mode==='review'){gained=5+2*L.qs.filter(q=>!q.missed).length;S.stats.reviews++;title='Révision terminée'}
+    else if(L.mode==='teng'){gained=8+Math.max(0,4-L.errors);S.stats.teng=(S.stats.teng||0)+1;title='Leçon de tengwar terminée'}
+    else if(L.mode==='err'){gained=5+L.qs.filter(q=>!q.missed&&q.w).length;title='Entraînement terminé'}
     else if(L.mode==='boss'){gained=40+Math.max(0,10-2*L.errors);S.boss[L.ri]=true;title=BOSS[L.ri][0]+' est vaincu !'}
     else{const u=units()[L.ui];gained=10+Math.max(0,5-L.errors);S.done[u.id+':'+L.li]=true;if(!L.errors)S.stats.perfect++}
     const before=S.dayxp; S.xp+=gained; S.dayxp+=gained; L.frz=bumpStreak(); L.goalHit=before<goalXP()&&S.dayxp>=goalXP(); FRZMSG=''; save();
   } else if(L.mode==='boss') title='Le boss t\'a vaincu';
   const got=checkAch(); save();
   const lose=L.mode==='boss'?'Reprends des forces et réessaie.':'Les Nazgûl t\'ont rattrapé. Réessaie la leçon.';
-  $('stage').innerHTML=`<div class="end">${ORC.replace('class="orc"','class="orc" style="width:140px"')}<h2>${esc(title)}</h2><p>${won?`+${gained} XP · ${L.errors} erreur${L.errors>1?'s':''}`:lose}</p>${won&&L.goalHit?`<p class="newach">🎯 Objectif du jour atteint : ${goalXP()} XP !</p>`:''}${won&&L.frz?`<p class="newach">🛡️ ${S.streak} jours de série : tu gagnes une protection de série.</p>`:''}${got.map(a=>`<p class="newach">${a[1]} Trophée débloqué : ${esc(a[2])}</p>`).join('')}</div>`;
+  $('stage').innerHTML=`<div class="end">${won&&L.mode==='boss'?EYEOPEN:''}${ORC.replace('class="orc"','class="orc" style="width:140px"')}<h2>${esc(title)}</h2><p>${won?`+${gained} XP · ${L.errors} erreur${L.errors>1?'s':''}`:lose}</p>${won&&L.goalHit?`<p class="newach">${ICO('i-goal')} Objectif du jour atteint : ${goalXP()} XP !</p>`:''}${won&&L.frz?`<p class="newach">${ICO('i-shield')} ${S.streak} jours de série : tu gagnes une protection de série.</p>`:''}${got.map(a=>`<p class="newach">${ICO(a[1])} Trophée débloqué : ${esc(a[2])}</p>`).join('')}</div>`;
+  SND.ambient(false); SND.fx(won?'win':'lose'); if(won) embers($('lesson'));
   planReminders();
   setFoot('',''); const c=$('check'); c.textContent=won?'Continuer':'Retour'; c.disabled=false;
   c.onclick=null; L.state='end';
@@ -1601,13 +1860,23 @@ $('trgo').onclick=()=>{
   const shown=esc(r.text).replace(/\[([^\]]+)\]/g,'<span class="unk">[$1]</span>');
   const unk=(r.text.match(/\[[^\]]+\]/g)||[]).length;
   $('trout').innerHTML=`<div class="trres"><div class="trtxt${TRDIR?' bs':''}">${shown}</div>
-    <div class="row2"><button class="chip" id="trcopy">Copier</button>${TRDIR&&canSpeak()?`<button class="chip" data-say="${esc(r.text.replace(/\[[^\]]+\]/g,''))}">🔊 Écouter</button>`:''}</div>
+    <div class="tg trtg" title="En tengwar">${esc(teng((TRDIR?r.text:txt).replace(/\[[^\]]+\]/g,'')))}</div>
+    <div class="row2"><button class="chip" id="trcopy">Copier</button>${TRDIR&&canSpeak()?`<button class="chip" data-say="${esc(r.text.replace(/\[[^\]]+\]/g,''))}">${ICO('i-speak')} Écouter</button>`:''}</div>
     ${r.approx?`<p class="small" style="margin-top:8px">≈ ${r.approx} mot${r.approx>1?'s':''} absent${r.approx>1?'s':''} du dictionnaire, remplacé${r.approx>1?'s':''} par le mot le plus proche ou construit avec les suffixes du Nûrlâm (non officiel) : à vérifier dans le détail.</p>`:''}
     ${unk?`<p class="small" style="margin-top:8px">${unk} mot${unk>1?'s':''} introuvable${unk>1?'s':''} dans le dictionnaire.</p>`:''}
     ${r.chips.length?`<details${r.approx?' open':''}><summary>Voir le détail mot par mot</summary><ul>${(r.via||[]).map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}${r.chips.map(([a,b])=>`<li><b>${esc(a.replace(/\bde le\b/g,'du').replace(/\bde les\b/g,'des').replace(/\bà le\b/g,'au').replace(/\bà les\b/g,'aux'))}</b> → ${esc(b)}</li>`).join('')}</ul></details>`:''}</div>`;
   $('trcopy').onclick=async()=>{try{await navigator.clipboard.writeText(r.text);$('trcopy').textContent='Copié'}catch(e){$('trcopy').textContent='Sélectionne le texte pour le copier'}};
 };
 $('trin').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('trgo').click()}});
+// ---------- Tengwar, carnet d'erreurs, sons, hors ligne : branchements ----------
+const tgShow=()=>{$('tgout').textContent=teng($('tgin').value)};
+$('tgin').addEventListener('input',tgShow); tgShow(); drawTeng();
+$('tggo').onclick=()=>start(0,0,'teng');
+$('errgo').onclick=()=>{ if(errList().length) start(0,0,'err'); };
+$('sndfx').onchange=()=>{S.snd.fx=$('sndfx').checked;save();SND.ac();};
+$('sndamb').onchange=()=>{S.snd.amb=$('sndamb').checked;save();SND.ac();};
+$('sndtest').onclick=()=>{ const o=S.snd.fx; S.snd.fx=true; SND.fx('win'); S.snd.fx=o; };
+drawNet(); setTimeout(drawOffline,1500);
 Promise.all([fetch('words.json').then(r=>r.json()),fetch('phrases.json').then(r=>r.json()).catch(()=>({})),fetch('tr.json').then(r=>r.json()).catch(()=>null)]).then(([d,p,t])=>{DICT=d;PHR=p;TR=t;TRX=null;buildDict();render()}).catch(()=>{$('lexn').textContent='Le dictionnaire complet n\'a pas pu être chargé.'});
 }
 </script>
