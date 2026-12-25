@@ -236,9 +236,14 @@ body{background:linear-gradient(180deg,#1d0f0c 0,#17110f 40%,#120c0b 100%) fixed
 .pron{width:100%;border-collapse:collapse;font-size:15px}
 .pron td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .pron td:first-child{color:var(--ember2);font-weight:800;white-space:nowrap;width:64px}
-.zlinks{display:grid;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.zlinks button{background:none;border:0;text-align:left;padding:8px 6px;font-weight:700;color:var(--ink);border-radius:8px}
-.zlinks button:hover{background:var(--card)}
+.zlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.zlinks button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:16px;color:var(--ink);font-family:"Pirata One",serif;font-size:19px;letter-spacing:.02em;background:radial-gradient(120% 90% at 50% 0%,rgba(224,68,42,.18),transparent 60%),linear-gradient(180deg,#30231d,#1d1512);box-shadow:inset 0 1px 0 rgba(255,194,122,.08),0 4px 0 #120c0a;transition:border-color .15s,transform .1s}
+.zlinks button[hidden]{display:none}
+.zlinks button:hover{border-color:var(--ember2)}
+.zlinks button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,194,122,.08),0 2px 0 #120c0a}
+.zlinks .zic{width:52px;height:52px;filter:drop-shadow(0 0 6px rgba(255,90,42,.35))}
+h3.hic{display:flex;align-items:center;gap:10px}
+h3.hic svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 5px rgba(255,90,42,.3))}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
 .znav{display:flex;gap:12px;justify-content:space-between;margin-top:34px;flex-wrap:wrap}
@@ -246,6 +251,43 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gEmb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc27a"/><stop offset="1" stop-color="#e0442a"/></linearGradient>
+<linearGradient id="gIron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55443b"/><stop offset="1" stop-color="#1a1210"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".5" stop-color="#e09a2e"/><stop offset="1" stop-color="#7a3d10"/></linearGradient>
+<radialGradient id="gFire" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#ff7a4d"/><stop offset="1" stop-color="#a8200f"/></radialGradient>
+<radialGradient id="gBronze" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#e8a55a"/><stop offset=".6" stop-color="#8a4f22"/><stop offset="1" stop-color="#3a1f0e"/></radialGradient>
+<marker id="mArr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ff7a4d"/></marker>
+<filter id="fGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<symbol id="i-tr" viewBox="0 0 48 48"><g fill="none" stroke-linecap="round">
+<path d="M7 24A17 17 0 0 1 37 13" stroke="url(#gEmb)" stroke-width="2.6" marker-end="url(#mArr)"/>
+<path d="M41 24A17 17 0 0 1 11 35" stroke="url(#gEmb)" stroke-width="2.6" marker-end="url(#mArr)"/>
+<circle cx="24" cy="24" r="8" stroke="url(#gGold)" stroke-width="4.6"/>
+<circle cx="24" cy="24" r="8" stroke="#ff5a2a" stroke-width="1" stroke-dasharray="1.4 1.2 2.6 1.2" filter="url(#fGlow)"/></g></symbol>
+<symbol id="i-ach" viewBox="0 0 48 48"><path d="M10 31V13l6 8 4-12 4 10 4-10 4 12 6-8v18z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<rect x="9" y="31" width="30" height="7" rx="1.5" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2"/>
+<circle cx="24" cy="34.5" r="2.3" fill="url(#gFire)" filter="url(#fGlow)"/><circle cx="15" cy="34.5" r="1.1" fill="#ff7a4d"/><circle cx="33" cy="34.5" r="1.1" fill="#ff7a4d"/>
+<circle cx="20" cy="9" r="1.2" fill="#ffc27a"/><circle cx="28" cy="9" r="1.2" fill="#ffc27a"/></symbol>
+<symbol id="i-lex" viewBox="0 0 48 48"><path d="M13 7h22a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2H13z" fill="#e9d6b8" stroke="#7a5a3a" stroke-width="1"/>
+<path d="M11 6h22a2 2 0 0 1 2 2v30a2 2 0 0 1-2 2H11z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M15 6v34" stroke="url(#gEmb)" stroke-width="1.6"/>
+<path d="M18 23q7-8 14 0q-7 8-14 0z" fill="url(#gFire)" filter="url(#fGlow)"/><path d="M25 19v8" stroke="#140c0a" stroke-width="1.8" stroke-linecap="round"/>
+<g fill="#ffc27a"><circle cx="19" cy="10" r="1.1"/><circle cx="31" cy="10" r="1.1"/><circle cx="19" cy="36" r="1.1"/><circle cx="31" cy="36" r="1.1"/></g></symbol>
+<symbol id="i-pron" viewBox="0 0 48 48"><path d="M6 17q12-7 24 0q3 7 0 14q-12 7-24 0q-2-7 0-14z" fill="#3a0f0b" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M9 18l2 4 2-4.6 2 4.4 2-4.8 2 4.6 2-4.6 2 4.4 2-4" fill="none" stroke="#efe4d4" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M10 30.5l2-9 2.4 9.6zM22 31.5l2-10 2.4 10z" fill="#efe4d4" stroke="#b9a58c" stroke-width=".6"/>
+<g fill="none" stroke="url(#gEmb)" stroke-width="2.2" stroke-linecap="round" filter="url(#fGlow)"><path d="M35 19q3 5 0 10"/><path d="M39.5 15q5.5 9 0 18"/></g></symbol>
+<symbol id="i-rem" viewBox="0 0 48 48"><g stroke="url(#gEmb)" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M10 42V9M38 42V9M7 9h34"/><path d="M17 9l2.5 6M31 9l-2.5 6"/></g>
+<circle cx="24" cy="26" r="11" fill="url(#gBronze)" stroke="#2a160b" stroke-width="1.2"/>
+<circle cx="24" cy="26" r="7.5" fill="none" stroke="#f0b66a" stroke-width=".8" opacity=".6"/>
+<path d="M19.5 26q4.5-5 9 0q-4.5 5-9 0z" fill="url(#gFire)" filter="url(#fGlow)"/><path d="M24 23.3v5.4" stroke="#140c0a" stroke-width="1.4" stroke-linecap="round"/></symbol>
+<symbol id="i-save" viewBox="0 0 48 48"><path d="M8 21q16-14 32 0z" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2" stroke-linejoin="round"/>
+<rect x="8" y="21" width="32" height="18" rx="1.5" fill="url(#gIron)" stroke="url(#gEmb)" stroke-width="2"/>
+<path d="M15 14.5V39M33 14.5V39" stroke="url(#gEmb)" stroke-width="1.6"/>
+<rect x="20" y="19" width="8" height="10" rx="1.5" fill="#2a1d18" stroke="url(#gGold)" stroke-width="1.6"/>
+<path d="M24 22.2a1.4 1.4 0 1 1 0 .1l.9 3.8h-1.8z" fill="url(#gFire)" filter="url(#fGlow)"/></symbol>
+</svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
 <!-- ciels et halos des dix régions -->
@@ -469,7 +511,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 </div></header>
 
 <div id="zback"></div>
-<nav id="zones" aria-label="Zones du Mordor" aria-hidden="true"><div class="zhead"><h2>Les zones</h2><button class="zclose" id="zclose" aria-label="Fermer le menu">×</button></div><div id="zlist"></div><div class="zlinks"><button data-go="s-tr">🔁 Traducteur</button><button data-go="s-ach">🏆 Trophées</button><button data-go="s-lex">📖 Dictionnaire</button><button data-go="s-pron">🗣️ Prononciation</button><button data-go="s-rem" id="zl-rem" hidden>🔔 Rappel quotidien</button><button data-go="s-save">💾 Sauvegarde</button></div></nav>
+<nav id="zones" aria-label="Zones du Mordor" aria-hidden="true"><div class="zhead"><h2>Les zones</h2><button class="zclose" id="zclose" aria-label="Fermer le menu">×</button></div><div id="zlist"></div><div class="zlinks"><button data-go="s-tr"><svg class="zic" aria-hidden="true"><use href="#i-tr"/></svg><span>Traducteur</span></button><button data-go="s-ach"><svg class="zic" aria-hidden="true"><use href="#i-ach"/></svg><span>Trophées</span></button><button data-go="s-lex"><svg class="zic" aria-hidden="true"><use href="#i-lex"/></svg><span>Dictionnaire</span></button><button data-go="s-pron"><svg class="zic" aria-hidden="true"><use href="#i-pron"/></svg><span>Prononciation</span></button><button data-go="s-rem" id="zl-rem" hidden><svg class="zic" aria-hidden="true"><use href="#i-rem"/></svg><span>Rappel</span></button><button data-go="s-save"><svg class="zic" aria-hidden="true"><use href="#i-save"/></svg><span>Sauvegarde</span></button></div></nav>
 <div class="wrap"><main>
   <div>
     <div class="goal" id="goal">
@@ -488,7 +530,7 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 
   <aside>
     <section id="s-tr">
-      <h3>Traducteur</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-tr"/></svg>Traducteur</h3>
       <div class="trbar" role="group" aria-label="Sens de traduction"><button id="trd0" class="on">Parler Noir → Français</button><button id="trd1">Français → Parler Noir</button></div>
       <textarea id="trin" class="typein" placeholder="Colle ou écris un texte en Parler Noir…" aria-label="Texte à traduire" spellcheck="false"></textarea>
       <button class="btn" id="trgo" style="width:100%;margin-top:10px">Traduire</button>
@@ -496,18 +538,18 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
       <p class="small" style="margin-top:10px">Traduction automatique, mot à mot, avec la grammaire de base du Nûrlâm : articles, pronoms, temps, négation. Elle aide à comprendre un texte ou à faire un premier jet, mais elle se trompe sur les phrases compliquées. Les mots inconnus restent [entre crochets].</p>
     </section>
     <section id="s-ach">
-      <h3>Trophées</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-ach"/></svg>Trophées</h3>
       <p id="achn"></p>
       <div class="ach" id="achl"></div>
     </section>
     <section id="s-lex">
-      <h3>Lexique</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-lex"/></svg>Lexique</h3>
       <p id="lexn">Chargement du dictionnaire…</p>
       <input id="lexq" class="typein" style="font-size:16px;padding:10px 12px;margin-bottom:10px" placeholder="Chercher un mot (Parler Noir ou français)" aria-label="Chercher dans le lexique" autocomplete="off">
       <div class="lex" id="lex"></div>
     </section>
     <section id="s-pron">
-      <h3>Prononciation</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-pron"/></svg>Prononciation</h3>
       <p>Le Parler Noir se lit comme il s'écrit : on prononce toutes les lettres, y compris le <b>e</b> final.</p>
       <table class="pron">
         <tr><td>â û ô</td><td>L'accent marque une <b>voyelle longue</b> : <i>nazg</i> mais <i>durbatul<b>û</b>k</i>, on tient le son plus longtemps. Le Nûrlâm utilise aussi <b>á, ú</b>… avec le même sens.</td></tr>
@@ -525,14 +567,14 @@ select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
       <p class="small" style="margin-top:10px">D'après les règles de prononciation données par Tolkien pour ses langues ; la Black Speech School suit les mêmes conventions pour le Nûrlâm.</p>
     </section>
     <section id="s-rem" hidden>
-      <h3>Rappel quotidien</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-rem"/></svg>Rappel quotidien</h3>
       <p>Une notification chaque jour à l'heure choisie, seulement si tu n'as pas encore fait de leçon ce jour-là.</p>
       <label class="row"><input type="checkbox" id="remon"> Activer le rappel</label>
       <div class="row">À <select id="remh"></select></div>
       <p class="small" id="remmsg" style="margin-top:10px"></p>
     </section>
     <section id="s-save">
-      <h3>Sauvegarde</h3>
+      <h3 class="hic"><svg aria-hidden="true"><use href="#i-save"/></svg>Sauvegarde</h3>
       <p>Copie ton code de sauvegarde et garde-le (notes, e-mail…). Colle-le ici pour retrouver ta progression sur un autre téléphone ou après une réinstallation.</p>
       <button class="btn ghost" id="bkcopy">Copier mon code</button>
       <textarea id="bkcode" spellcheck="false" placeholder="Colle ici un code de sauvegarde" style="min-height:90px;margin-top:12px"></textarea>
