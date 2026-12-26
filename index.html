@@ -871,7 +871,7 @@ function makeErr(){
 
 // ---------- Sons (synthétisés, aucun fichier) ----------
 const SND=(()=>{
-  let ctx=null, amb=null;
+  let ctx=null, amb=null, ducked=false; const AMBV=.012;
   const on=k=>S.snd&&S.snd[k];
   const ac=()=>{ try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }catch(e){ ctx=null; } return ctx; };
   function tone(f,t0,dur,type='sine',vol=.3,f2){ const c=ac(); if(!c)return; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
@@ -881,8 +881,8 @@ const SND=(()=>{
   function gong(t0,vol=.22){ [[110,1],[164,.6],[221,.45],[331,.25]].forEach(([f,v])=>tone(f,t0,2.2,'sine',vol*v)); }
   function fx(kind){
     if(!on('fx')) return; const c=ac(); if(!c) return; const t=c.currentTime+.02;
-    if(kind==='good'){ gong(t,.2); tone(330,t,.25,'triangle',.08); }
-    else if(kind==='bad'){ tone(72,t,.5,'sawtooth',.18,55); tone(77,t,.5,'sawtooth',.12,50); }
+    if(kind==='good'){ gong(t,.13); tone(330,t,.25,'triangle',.05); }
+    else if(kind==='bad'){ tone(72,t,.5,'sawtooth',.11,55); tone(77,t,.5,'sawtooth',.07,50); }
     else if(kind==='win'){ [0,.18,.36,.62].forEach((d,i)=>drum(t+d,i===3?.7:.45)); gong(t+.62,.28); }
     else if(kind==='lose'){ tone(110,t,1.4,'sawtooth',.14,40); drum(t,.5); drum(t+.5,.4); }
   }
@@ -891,13 +891,14 @@ const SND=(()=>{
     if(amb||!on('amb')) return; const c=ac(); if(!c) return;
     const n=c.createBufferSource(); n.buffer=noiseBuf(c,4); n.loop=true;
     const f=c.createBiquadFilter(); f.type='bandpass'; f.frequency.value=400; f.Q.value=.8;
-    const g=c.createGain(); g.gain.value=.05;
+    const g=c.createGain(); g.gain.value=AMBV;
     const lfo=c.createOscillator(), lg=c.createGain(); lfo.frequency.value=.12; lg.gain.value=220; lfo.connect(lg).connect(f.frequency); lfo.start();
     n.connect(f).connect(g).connect(c.destination); n.start();
-    let alive=true; const beat=()=>{ if(!alive) return; const t=c.currentTime+.05; drum(t,.16); drum(t+.42,.1); setTimeout(beat,2600); }; beat();
-    amb={stop(){ alive=false; g.gain.setTargetAtTime(0.0001,c.currentTime,.3); setTimeout(()=>{try{n.stop();lfo.stop()}catch(e){}},1200); }};
+    let alive=true; const beat=()=>{ if(!alive) return; const t=c.currentTime+.05; if(!ducked){ drum(t,.045); drum(t+.42,.028); } setTimeout(beat,2600); }; beat();
+    amb={g,stop(){ alive=false; g.gain.setTargetAtTime(0.0001,c.currentTime,.3); setTimeout(()=>{try{n.stop();lfo.stop()}catch(e){}},1200); }};
   }
-  return {fx,ambient,ac};
+  function duck(on){ ducked=on; if(!amb||!ctx) return; amb.g.gain.setTargetAtTime(on?AMBV*.08:AMBV,ctx.currentTime,on?.08:.6); }
+  return {fx,ambient,ac,duck};
 })();
 function drawSnd(){ $('sndfx').checked=!!S.snd.fx; $('sndamb').checked=!!S.snd.amb; }
 
@@ -1199,14 +1200,46 @@ function qsFrom(W,Sn,kinds,pool){
 // ---------- Voix (synthèse vocale française, prononciation approchée) ----------
 const TTSN=(()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return C.Plugins.TextToSpeech||(C.registerPlugin&&C.registerPlugin('TextToSpeech'))||null}catch(e){return null}})();
 const canSpeak=()=>!!TTSN||('speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined');
-function ttsText(w){
-  return w.split(/\s+/).map(x=>sayFr(x).replace(/kh/g,'k').replace(/gh/g,'g').replace(/th/g,'t').replace(/â/g,'a').replace(/î/g,'i').replace(/ô/g,'o').replace(/oû/g,'ou').replace(/ê/g,'è')).join(', ');
+// Réécrit le Parler Noir en syllabes que la voix française sait lire (sinon elle épelle certains mots).
+const TV={a:'a','á':'a','â':'a',e:'é','é':'é','ê':'è',i:'i','í':'i','î':'i',o:'o','ó':'o','ô':'ô',u:'ou','ú':'ou','û':'ou',y:'i'};
+const TC={sh:'ch',kh:'k',gh:'r',th:'t',dh:'d',zh:'j',ch:'tch',j:'dj',w:'ou',c:'k',q:'k',x:'ks',h:''};
+function ttsWord(w){
+  const s=w.toLowerCase().normalize('NFC').replace(/[^a-záâéêíîóôúûy]/g,''); if(!s) return '';
+  const P=[]; for(let i=0;i<s.length;){ const d=s.substr(i,2); if(TC[d]!==undefined&&d.length===2){P.push(d);i+=2} else {P.push(s[i]);i++} }
+  const isV=p=>TV[p]!==undefined&&p!=='y';
+  let o='';
+  P.forEach((p,i)=>{
+    const prev=P[i-1], next=P[i+1];
+    if(isV(p)){
+      if(prev&&isV(prev)){ o+=p==='i'?'ï':p==='u'?'ou':TV[p]; return; }
+      o+=TV[p]; return; }
+    if(p==='y'){ o+=(next&&isV(next))?'y':'i'; return; }
+    let c=TC[p]!==undefined?TC[p]:p;
+    if(p==='g'&&next&&/^[eéêiíîy]/.test(next)) c='gu';
+    if(p==='s'&&prev&&isV(prev)&&next&&isV(next)) c='ss';
+    if((p==='n'||p==='m')&&prev&&isV(prev)&&next&&!isV(next)) c=p+p;   // évite les nasales françaises (an, on, um…)
+    o+=c;
+  });
+  if(/[bdgptszxnm]$/.test(o)||/[^aeiouéèêôïy]k$/.test(o)) o+=o.endsWith('g')?'ue':'e';   // fait entendre la consonne finale
+  return o;
 }
+function ttsText(w){
+  return String(w).replace(/-/g,' ').split(/(\s+|[.,!?;:]+)/).map(x=>/^[a-záâéêíîóôúûy]+$/i.test(x)?ttsWord(x):x).join('').replace(/\s+/g,' ').trim();
+}
+// Choix de la meilleure voix française disponible
+let TTSVOICE=null;
+function pickVoice(){
+  try{ const V=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)); if(!V.length) return null;
+    const sc=v=>(/natural|neural|premium|enhanced|google/i.test(v.name)?4:0)+(/fr[-_]fr/i.test(v.lang)?2:0)+(v.localService?1:0);
+    return V.sort((a,b)=>sc(b)-sc(a))[0]; }catch(e){ return null; }
+}
+try{ if('speechSynthesis' in window){ TTSVOICE=pickVoice(); speechSynthesis.onvoiceschanged=()=>{TTSVOICE=pickVoice()}; } }catch(e){}
 function speak(w,slow){
-  const t=ttsText(w), rate=slow?0.55:0.85;
-  if(TTSN){ TTSN.speak({text:t,lang:'fr-FR',rate,pitch:0.8,volume:1}).catch(()=>{}); return; }
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=rate; u.pitch=0.8;
-    const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){}
+  const t=ttsText(w), rate=slow?0.6:0.9;
+  SND.duck(true); const undo=()=>SND.duck(false);
+  if(TTSN){ TTSN.speak({text:t,lang:'fr-FR',rate,pitch:0.9,volume:1}).then(undo,undo); return; }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=rate; u.pitch=0.9;
+    if(TTSVOICE) u.voice=TTSVOICE; u.onend=undo; u.onerror=undo; speechSynthesis.speak(u); setTimeout(undo,9000); }catch(e){ undo(); }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;e.preventDefault();speak(b.dataset.say,!!b.dataset.slow)});
 function sayFr(w){
