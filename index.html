@@ -729,6 +729,8 @@ body.morgul .stlines p.on{background:rgba(125,255,178,.1)}
       <label class="row"><input type="checkbox" id="oralmic"> Exercices où je parle au micro</label>
       <div class="row">Prononciation : <select id="oralmode"><option value="rec">m'enregistrer et comparer</option><option value="auto">vérification automatique</option></select></div>
       <p class="small">« M'enregistrer et comparer » marche partout, même hors ligne : tu écoutes le modèle puis ta voix, et tu juges toi-même. La vérification automatique utilise la reconnaissance vocale française du téléphone, qui déforme souvent le Parler Noir.</p>
+      <div class="row">Voix : <select id="oralvoice"><option value="normal">humaine (enregistrée)</option><option value="nazgul">Nazgûl (chuchotement spectral)</option><option value="orc">orque (grave et rauque)</option><option value="device">voix du téléphone</option></select> <button class="chip" id="voicetest">Essayer</button></div>
+      <p class="small">Les orques des dialogues parlent avec la voix d'orque, ou de Nazgûl si tu la choisis. Voix enregistrées avec Piper (voix SIWIS, licence CC BY 4.0) ; la voix du téléphone sert pour les textes que tu écris toi-même.</p>
       <label class="row"><input type="checkbox" id="oralmasc"> L'orque réagit à voix haute</label>
       <p class="small">Histoires, dialogues, insultes et fiches de grammaire : textes écrits pour l'appli avec le vocabulaire et la grammaire du Nûrlâm. Ce ne sont pas des textes officiels de la Black Speech School.</p>
     </section>
@@ -1455,14 +1457,17 @@ function drawMap(fr,cur,last=9){
 }
 
 // ---------- Voix orque (dialogues, insultes, mascotte) & lecture enchaînée ----------
-function speakP(w,orc){ return new Promise(res=>{
+function speakP(w,orc){
+  const v0=voiceSel(), v=orc?(v0==='nazgul'?'nazgul':v0==='device'?'device':'orc'):v0;
+  if(v!=='device'){ const hs=clipsFor(w); if(hs){ stopClips(); return playClips(hs,false,v); } }
+  return new Promise(res=>{
   const t=ttsText(w), rate=orc?0.82:0.88, pitch=orc?0.55:0.9; SND.duck(true); const done=()=>{SND.duck(false);res()};
   if(TTSN){ TTSN.speak({text:t,lang:'fr-FR',rate,pitch,volume:1}).then(done,done); return; }
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=rate; u.pitch=pitch; if(TTSVOICE) u.voice=TTSVOICE; u.onend=done; u.onerror=done; speechSynthesis.speak(u); setTimeout(done,12000); }catch(e){ done(); }
 });}
 let PLAYRUN=0;
 async function playLines(lines,onLine,orc){ const run=++PLAYRUN; for(let i=0;i<lines.length;i++){ if(run!==PLAYRUN) return; onLine&&onLine(i); await speakP(lines[i],orc); await new Promise(r=>setTimeout(r,350)); } if(run===PLAYRUN) onLine&&onLine(-1); }
-const stopPlay=()=>{PLAYRUN++;try{TTSN?TTSN.stop():speechSynthesis.cancel()}catch(e){}};
+const stopPlay=()=>{PLAYRUN++;stopClips();try{TTSN?TTSN.stop():speechSynthesis.cancel()}catch(e){}};
 
 // Petit lexique au toucher : traduction d'un mot isolé
 function glossWord(w){ try{ const r=bs2fr(w.replace(/[.,!?:;]/g,'')); return r.text.replace(/[.!?]$/,''); }catch(e){ return '?'; } }
@@ -1612,7 +1617,38 @@ function pickVoice(){
     return V.sort((a,b)=>sc(b)-sc(a))[0]; }catch(e){ return null; }
 }
 try{ if('speechSynthesis' in window){ TTSVOICE=pickVoice(); speechSynthesis.onvoiceschanged=()=>{TTSVOICE=pickVoice()}; } }catch(e){}
+// ---------- Voix enregistrées : voix neuronale Piper (SIWIS) préparée à l'avance, et sa version Nazgûl ----------
+let VIDX=null, VA=null, VRUN=0, VCTX=null;
+fetch('voice/index.json').then(r=>r.ok?r.json():null).then(a=>{ if(a) VIDX=new Set(a); }).catch(()=>{});
+const vkey=t=>String(t).toLowerCase().normalize('NFC').replace(/[-‐]/g,' ').replace(/[.,!?:;«»"()…]/g,' ').replace(/\s+/g,' ').trim();
+function fnv(s){ let h=0x811c9dc5; for(const b of new TextEncoder().encode(s)){ h^=b; h=Math.imul(h,0x01000193)>>>0; } return h.toString(16).padStart(8,'0'); }
+const voiceSel=()=>S.oral.voice||'normal';
+function clipsFor(t){ if(!VIDX) return null; const k=vkey(t); if(!k) return null; const h=fnv(k); if(VIDX.has(h)) return [h];
+  const hs=k.split(' ').map(fnv); return hs.every(x=>VIDX.has(x))?hs:null; }
+function vctx(){ try{ VCTX=VCTX||new (window.AudioContext||window.webkitAudioContext)(); if(VCTX.state==='suspended') VCTX.resume(); return VCTX; }catch(e){ return null; } }
+addEventListener('pointerdown',()=>{ if(VCTX&&VCTX.state==='suspended') VCTX.resume(); },{passive:true});
+let ORCCURVE=null;
+function orcChain(a){ const c=vctx(); if(!c||c.state!=='running') return;
+  try{ if(!ORCCURVE){ ORCCURVE=new Float32Array(1024); for(let i=0;i<1024;i++){ const x=i/511.5-1; ORCCURVE[i]=Math.tanh(x*3.2)/Math.tanh(3.2); } }
+    const src=c.createMediaElementSource(a), lo=c.createBiquadFilter(), ws=c.createWaveShaper(), pk=c.createBiquadFilter(), g=c.createGain();
+    lo.type='lowshelf'; lo.frequency.value=220; lo.gain.value=8; ws.curve=ORCCURVE; ws.oversample='2x';
+    pk.type='peaking'; pk.frequency.value=1400; pk.Q.value=.9; pk.gain.value=3; g.gain.value=.75;
+    src.connect(lo).connect(ws).connect(pk).connect(g).connect(c.destination); }catch(e){} }
+function stopClips(){ VRUN++; if(VA){ try{VA.pause()}catch(e){} VA=null; } }
+function playClips(hs,slow,voice){ return new Promise(async res=>{
+  const run=++VRUN, dir=voice==='nazgul'?'z':'n'; SND.duck(true);
+  for(let i=0;i<hs.length;i++){ if(run!==VRUN) break;
+    await new Promise(r=>{ const a=new Audio('voice/'+dir+'/'+hs[i]+'.ogg'); VA=a; let t=setTimeout(r,15000); const d=()=>{clearTimeout(t);r()};
+      if(voice==='orc'){ a.preservesPitch=a.webkitPreservesPitch=false; a.playbackRate=slow?.68:.84; orcChain(a); }
+      else { a.preservesPitch=a.webkitPreservesPitch=true; a.playbackRate=slow?.7:1; }
+      a.onended=d; a.onerror=d; a.play().catch(d); });
+    if(i<hs.length-1) await new Promise(r=>setTimeout(r,50));
+  }
+  if(run===VRUN) VA=null; SND.duck(false); res(); }); }
 function speak(w,slow){
+  const v=voiceSel();
+  if(v!=='device'){ const hs=clipsFor(w); if(hs){ try{TTSN?TTSN.stop():speechSynthesis.cancel()}catch(e){} stopClips(); playClips(hs,slow,v); return; } }
+  stopClips();
   const t=ttsText(w), rate=slow?0.6:0.9;
   SND.duck(true); const undo=()=>SND.duck(false);
   if(TTSN){ TTSN.speak({text:t,lang:'fr-FR',rate,pitch:0.9,volume:1}).then(undo,undo); return; }
@@ -2409,12 +2445,14 @@ $('sndtest').onclick=()=>{ const o=S.snd.fx; S.snd.fx=true; SND.fx('win'); S.snd
 // ---------- Oral, histoires, dialogues, grammaire, insultes, thème : branchements ----------
 function drawOral(){
   $('oralmic').checked=S.oral.mic!==false; $('oralmasc').checked=S.oral.masc!==false; $('oralmic').disabled=!canListen()&&!canRecord();
-  $('oralmode').value=sayMode(); $('oralmode').querySelector('[value=auto]').disabled=!canListen(); $('oralmode').querySelector('[value=rec]').disabled=!canRecord();
+  $('oralvoice').value=voiceSel(); $('oralmode').value=sayMode(); $('oralmode').querySelector('[value=auto]').disabled=!canListen(); $('oralmode').querySelector('[value=rec]').disabled=!canRecord();
   $('oralst').textContent=canRecord()||canListen()?'Le micro est disponible : tu peux t\'entraîner à parler.':canListen()?'La reconnaissance vocale est disponible : tu peux t\'entraîner à parler.':'Ton appareil ou ton navigateur ne propose pas la reconnaissance vocale. Les exercices d\'écoute restent disponibles (sur ordinateur, essaie Chrome ou Edge).';
   $('orgol').textContent=micOn()?'Parler':'Écouter';
   $('thm').checked=S.look.theme==='morgul';
 }
 $('oralmic').onchange=()=>{S.oral.mic=$('oralmic').checked;save();drawOral()};
+$('oralvoice').onchange=()=>{S.oral.voice=$('oralvoice').value;save();speak('Ash nazg durbatulûk')};
+$('voicetest').onclick=()=>speak('Ash nazg durbatulûk, ash nazg gimbatul');
 $('oralmode').onchange=()=>{S.oral.mode=$('oralmode').value;save();drawOral()};
 $('oralmasc').onchange=()=>{S.oral.masc=$('oralmasc').checked;save()};
 $('thm').onchange=()=>{S.look.theme=$('thm').checked?'morgul':'';save();applyTheme();render()};

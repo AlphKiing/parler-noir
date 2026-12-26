@@ -19,6 +19,7 @@ Application web installable (PWA) pour apprendre le Parler Noir de Tolkien et le
   - des mots construits (`tools/bridge_build.txt`, `tools/make_build.py`) à partir de racines officielles et des suffixes du Nûrlâm (-urm, -al, -amb, -ûrz, -arz, -niz, nar-, mots composés). Ils ne sont **pas officiels** et l'appli les présente comme tels. Les mots modernes (taxi, téléphone…) restent [entre crochets].
 
 - Écriture tengwar : police [Alcarin Tengwar](https://github.com/Tosche/Alcarin-Tengwar) de Toshi Omagari (SIL Open Font License 1.1, texte dans `fonts/AlcarinTengwar-OFL.txt`). La transcription de l'appli est simplifiée, dans l'esprit de l'inscription de l'Anneau.
+- Voix : fichiers `voice/` générés avec [Piper](https://github.com/rhasspy/piper) et la voix française SIWIS (corpus SIWIS, University of Edinburgh, licence CC BY 4.0). La voix « Nazgûl » est la même voix, retravaillée avec ffmpeg (grave, chuchotement, écho) ; la voix « orque » est un effet appliqué en direct.
 - Sons : entièrement synthétisés dans le navigateur (Web Audio), aucun fichier sonore.
 
 Projet de fans non officiel, sans lien avec la Black Speech School ni avec les ayants droit de Tolkien.
