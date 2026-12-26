@@ -1112,7 +1112,17 @@ function goZone(z){ S.zone=z; save(); render(); window.scrollTo(0,0); }
 $('zopen').onclick=()=>openZones(true);
 $('zclose').onclick=$('zback').onclick=()=>openZones(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('zones').classList.contains('on')) openZones(false)});
-document.querySelector('.zlinks').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;openZones(false);const t=$(b.dataset.go);t.scrollIntoView({behavior:'smooth',block:'start'})});
+// Défile jusqu'à une section, puis se recale : les images qui se chargent pendant le défilement allongent la page.
+let GOSEC=0;
+function goSec(id){
+  const t=$(id); if(!t) return; const run=++GOSEC;
+  t.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});
+  let n=0; const fix=()=>{ if(run!==GOSEC) return; const y=t.getBoundingClientRect().top; if(Math.abs(y)>4) t.scrollIntoView({block:'start'}); if(++n<6) setTimeout(fix,350); };
+  setTimeout(fix,700);
+  const stop=()=>{GOSEC++;removeEventListener('touchstart',stop);removeEventListener('wheel',stop)};
+  setTimeout(()=>{addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true})},50);
+}
+document.querySelector('.zlinks').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;openZones(false);goSec(b.dataset.go)});
 $('zlist').addEventListener('click',e=>{const b=e.target.closest('[data-z]'); if(!b)return; openZones(false); goZone(+b.dataset.z)});
 $('units').addEventListener('click',e=>{
   const zb=e.target.closest('[data-z]'); if(zb){goZone(+zb.dataset.z);return}
