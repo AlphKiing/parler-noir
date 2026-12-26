@@ -363,6 +363,9 @@ body.morgul .mic{background:radial-gradient(circle at 50% 35%,#1f4a38,#0b1813)}
 body.morgul #zmap svg,body.morgul .lbg,body.morgul .hpic,body.morgul .zitem img{filter:hue-rotate(110deg) saturate(.75) brightness(.9)}
 body.morgul .stlines p.on{background:rgba(125,255,178,.1)}
 @media (prefers-reduced-motion:reduce){.mic.on,.mpulse,.mflow,.orc.happy,.orc.angry,.orc.talk{animation:none}}
+.mic.rec{border-color:var(--bad);animation:none;box-shadow:0 6px 0 #120c0a,0 0 0 calc(var(--lv,0)*26px) rgba(255,90,42,.28),0 0 30px rgba(255,90,42,.45)}
+.cmp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 10px}.cmp .chip{display:inline-flex;align-items:center;gap:6px}.cmp .ico{width:22px;height:22px}
+.selfev{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
 </style>
 </head>
 <body>
@@ -724,6 +727,8 @@ body.morgul .stlines p.on{background:rgba(125,255,178,.1)}
       <h3 class="hic"><svg aria-hidden="true"><use href="#i-mic"/></svg>Oral</h3>
       <p id="oralst"></p>
       <label class="row"><input type="checkbox" id="oralmic"> Exercices où je parle au micro</label>
+      <div class="row">Prononciation : <select id="oralmode"><option value="rec">m'enregistrer et comparer</option><option value="auto">vérification automatique</option></select></div>
+      <p class="small">« M'enregistrer et comparer » marche partout, même hors ligne : tu écoutes le modèle puis ta voix, et tu juges toi-même. La vérification automatique utilise la reconnaissance vocale française du téléphone, qui déforme souvent le Parler Noir.</p>
       <label class="row"><input type="checkbox" id="oralmasc"> L'orque réagit à voix haute</label>
       <p class="small">Histoires, dialogues, insultes et fiches de grammaire : textes écrits pour l'appli avec le vocabulaire et la grammaire du Nûrlâm. Ce ne sont pas des textes officiels de la Black Speech School.</p>
     </section>
@@ -1322,26 +1327,58 @@ const deFr=w=>(/^[aeiouyéèêâîôûh]/i.test(w)?'d\'':'de ')+w;
 const SRN=(()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return C.Plugins.SpeechRecognition||(C.registerPlugin&&C.registerPlugin('SpeechRecognition'))||null}catch(e){return null}})();
 const SRW=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 const canListen=()=>!!SRN||!!SRW;
-const micOn=()=>canListen()&&S.oral.mic!==false;
+const canRecord=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const micOn=()=>(canListen()||canRecord())&&S.oral.mic!==false;
+// Deux façons de travailler la prononciation : s'enregistrer et comparer (fiable partout), ou la vérification automatique
+const sayMode=()=>{ if(S.oral.mode==='auto'&&canListen()) return 'auto'; if(canRecord()) return 'rec'; return 'auto'; };
 let SRBUSY=false;
-async function listenOnce(){
-  SND.duck(true);
+const hushTTS=()=>{ stopPlay(); try{TTSN&&TTSN.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} };
+async function listenOnce(onPartial,prompt){
+  hushTTS(); await new Promise(r=>setTimeout(r,300)); SND.duck(true);
   try{
     if(SRN){
       let p=await SRN.checkPermissions().catch(()=>({}));
       if(p.speechRecognition!=='granted') p=await SRN.requestPermissions();
       if(p.speechRecognition!=='granted') throw new Error('perm');
-      const r=await SRN.start({language:'fr-FR',maxResults:5,partialResults:false,popup:false});
-      return (r&&r.matches)||[];
+      try{ const r=await SRN.start({language:'fr-FR',maxResults:5,partialResults:false,popup:true,prompt:prompt||'Parle maintenant'}); return (r&&r.matches)||[]; }
+      catch(e){ const m=String(e&&e.message||e); if(/no match|no speech|didn't understand|^0$|^-?\d+$/i.test(m)) return []; throw e; }
     }
     return await new Promise((res,rej)=>{
-      const r=new SRW(); r.lang='fr-FR'; r.maxAlternatives=5; r.interimResults=false; r.continuous=false; let got=false;
-      r.onresult=e=>{got=true;const out=[];for(const x of e.results[0])out.push(x.transcript);res(out)};
-      r.onerror=e=>rej(new Error(e.error||'err')); r.onend=()=>{if(!got)res([])}; r.start();
-      setTimeout(()=>{try{r.stop()}catch(e){}},8000);
+      const r=new SRW(); r.lang='fr-FR'; r.maxAlternatives=5; r.interimResults=true; r.continuous=false; let done=false, fin=[];
+      r.onresult=e=>{ const out=[]; let isF=false; for(let i=0;i<e.results.length;i++){ const x=e.results[i]; if(x.isFinal!==false){isF=true; for(const a of x) out.push(a.transcript);} else onPartial&&onPartial(x[0].transcript); }
+        if(isF){ fin=out; done=true; res(out); } };
+      r.onerror=e=>{ if(done) return; done=true; if(/no-speech|aborted|no-match/.test(e.error)) res([]); else rej(new Error(e.error||'err')); };
+      r.onend=()=>{ if(!done){done=true;res(fin)} }; r.start();
+      setTimeout(()=>{try{r.stop()}catch(e){}},9000);
     });
   } finally { SND.duck(false); }
 }
+// Enregistrement de ta voix : s'arrête tout seul après un silence
+let REC=null, RECAC=null;
+async function recordVoice(onLevel){
+  hushTTS();
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  SND.duck(true);
+  let A=null, an=null, src=null; try{ A=RECAC||(RECAC=new (window.AudioContext||window.webkitAudioContext)()); if(A.state==='suspended') await A.resume(); src=A.createMediaStreamSource(st); an=A.createAnalyser(); an.fftSize=1024; src.connect(an); }catch(e){ an=null; }
+  const buf=an?new Float32Array(an.fftSize):null, mr=new MediaRecorder(st), chunks=[];
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  return new Promise((res,rej)=>{
+    let spoke=!an, quiet=0, t0=performance.now(), last=t0, raf=0, peak=0;
+    const stop=()=>{ if(mr.state!=='inactive') mr.stop(); };
+    REC={stop};
+    mr.onstop=()=>{ cancelAnimationFrame(raf); st.getTracks().forEach(t=>t.stop()); try{src&&src.disconnect()}catch(e){} REC=null; SND.duck(false); onLevel&&onLevel(0);
+      res({blob:new Blob(chunks,{type:mr.mimeType||'audio/webm'}),spoke,dur:performance.now()-t0}); };
+    mr.onerror=e=>{ REC=null; SND.duck(false); st.getTracks().forEach(t=>t.stop()); rej(e.error||new Error('rec')); };
+    const tick=()=>{ const now=performance.now(), dt=now-last; last=now;
+      if(an){ an.getFloatTimeDomainData(buf); let q=0; for(let i=0;i<buf.length;i++) q+=buf[i]*buf[i]; const rms=Math.sqrt(q/buf.length); peak=Math.max(peak*.97,rms);
+        onLevel&&onLevel(Math.min(1,rms*9)); if(rms>Math.max(.02,peak*.25)&&rms>.02){spoke=true;quiet=0} else if(spoke) quiet+=dt; }
+      if((spoke&&an&&quiet>1400)||now-t0>9000||(an&&!spoke&&now-t0>6000)){ stop(); return; }
+      raf=requestAnimationFrame(tick); };
+    mr.start(); tick();
+  });
+}
+let VOICEAUD=null;
+function playBlob(b){ return new Promise(res=>{ try{ if(VOICEAUD){VOICEAUD.pause();URL.revokeObjectURL(VOICEAUD.src)} const a=new Audio(URL.createObjectURL(b)); VOICEAUD=a; SND.duck(true); const d=()=>{SND.duck(false);res()}; a.onended=d; a.onerror=d; a.play().catch(d); }catch(e){res()} }); }
 // Clé phonétique « à la française » pour comparer ce qui est entendu avec la phrase attendue
 function phon(s){
   let t=' '+String(s).toLowerCase()+' ';
@@ -1355,11 +1392,16 @@ function phon(s){
 }
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function sayScore(target,heard){
-  const a=phon(ttsText(target)); let best=0, bw='';
-  for(const h of heard){ const b=phon(h); const sc=1-lev(a,b)/Math.max(a.length,b.length,1); if(sc>best){best=sc;bw=h} }
+  const t=target.replace(/[.,!?;:]/g,' '), refs=[...new Set([ttsText(t),t,t.split(/\s+/).map(w=>sayFr(w)).join(' ')].map(phon))].filter(Boolean);
+  let best=0, bw='';
+  for(const h of heard){ const b=phon(h); if(!b) continue;
+    for(const a of refs){ let sc=1-lev(a,b)/Math.max(a.length,b.length,1);
+      // la consonne seule (squelette) compte aussi : le français déforme surtout les voyelles
+      const ca=a.replace(/[aeiou]/g,''), cb=b.replace(/[aeiou]/g,''); if(ca.length>=2) sc=Math.max(sc,(1-lev(ca,cb)/Math.max(ca.length,cb.length,1))*.92);
+      if(sc>best){best=sc;bw=h} } }
   return {sc:best,heard:bw||heard[0]||''};
 }
-const SAY_OK=.62;
+const SAY_OK=.55;
 
 // ---------- Mascotte qui réagit ----------
 const REACT_OK=[['Lat gimbatul !','Tu as trouvé !'],['Bhog !','Bien !'],['Akh, akh !','Oui, oui !'],['Fizûrb !','Tu comprends !'],['Hizdum glaz.','Le capitaine est content.']];
@@ -1697,7 +1739,7 @@ function start(ui,li,mode='lesson'){
   L={ui,li,mode,ri,i:0,hearts:mode==='boss'?3:5,errors:0,state:'ask',sel:null};
   if(mode==='review'){L.qs=makeReview();L.tip='<b>Révisions.</b> Les mots où tu t\'es trompé reviennent ici, de plus en plus espacés : demain, dans 3 jours, une semaine, deux semaines, un mois. Réponds juste à chaque fois et ils sortent de la liste.'}
   else if(mode==='teng'){L.qs=makeTeng()}
-  else if(mode==='oral'){L.qs=makeOral();L.tip=micOn()?'<b>Entraînement oral.</b> Écoute, puis parle : appuie sur le micro et prononce le mot ou la phrase. L\'appli compare ce qu\'elle entend avec la bonne prononciation.':'<b>Entraînement à l\'écoute.</b> Ton appareil ne propose pas la reconnaissance vocale : cet entraînement se fait à l\'oreille.'}
+  else if(mode==='oral'){L.qs=makeOral();L.tip=micOn()?'<b>Entraînement oral.</b> Écoute, puis parle : appuie sur le micro et prononce le mot ou la phrase, puis compare ta voix avec le modèle.':'<b>Entraînement à l\'écoute.</b> Ton appareil ne propose pas la reconnaissance vocale : cet entraînement se fait à l\'oreille.'}
   else if(mode==='story'){L.sto=ui;L.qs=makeStory(ui)}
   else if(mode==='dlg'){L.dlg=ui;L.qs=makeDialog(ui);L.av=avatar('orc','orc')}
   else if(mode==='err'){L.qs=makeErr();L.tip='<b>Carnet d\'erreurs.</b> Les mots que tu as le plus ratés. Chaque bonne réponse retire une erreur du carnet.'}
@@ -1707,7 +1749,7 @@ function start(ui,li,mode='lesson'){
   SND.ambient(true);
   showQ(true);
 }
-function quit(){ stopPlay(); SND.ambient(false); $('lesson').classList.remove('on'); document.body.style.overflow=''; L=null; render(); }
+function quit(){ if(REC) REC.stop(); stopPlay(); SND.ambient(false); $('lesson').classList.remove('on'); document.body.style.overflow=''; L=null; render(); }
 $('quit').onclick=quit;
 addEventListener('keydown',e=>{
   if(!L)return;
@@ -1770,8 +1812,9 @@ function showQ(first){
     const words=q.ans.replace(/[.,!?]/g,'').split(/\s+/);
     h+=`<div class="sayq"><div class="big bs"${q.sent?' style="font-size:clamp(30px,7vw,46px)"':''}>${esc(q.ans)}</div><div class="tg tgw">${esc(teng(q.ans.replace(/^-+|-+$/g,'')))}</div><div class="say">Se prononce environ : <b>${esc(words.map(w=>sayFr(w)).join(' '))}</b></div><div class="mean">${esc(q.mean)}</div>
       ${canSpeak()?`<div class="listen sm"><button data-say="${esc(q.ans)}" aria-label="Écouter le modèle">${ICO('i-speak')}</button><button class="slow" data-say="${esc(q.ans)}" data-slow="1" aria-label="Écouter lentement">${ICO('i-slow')}</button></div>`:''}
-      <button class="mic" id="mic" aria-label="Parler">${ICO('i-mic')}</button><p class="micmsg" id="micmsg">Appuie sur le micro et parle</p>
-      <button class="chip" id="micskip">Je ne peux pas parler maintenant</button></div>`;
+      <button class="mic" id="mic" aria-label="${sayMode()==='rec'?'M\'enregistrer':'Parler'}">${ICO('i-mic')}</button><p class="micmsg" id="micmsg">${sayMode()==='rec'?'Appuie sur le micro, dis le mot, puis compare ta voix avec le modèle':'Appuie sur le micro et parle'}</p>
+      <div id="micres"></div>
+      <div class="stctl" style="justify-content:center">${canListen()&&canRecord()?`<button class="chip" id="micmode">${sayMode()==='rec'?'Vérification automatique':'M\'enregistrer et comparer'}</button>`:''}<button class="chip" id="micskip">Je ne peux pas parler maintenant</button></div></div>`;
     q.tries=q.tries||0;
   } else if(q.k==='lsent'){
     h+=`<div class="listen"><button data-say="${esc(q.bs)}" aria-label="Écouter la phrase">${ICO('i-speak')}</button><button class="slow" data-say="${esc(q.bs)}" data-slow="1" aria-label="Écouter lentement">${ICO('i-slow')}</button></div>`;
@@ -1804,21 +1847,47 @@ function showQ(first){
   }
   $('stage').innerHTML=h;
   if(q.k==='say'){
-    $('micskip').onclick=()=>{MICSKIP=Date.now()+15*60000; L.state='res'; next();};
-    $('mic').onclick=async()=>{
-      if(SRBUSY||L.state!=='ask') return; SRBUSY=true; const m=$('mic'), msg=$('micmsg'); m.classList.add('on'); msg.textContent='J\'écoute…';
-      try{ try{speechSynthesis.cancel()}catch(e){}
-        const heard=await listenOnce(); m.classList.remove('on');
-        if(!L||L.qs[L.i]!==q) return;
-        if(!heard.length){ msg.textContent='Je n\'ai rien entendu. Réessaie, un peu plus fort.'; return; }
-        const r=sayScore(q.ans,heard), pc=Math.round(r.sc*100);
-        if(r.sc>=SAY_OK){ q.heard=r.heard; msg.textContent=''; finishQ(true,`J'ai entendu « ${r.heard} » · ${pc} %`); return; }
-        q.tries++;
-        if(q.tries>=3){ finishQ(false,q.ans,true); return; }
-        msg.innerHTML=`J'ai entendu « <b>${esc(r.heard)}</b> » (${pc} %). Écoute le modèle et réessaie.`;
-      }catch(e){ m.classList.remove('on');
-        msg.textContent=e.message==='perm'||/not-allowed|denied/i.test(e.message)?'Le micro est refusé. Autorise-le dans les réglages de ton téléphone, ou passe cet exercice.':'Le micro ne répond pas. Réessaie ou passe cet exercice.';
-      } finally { SRBUSY=false; }
+    $('micskip').onclick=()=>{if(REC)REC.stop(); MICSKIP=Date.now()+15*60000; L.state='res'; next();};
+    const mm=$('micmode'); if(mm) mm.onclick=()=>{ S.oral.mode=sayMode()==='rec'?'auto':'rec'; save(); if(REC) REC.stop(); showQ(false); };
+    const m=$('mic'), msg=$('micmsg'), res=$('micres');
+    const micErr=e=>{ const t=String(e&&(e.name||'')+' '+(e.message||e));
+      msg.textContent=/perm|NotAllowed|denied|not-allowed|Insufficient/i.test(t)?'Le micro est refusé. Autorise-le pour Parler Noir dans les réglages du téléphone (Applications › Parler Noir › Autorisations), ou passe cet exercice.'
+        :/network|server/i.test(t)?'La vérification automatique a besoin d\'internet. Essaie « M\'enregistrer et comparer », qui marche hors ligne.'
+        :'Le micro ne répond pas ('+t.trim().slice(0,40)+'). Réessaie, ou passe en « M\'enregistrer et comparer ».'; };
+    const selfEval=(note)=>{
+      res.insertAdjacentHTML('beforeend',`<div class="selfev"><button class="btn" id="evok">J'ai bien dit</button><button class="btn ghost" id="evko">À retravailler</button></div>`);
+      $('evok').onclick=()=>{ if(L.state==='ask') finishQ(true,note||'Tu as comparé ta voix avec le modèle.'); };
+      $('evko').onclick=()=>{ if(L.state==='ask') finishQ(false,q.ans,true); };
+    };
+    m.onclick=async()=>{
+      if(L.state!=='ask') return;
+      if(REC){ REC.stop(); return; }
+      if(SRBUSY) return; SRBUSY=true;
+      try{
+        if(sayMode()==='rec'){
+          m.classList.add('on','rec'); msg.textContent='Je t\'enregistre… parle, puis touche le micro (ou attends un instant)'; res.innerHTML='';
+          const r=await recordVoice(lv=>m.style.setProperty('--lv',lv.toFixed(2)));
+          m.classList.remove('on','rec'); if(!L||L.qs[L.i]!==q) return;
+          if(!r.spoke||r.blob.size<800){ msg.textContent='Je n\'ai rien entendu. Approche le téléphone et parle un peu plus fort.'; return; }
+          q.voice=r.blob; msg.textContent='Écoute : le modèle, puis ta voix. Est-ce que ça se ressemble ?';
+          res.innerHTML=`<div class="cmp"><button class="chip" id="cmpm">${ICO('i-speak')} Le modèle</button><button class="chip" id="cmpv">${ICO('i-mic')} Ma voix</button><button class="chip" id="cmpb">Les deux</button></div>`;
+          const both=async()=>{ await speakP(q.ans); await new Promise(z=>setTimeout(z,250)); await playBlob(q.voice); };
+          $('cmpm').onclick=()=>speakP(q.ans); $('cmpv').onclick=()=>playBlob(q.voice); $('cmpb').onclick=both;
+          selfEval(); both();
+        } else {
+          m.classList.add('on'); msg.textContent='J\'écoute…'; res.innerHTML='';
+          const heard=await listenOnce(t=>{msg.innerHTML='J\'entends : « <b>'+esc(t)+'</b> »'}, 'Dis : '+q.ans);
+          m.classList.remove('on'); if(!L||L.qs[L.i]!==q) return;
+          if(!heard.length){ msg.textContent='Je n\'ai rien entendu. Attends que la voix ait fini, puis parle juste après avoir touché le micro.'; return; }
+          const r=sayScore(q.ans,heard), pc=Math.round(r.sc*100);
+          if(r.sc>=SAY_OK){ msg.textContent=''; finishQ(true,`J'ai entendu « ${r.heard} » · ${pc} %`); return; }
+          q.tries++;
+          if(q.tries>=3){ finishQ(false,q.ans,true); return; }
+          msg.innerHTML=`J'ai entendu « <b>${esc(r.heard)}</b> » (${pc} %). Le téléphone ne connaît que le français : il déforme souvent le Parler Noir. Réessaie, ou valide toi-même.`;
+          selfEval('Validé par toi.');
+        }
+      }catch(e){ m.classList.remove('on','rec'); micErr(e); }
+      finally{ SRBUSY=false; }
     };
   }
   const ti=$('typein'); if(ti){ti.focus();ti.addEventListener('input',()=>{$('check').disabled=!ti.value.trim()});ti.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('check').disabled){e.preventDefault();$('check').click()}})}
@@ -2339,12 +2408,14 @@ $('sndamb').onchange=()=>{S.snd.amb=$('sndamb').checked;save();SND.ac();};
 $('sndtest').onclick=()=>{ const o=S.snd.fx; S.snd.fx=true; SND.fx('win'); S.snd.fx=o; };
 // ---------- Oral, histoires, dialogues, grammaire, insultes, thème : branchements ----------
 function drawOral(){
-  $('oralmic').checked=S.oral.mic!==false; $('oralmasc').checked=S.oral.masc!==false; $('oralmic').disabled=!canListen();
-  $('oralst').textContent=canListen()?'La reconnaissance vocale est disponible : tu peux t\'entraîner à parler.':'Ton appareil ou ton navigateur ne propose pas la reconnaissance vocale. Les exercices d\'écoute restent disponibles (sur ordinateur, essaie Chrome ou Edge).';
+  $('oralmic').checked=S.oral.mic!==false; $('oralmasc').checked=S.oral.masc!==false; $('oralmic').disabled=!canListen()&&!canRecord();
+  $('oralmode').value=sayMode(); $('oralmode').querySelector('[value=auto]').disabled=!canListen(); $('oralmode').querySelector('[value=rec]').disabled=!canRecord();
+  $('oralst').textContent=canRecord()||canListen()?'Le micro est disponible : tu peux t\'entraîner à parler.':canListen()?'La reconnaissance vocale est disponible : tu peux t\'entraîner à parler.':'Ton appareil ou ton navigateur ne propose pas la reconnaissance vocale. Les exercices d\'écoute restent disponibles (sur ordinateur, essaie Chrome ou Edge).';
   $('orgol').textContent=micOn()?'Parler':'Écouter';
   $('thm').checked=S.look.theme==='morgul';
 }
 $('oralmic').onchange=()=>{S.oral.mic=$('oralmic').checked;save();drawOral()};
+$('oralmode').onchange=()=>{S.oral.mode=$('oralmode').value;save();drawOral()};
 $('oralmasc').onchange=()=>{S.oral.masc=$('oralmasc').checked;save()};
 $('thm').onchange=()=>{S.look.theme=$('thm').checked?'morgul':'';save();applyTheme();render()};
 $('orgo').onclick=()=>start(0,0,'oral');
