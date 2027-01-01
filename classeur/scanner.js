@@ -47,7 +47,7 @@ const pixels = (src, sx, sy, sw, sh, max) => {
 
 // onResult({ game, list, sure, text, number }) : list = [{ ref, num, d }], number = numéro lu seul quand aucune image ne correspond.
 export function openScanner({ dialog, games, game, onGame, onResult }) {
-  dialog.innerHTML = `<div class="cam"><video playsinline muted autoplay></video><canvas hidden></canvas><svg aria-hidden="true"><path fill-rule="evenodd"/><rect rx="14"/></svg>
+  dialog.innerHTML = `<div class="cam"><video playsinline muted autoplay></video><canvas hidden></canvas><svg aria-hidden="true"><path fill-rule="evenodd"/><path class="cor"/></svg><span class="beam" aria-hidden="true"></span>
   <button class="x" data-s="close" aria-label="Fermer le scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <div class="ctl"><p role="status" aria-live="polite"></p><div class="seg">${Object.entries(games).map(([k, t]) => `<button data-s="game" data-v="${k}" aria-pressed="${k === game}">${t}</button>`).join('')}</div>
   <div class="row"><button class="b alt" data-s="torch" hidden>Lampe</button><button class="b" data-s="shot">Prendre</button><label class="b alt">Choisir une photo<input type="file" accept="image/*" id="scanfile"></label></div></div>`;
@@ -55,8 +55,10 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
   let stream, url, closed = false, busy = false, last = [], ready = false, since = 0, run = 0, timer, turn = 0, camErr = 'Choisis une photo de la carte.';
   const stop = () => { closed = true; clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); ro.disconnect(); document.removeEventListener('visibilitychange', vis); dialog.onclick = dialog.onchange = dialog.onclose = null; dialog.innerHTML = ''; };
   const ro = new ResizeObserver(() => {
-    const w = cam.clientWidth, h = cam.clientHeight, g = guide(w, h), r = q('.cam>svg rect'), a = { x: g[0][0], y: g[0][1], width: g[1][0] - g[0][0], height: g[3][1] - g[0][1] };
-    for (const k in a) r.setAttribute(k, a[k]);
+    const w = cam.clientWidth, h = cam.clientHeight, g = guide(w, h), a = { x: g[0][0], y: g[0][1], width: g[1][0] - g[0][0], height: g[3][1] - g[0][1] };
+    const x = a.x, y = a.y, X = x + a.width, Y = y + a.height, l = a.width * .16, c = 14, b = q('.beam').style;
+    q('.cor').setAttribute('d', `M${x} ${y + l}V${y + c}Q${x} ${y} ${x + c} ${y}H${x + l}M${X - l} ${y}H${X - c}Q${X} ${y} ${X} ${y + c}V${y + l}M${X} ${Y - l}V${Y - c}Q${X} ${Y} ${X - c} ${Y}H${X - l}M${x + l} ${Y}H${x + c}Q${x} ${Y} ${x} ${Y - c}V${Y - l}`);
+    Object.assign(b, { left: x + 'px', top: y + 'px', width: a.width + 'px' }); b.setProperty('--h', a.height + 'px');
     q('.cam>svg path').setAttribute('d', `M0 0H${w}V${h}H0ZM${a.x} ${a.y}h${a.width}v${a.height}h${-a.width}Z`);
   });
   ro.observe(cam);
@@ -73,13 +75,13 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
   };
   async function finish(shot, cands) {
     const me = run; busy = true; say(cands[0]?.d <= NEAR ? 'Carte reconnue, lecture du numéro…' : 'Lecture du numéro…');
-    still.width = shot.canvas.width; still.height = shot.canvas.height; still.getContext('2d').drawImage(shot.canvas, 0, 0); still.hidden = false;
+    still.width = shot.canvas.width; still.height = shot.canvas.height; still.getContext('2d').drawImage(shot.canvas, 0, 0); still.hidden = false; cam.classList.add('hit');
     let text = '', frame = shot.get();
     const near = cands.filter(c => c.d <= NEAR), q0 = near.length ? cands[0].quad : guide(frame.w, frame.h);
     try { text = await readText(game, frame, q0, t => game === 'magic' ? true : near.length ? near.some(c => numberFits(game, t, c)) : !!readNumber(game, t)); } catch { /* sans lecture du numéro, l'illustration suffit souvent */ }
     if (closed || me !== run) return;
     const f = fuse(game, cands, text), number = f.list.length ? null : readNumber(game, text);
-    if (!f.list.length && !number) { busy = false; still.hidden = true; last = []; since = Date.now(); say('Carte non reconnue. Remplis bien le cadre et évite les reflets.'); return loop(1500); }
+    if (!f.list.length && !number) { busy = false; still.hidden = true; cam.classList.remove('hit'); last = []; since = Date.now(); say('Carte non reconnue. Remplis bien le cadre et évite les reflets.'); return loop(1500); }
     onResult({ game, list: f.list, sure: f.sure, text, number });
   }
   const loop = ms => { clearTimeout(timer); if (!closed && stream) timer = setTimeout(tick, ms); };
@@ -97,7 +99,7 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
     loop(120);
   }
   async function load() {
-    const me = ++run; ready = false; busy = false; last = []; still.hidden = true; say('Préparation du scan… La première fois, quelques secondes de téléchargement.');
+    const me = ++run; ready = false; busy = false; last = []; still.hidden = true; cam.classList.remove('hit'); say('Préparation du scan… La première fois, quelques secondes de téléchargement.');
     ocr().catch(() => { });
     try { const u = await prepare(game); if (closed || me !== run) return; url = u; ready = true; since = Date.now(); say(stream ? 'Place la carte dans le cadre.' : camErr); loop(0); } catch (e) { if (!closed && me === run) say(e.message); }
   }
