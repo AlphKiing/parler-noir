@@ -72,3 +72,32 @@ test('scan : fusion illustration et numéro', () => {
   const normale = { ref: 'n', num: 'OP01-001', d: 50 }, parallele = { ref: 'p', num: 'OP01-001', d: 22 };
   assert.equal(c.fuse('onepiece', [parallele, normale], 'OP01-001').list[0].ref, 'p');
 });
+test('état : décote sur la cote, jamais sur un prix manuel', () => {
+  const db = c.emptyDb(); db.rate = 1;
+  assert.equal(c.unit({ cond: 'Good', prices: { normal: q(10) } }, db), 7);
+  assert.equal(c.unit({ cond: 'Good', manual: 10 }, db), 10);
+  assert.equal(c.unit({ cond: 'Near Mint', prices: { normal: q(10) } }, db), 10);
+});
+test('vente : frais déduits du résultat', () => {
+  const db = c.emptyDb(); db.items = [{ id: '1', name: 'A', qty: 2, paid: 10 }];
+  const fees = c.saleFees(20, 2, db.cfg); assert.equal(fees, 2.3);
+  c.sell(db, '1', 2, 20, '2027-01-01', fees); assert.ok(Math.abs(c.realised(db.sales) - 17.7) < 1e-9);
+});
+test('lot : unité, vrac, prix maximum et verdict', () => {
+  const db = c.emptyDb(); const lot = { id: 'L', name: 'Lot', ask: 60, lines: [{ id: 'a', ref: 'a', qty: 1, manual: 100 }, { id: 'b', ref: 'b', qty: 10, manual: .5 }, { id: 'c', ref: 'c', qty: 1, grade: 'PSA 9' }] }; db.lots = [lot];
+  const t = c.lotStats(lot, db);
+  assert.ok(Math.abs(t.net - (88 * .95 - .3 + .3)) < 1e-9); assert.deepEqual([t.value, t.singles, t.bulk, t.unpriced, t.count], [105, 1, 10, 1, 12]);
+  assert.ok(Math.abs(t.max - 83.6 / 1.3) < 1e-9); assert.equal(t.verdict, 'buy');
+  assert.equal(c.lotStats({ ...lot, ask: 80 }, db).verdict, 'deal'); assert.equal(c.lotStats({ ...lot, ask: 90 }, db).verdict, 'pass');
+  assert.deepEqual(c.cleanDb(JSON.parse(JSON.stringify(db))).lots[0].lines.length, 3);
+  assert.ok(c.buyLot(db, 'L', { paid: 60, folder: 'Ma collection', date: '2027-01-01' }));
+  assert.ok(Math.abs(db.items.reduce((s, i) => s + (i.paid || 0) * i.qty, 0) - 60) < .01); assert.equal(db.lots.length, 0); assert.equal(db.items.find(i => i.grade).paid, null);
+});
+test('liens : fiche exacte ou recherche', () => {
+  assert.equal(c.cardmarketUrl({ game: 'pokemon', prices: { cm: 273699 } }), 'https://www.cardmarket.com/fr/Pokemon/Products?idProduct=273699');
+  assert.ok(c.cardmarketUrl({ game: 'onepiece', number: 'OP01-001', name: 'Z' }).endsWith('searchString=OP01-001'));
+  assert.equal(c.cardmarketUrl({ game: 'autre' }), null);
+});
+test('ancienne base : réglages et lots ajoutés sans rien perdre', () => {
+  const db = c.withDefaults({ items: [1], cfg: { fee: 3 } }); assert.equal(db.cfg.fee, 3); assert.equal(db.cfg.cond.Good, 70); assert.deepEqual(db.lots, []);
+});

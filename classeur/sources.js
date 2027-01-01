@@ -63,7 +63,7 @@ const pokemon = {
 const mg = c => ({
   game: 'magic', ref: c.id, api: '', name: c.name, number: c.collector_number, set: c.set_name, rarity: c.rarity || '', code: c.set,
   img: (c.image_uris || c.card_faces?.[0]?.image_uris)?.small || '', big: (c.image_uris || c.card_faces?.[0]?.image_uris)?.normal || '',
-  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', prices: magicPrices(c.prices),
+  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', prices: magicPrices(c.prices, c.cardmarket_id),
 });
 const sfList = (q, extra = '') => get(`${SF}/cards/search?q=${encodeURIComponent(q)}&unique=prints${extra}`);
 async function sfCollection(ids) {
@@ -114,7 +114,7 @@ const magic = {
   },
   async refresh(list) {
     const out = new Map();
-    try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices)); return { out }; }
+    try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices, c.cardmarket_id)); return { out }; }
     catch (err) { return { out, err }; }
   },
 };

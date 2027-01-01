@@ -45,14 +45,15 @@ const pixels = (src, sx, sy, sw, sh, max) => {
   return { canvas: c, get: () => { const d = g.getImageData(0, 0, c.width, c.height); return { data: d.data, w: c.width, h: c.height, ch: 4 }; } };
 };
 
+// batch(r, pick) : mode continu pour les lots ; renvoie le message à afficher, et le scan reprend tout seul.
 // onResult({ game, list, sure, text, number }) : list = [{ ref, num, d }], number = numéro lu seul quand aucune image ne correspond.
-export function openScanner({ dialog, games, game, onGame, onResult }) {
+export function openScanner({ dialog, games, game, onGame, onResult, batch }) {
   dialog.innerHTML = `<div class="cam"><video playsinline muted autoplay></video><canvas hidden></canvas><svg aria-hidden="true"><path fill-rule="evenodd"/><path class="cor"/></svg><span class="beam" aria-hidden="true"></span>
   <button class="x" data-s="close" aria-label="Fermer le scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-  <div class="ctl"><p role="status" aria-live="polite"></p><div class="seg">${Object.entries(games).map(([k, t]) => `<button data-s="game" data-v="${k}" aria-pressed="${k === game}">${t}</button>`).join('')}</div>
+  <div class="ctl"><p role="status" aria-live="polite"></p><div class="picks" hidden></div><div class="seg">${Object.entries(games).map(([k, t]) => `<button data-s="game" data-v="${k}" aria-pressed="${k === game}">${t}</button>`).join('')}</div>
   <div class="row"><button class="b alt" data-s="torch" hidden>Lampe</button><button class="b" data-s="shot">Prendre</button><label class="b alt">Choisir une photo<input type="file" accept="image/*" id="scanfile"></label></div></div>`;
   const q = s => dialog.querySelector(s), video = q('video'), still = q('canvas'), cam = q('.cam'), say = t => { q('[role=status]').textContent = t; };
-  let stream, url, closed = false, busy = false, last = [], ready = false, since = 0, run = 0, timer, turn = 0, camErr = 'Choisis une photo de la carte.';
+  let stream, url, closed = false, busy = false, last = [], ready = false, since = 0, run = 0, timer, turn = 0, done = [], gone = 0, chosen = null, camErr = 'Choisis une photo de la carte.';
   const stop = () => { closed = true; clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); ro.disconnect(); document.removeEventListener('visibilitychange', vis); dialog.onclick = dialog.onchange = dialog.onclose = null; dialog.innerHTML = ''; };
   const ro = new ResizeObserver(() => {
     const w = cam.clientWidth, h = cam.clientHeight, g = guide(w, h), a = { x: g[0][0], y: g[0][1], width: g[1][0] - g[0][0], height: g[3][1] - g[0][1] };
@@ -82,8 +83,19 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
     if (closed || me !== run) return;
     const f = fuse(game, cands, text), number = f.list.length ? null : readNumber(game, text);
     if (!f.list.length && !number) { busy = false; still.hidden = true; cam.classList.remove('hit'); last = []; since = Date.now(); say('Carte non reconnue. Remplis bien le cadre et évite les reflets.'); return loop(1500); }
-    onResult({ game, list: f.list, sure: f.sure, text, number });
+    const r = { game, list: f.list, sure: f.sure, text, number };
+    if (!batch) return onResult(r);
+    say('Recherche de la cote…'); let msg;
+    try { msg = await batch(r, pick); } catch (e) { msg = e.message; }
+    if (closed || me !== run) return;
+    done = near.map(c => c.ref); gone = 0; busy = false; last = []; since = Date.now(); still.hidden = true; cam.classList.remove('hit'); say(msg); loop(600);
   }
+  // Plusieurs cartes possibles : on montre les images, la personne touche la sienne.
+  const pick = cards => new Promise(ok => {
+    const box = q('.picks'); say('Touche ta carte.'); box.hidden = false; box.innerHTML = '<button class="b alt" data-s="pick" data-v="-1">Aucune</button>';
+    cards.slice(0, 12).forEach((c, i) => { const b = document.createElement('button'), im = new Image(), t = document.createElement('span'); b.dataset.s = 'pick'; b.dataset.v = i; im.src = c.img; im.alt = c.name; t.textContent = [c.set, c.number].filter(Boolean).join(' · '); b.append(im, t); box.insertBefore(b, box.lastChild); });
+    box.scrollLeft = 0; chosen = i => { chosen = null; box.hidden = true; box.innerHTML = ''; ok(cards[i] || null); };
+  });
   const loop = ms => { clearTimeout(timer); if (!closed && stream) timer = setTimeout(tick, ms); };
   async function tick() {
     if (closed || busy || !ready || document.hidden) return loop(400);
@@ -92,6 +104,8 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
       // une fois sur deux la taille du cadre, sinon une carte tenue trop loin ou trop près
       const c = await look(shot, [[.84], [.7], [.84], [1]][turn++ % 4]); if (closed || busy || me !== run) return;
       const top = c.filter(x => x.d <= 66 && x.d <= c[0].d + 6).map(x => x.ref);
+      // Mode continu : la même carte n'est recomptée qu'après avoir quitté le cadre.
+      if (done.length) { if (top.some(r => done.includes(r))) { gone = 0; return loop(200); } if (!top.length && ++gone < 6) return loop(120); if (!top.length) done = []; }
       if (top.some(r => last.includes(r))) return finish(shot, c);
       if (top.length || turn % 4 === 0) last = top;
       if (Date.now() - since > 9000) { since = Date.now(); say('Toujours rien ? Approche la carte, évite les reflets, ou touche « Prendre ».'); }
@@ -99,7 +113,7 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
     loop(120);
   }
   async function load() {
-    const me = ++run; ready = false; busy = false; last = []; still.hidden = true; cam.classList.remove('hit'); say('Préparation du scan… La première fois, quelques secondes de téléchargement.');
+    const me = ++run; chosen?.(-1); ready = false; busy = false; last = []; done = []; still.hidden = true; cam.classList.remove('hit'); say('Préparation du scan… La première fois, quelques secondes de téléchargement.');
     ocr().catch(() => { });
     try { const u = await prepare(game); if (closed || me !== run) return; url = u; ready = true; since = Date.now(); say(stream ? 'Place la carte dans le cadre.' : camErr); loop(0); } catch (e) { if (!closed && me === run) say(e.message); }
   }
@@ -120,6 +134,7 @@ export function openScanner({ dialog, games, game, onGame, onResult }) {
   dialog.onclick = e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const a = b.dataset.s;
     if (a === 'close') dialog.close();
+    if (a === 'pick') chosen?.(+b.dataset.v);
     if (a === 'shot') shoot(grab(), [.84, .7, 1]);
     if (a === 'torch') { torch = !torch; stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch }] }).catch(() => { }); b.setAttribute('aria-pressed', torch); }
     if (a === 'game') { game = b.dataset.v; onGame(game); dialog.querySelectorAll('[data-s=game]').forEach(x => x.setAttribute('aria-pressed', x === b)); load(); }

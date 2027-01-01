@@ -16,12 +16,14 @@ export function pokemonPrices(p) {
   const tcg = (...ks) => { for (const k of ks) { const q = quote(tp?.[k]?.marketPrice, 'USD', 'TCGplayer'); if (q) return q; } return null; };
   const avg = s => ({ low: pos(cm?.['low' + s]), d1: pos(cm?.['avg1' + s]), d7: pos(cm?.['avg7' + s]), d30: pos(cm?.['avg30' + s]) });
   return {
+    cm: pos(cm?.idProduct),
     normal: quote(cm?.trend, 'EUR', 'Cardmarket') || tcg('normal', 'holofoil', 'unlimited-holofoil'),
     foil: quote(cm?.['trend-holo'], 'EUR', 'Cardmarket') || tcg('reverse-holofoil', 'reverse'),
     stats: { normal: avg(''), foil: avg('-holo') },
   };
 }
-export const magicPrices = p => ({
+export const magicPrices = (p, id) => ({
+  cm: pos(id),
   normal: quote(p?.eur, 'EUR', 'Cardmarket') || quote(p?.usd, 'USD', 'TCGplayer'),
   foil: quote(p?.eur_foil, 'EUR', 'Cardmarket') || quote(p?.usd_foil, 'USD', 'TCGplayer'),
 });
@@ -29,12 +31,61 @@ export const onePiecePrices = c => ({ normal: quote(c?.market_price, 'USD', 'TCG
 
 export const toEur = (q, rate) => !q ? null : q.cur === 'USD' ? q.v * rate : q.v;
 // Une carte gradée ne vaut pas le prix de la carte brute : sans prix saisi, sa valeur est inconnue.
-export const unit = (it, rate) => it.manual ?? (it.grade ? null : toEur(it.prices?.[it.finish || 'normal'], rate));
+// ctx : la base (taux du dollar + décotes d'état), ou juste un taux. La décote ne touche que la cote automatique.
+export const wear = (it, ctx) => (ctx?.cfg?.cond?.[it.cond] ?? 100) / 100;
+export function unit(it, ctx) {
+  if (it.manual != null) return it.manual;
+  const v = it.grade ? null : toEur(it.prices?.[it.finish || 'normal'], typeof ctx === 'number' ? ctx : ctx.rate);
+  return v === null ? null : v * wear(it, ctx);
+}
 
-export function totals(items, rate) {
+// Réglages de revente, tous modifiables dans « Gérer ».
+export const CFG = { fee: 5, ship: .3, min: 2, bulk: .03, quick: 12, margin: 30, cond: { Mint: 100, 'Near Mint': 100, Excellent: 85, Good: 70, 'Light Played': 60, Played: 50, Poor: 30 } };
+export const saleFees = (price, qty, cfg, ship = cfg.ship) => price * qty * cfg.fee / 100 + ship;
+export const withDefaults = db => { db.lots ||= []; db.cfg = { ...CFG, ...db.cfg, cond: { ...CFG.cond, ...db.cfg?.cond } }; return db; };
+
+// Lot : à l'unité au-dessus du seuil (décote pour vendre vite, commission, frais par vente), le reste au prix du vrac.
+export function lotStats(lot, db) {
+  const g = db.cfg, t = { value: 0, count: 0, unpriced: 0, net: 0, singles: 0, bulk: 0, lines: [] };
+  for (const it of lot.lines) {
+    const u = unit(it, db); t.count += it.qty;
+    if (u === null) { t.unpriced += it.qty; t.lines.push({ it, u, net: null, single: false }); continue; }
+    const price = u * (1 - g.quick / 100), one = price - saleFees(price, 1, g), vrac = Math.min(g.bulk, u), single = u >= g.min && one > vrac, net = (single ? one : vrac) * it.qty;
+    t.value += u * it.qty; t.net += net; t[single ? 'singles' : 'bulk'] += it.qty; t.lines.push({ it, u, net, single });
+  }
+  t.lines.sort((a, b) => (b.u ?? Infinity) * b.it.qty - (a.u ?? Infinity) * a.it.qty || 0);
+  t.max = t.net / (1 + g.margin / 100);
+  t.gain = lot.ask == null ? null : t.net - lot.ask;
+  t.verdict = lot.ask == null || !t.count ? null : lot.ask <= t.max ? 'buy' : lot.ask <= t.net ? 'deal' : 'pass';
+  const v = t.lines.filter(l => l.u !== null).map(l => l.u * l.it.qty).sort((a, b) => b - a); t.top5 = t.value && v.length > 5 ? v.slice(0, 5).reduce((a, b) => a + b, 0) / t.value : null;
+  return t;
+}
+export function addLine(lot, it) {
+  const o = it.ref && lot.lines.find(l => l.ref === it.ref && l.finish === it.finish && l.cond === it.cond);
+  if (o) { o.qty += it.qty; return o; }
+  lot.lines.push(it); return it;
+}
+// Achat : le prix payé est réparti selon la valeur de chaque carte ; une carte sans cote garde un prix d'achat vide.
+export function buyLot(db, id, { paid, folder, date }) {
+  const lot = db.lots.find(l => l.id === id); if (!lot?.lines.length || paid == null) return false;
+  const s = lotStats(lot, db);
+  for (const { it, u } of s.lines) addItem(db.items, { ...it, folder, date, notes: lot.name, hist: u === null ? [] : [[date, Math.round(u * 100) / 100]], paid: s.value ? (u === null ? null : Math.round(paid * u / s.value * 1e4) / 1e4) : Math.round(paid / s.count * 1e4) / 1e4 });
+  db.lots = db.lots.filter(l => l.id !== id);
+  return true;
+}
+
+// Liens de recherche : fiche exacte si l'identifiant Cardmarket est connu, sinon recherche.
+export function cardmarketUrl(it) {
+  const g = { pokemon: 'Pokemon', magic: 'Magic', onepiece: 'OnePiece' }[it.game]; if (!g) return null;
+  if (it.prices?.cm) return `https://www.cardmarket.com/fr/${g}/Products?idProduct=${it.prices.cm}`;
+  return `https://www.cardmarket.com/fr/${g}/Products/Search?searchString=${encodeURIComponent(it.game === 'onepiece' ? it.number : it.name)}`;
+}
+export const ebaySoldUrl = it => `https://www.ebay.fr/sch/i.html?_nkw=${encodeURIComponent([it.name.replace(/\s*\(.*?\)/g, ''), it.game === 'magic' ? it.set : it.number, it.grade].filter(Boolean).join(' '))}&LH_Complete=1&LH_Sold=1`;
+
+export function totals(items, ctx) {
   const t = { value: 0, count: 0, unpriced: 0, cost: 0, gain: 0, gainBase: 0 };
   for (const it of items) {
-    const u = unit(it, rate);
+    const u = unit(it, ctx);
     t.count += it.qty;
     if (it.paid != null) t.cost += it.paid * it.qty;
     if (u === null) { t.unpriced += it.qty; continue; }
@@ -52,15 +103,15 @@ export function addItem(items, it) {
   return it;
 }
 
-export function sell(db, id, qty, price, date) {
+export function sell(db, id, qty, price, date, fees = 0) {
   const it = db.items.find(i => i.id === id);
   if (!it || !(qty > 0) || qty > it.qty || price == null) return false;
-  db.sales.push({ name: it.name, set: it.set, qty, price, paid: it.paid, date });
+  db.sales.push({ name: it.name, set: it.set, ref: it.ref || null, qty, price, paid: it.paid, date, fees });
   it.qty -= qty;
   if (!it.qty) db.items = db.items.filter(i => i.id !== id);
   return true;
 }
-export const realised = sales => sales.reduce((s, x) => x.paid == null ? s : s + (x.price - x.paid) * x.qty, 0);
+export const realised = sales => sales.reduce((s, x) => x.paid == null ? s : s + (x.price - x.paid) * x.qty - (x.fees || 0), 0);
 
 export function addPoint(hist, d, v) {
   const r = Math.round(v * 100) / 100, last = hist[hist.length - 1];
@@ -69,7 +120,7 @@ export function addPoint(hist, d, v) {
 }
 export function snapshot(db, d) {
   const s = {};
-  for (const f of db.folders) s[f] = Math.round(totals(db.items.filter(i => i.folder === f), db.rate).value * 100) / 100;
+  for (const f of db.folders) s[f] = Math.round(totals(db.items.filter(i => i.folder === f), db).value * 100) / 100;
   db.snaps[d] = s;
 }
 export const series = (snaps, folder) => Object.keys(snaps).sort()
@@ -99,7 +150,7 @@ const cell = v => {
 };
 export const toCsv = rows => '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n');
 
-export const emptyDb = () => ({ v: 1, folders: ['Ma collection'], items: [], wishes: [], sales: [], snaps: {}, rate: 0.94, rateAt: null });
+export const emptyDb = () => ({ v: 1, folders: ['Ma collection'], items: [], wishes: [], sales: [], snaps: {}, rate: 0.94, rateAt: null, lots: [], cfg: { ...CFG, cond: { ...CFG.cond } } });
 
 // Une sauvegarde importée est du contenu extérieur : on ne garde que les champs connus, au bon type.
 export function cleanDb(raw) {
@@ -117,12 +168,15 @@ export function cleanDb(raw) {
     folder: db.folders.includes(i.folder) ? i.folder : db.folders[0], qty: Math.max(1, Math.floor(num(i.qty) || 1)),
     cond: str(i.cond), finish: i.finish === 'foil' ? 'foil' : 'normal', grade: str(i.grade), paid: num(i.paid), manual: num(i.manual),
     target: num(i.target), date: dt(i.date), notes: str(i.notes), at: num(i.at),
-    prices: i.prices ? { normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
+    prices: i.prices ? { cm: num(i.prices.cm), normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
     hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => dt(h?.[0]) && num(h[1]) !== null).map(h => [h[0], num(h[1])]),
   });
   db.items = raw.items.map(item);
   db.wishes = (Array.isArray(raw.wishes) ? raw.wishes : []).map(item);
-  db.sales = (Array.isArray(raw.sales) ? raw.sales : []).map(s => ({ name: str(s.name), set: str(s.set), qty: num(s.qty) || 1, price: num(s.price) || 0, paid: num(s.paid), date: dt(s.date) }));
+  db.sales = (Array.isArray(raw.sales) ? raw.sales : []).map(s => ({ name: str(s.name), set: str(s.set), qty: num(s.qty) || 1, price: num(s.price) || 0, paid: num(s.paid), date: dt(s.date), ref: str(s.ref) || null, fees: num(s.fees) || 0 }));
+  db.lots = (Array.isArray(raw.lots) ? raw.lots : []).map(l => ({ id: str(l.id) || crypto.randomUUID(), name: str(l.name) || 'Lot', date: dt(l.date), ask: num(l.ask), cond: str(l.cond) || 'Excellent', lines: (Array.isArray(l.lines) ? l.lines : []).map(item) }));
+  for (const k of Object.keys(CFG)) if (k !== 'cond' && num(raw.cfg?.[k]) !== null) db.cfg[k] = num(raw.cfg[k]);
+  for (const k of Object.keys(CFG.cond)) if (num(raw.cfg?.cond?.[k]) !== null) db.cfg.cond[k] = num(raw.cfg.cond[k]);
   for (const [d, s] of Object.entries(raw.snaps || {})) if (dt(d) && s) db.snaps[d] = Object.fromEntries(Object.entries(s).filter(e => num(e[1]) !== null).map(e => [e[0], num(e[1])]));
   db.rate = num(raw.rate) || db.rate; db.rateAt = dt(raw.rateAt);
   return db;
