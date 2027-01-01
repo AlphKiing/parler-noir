@@ -101,3 +101,12 @@ test('liens : fiche exacte ou recherche', () => {
 test('ancienne base : réglages et lots ajoutés sans rien perdre', () => {
   const db = c.withDefaults({ items: [1], cfg: { fee: 3 } }); assert.equal(db.cfg.fee, 3); assert.equal(db.cfg.cond.Good, 70); assert.deepEqual(db.lots, []);
 });
+test('extension : raretés, filtres et tri', () => {
+  const k = (number, rarity, v) => ({ game: 'magic', ref: number, number, rarity, prices: { normal: v === null ? null : q(v) } });
+  const l = [k('1', 'rare', 5), k('2', 'common', null), k('3', 'mythic', 1), k('4', 'common', 9)], go = o => c.arrange(l, { rate: 1, has: x => x.ref === '3', ...o }).map(x => x.c.number).join('');
+  assert.deepEqual(c.rarities(l).map(x => [x.name, x.n]), [['Mythique', 1], ['Rare', 1], ['Commune', 2]]);
+  assert.equal(go({}), '1234'); assert.equal(go({ sort: 'rare' }), '3124'); assert.equal(go({ sort: 'common' }), '2413');
+  assert.equal(go({ sort: 'high' }), '4132'); assert.equal(go({ sort: 'low' }), '3142');
+  assert.equal(go({ own: 'yes' }), '3'); assert.equal(go({ own: 'no', rarity: 'Commune' }), '24');
+  assert.equal(c.arrange(l, { sort: 'high', rate: 1 })[0].k, 3);
+});

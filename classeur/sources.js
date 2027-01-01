@@ -28,9 +28,20 @@ const pkBrief = (c, set, lang) => ({
   game: 'pokemon', ref: c.id, api: lang, name: c.name, number: String(c.localId), set: set?.name || '',
   img: c.image ? c.image + '/low.webp' : '', big: c.image ? c.image + '/high.webp' : '', prices: null,
 });
+// La liste d'une extension ne donne pas la rareté : une seule demande GraphQL la complète. Sans réponse, la liste s'affiche quand même.
+const pkRarity = async (id, lang) => {
+  try {
+    const query = `{cards(filters:{id:${JSON.stringify(id + '-')}}) @locale(lang:${JSON.stringify(lang)}){id rarity}}`;
+    const r = await get(`${TD}/graphql`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
+    return new Map((r?.data?.cards || []).map(c => [c.id, c.rarity]));
+  } catch { return new Map(); }
+};
 const pokemon = {
   sets: pkSets,
-  async setCards(id, lang) { const s = await get(`${TD}/${lang}/sets/${encodeURIComponent(id)}`); return (s?.cards || []).map(c => pkBrief(c, s, lang)); },
+  setCards: (id, lang) => once(`pkc${lang}/${id}`, async () => {
+    const [s, en, loc] = await Promise.all([get(`${TD}/${lang}/sets/${encodeURIComponent(id)}`), pkRarity(id, 'en'), lang === 'en' ? null : pkRarity(id, lang)]);
+    return (s?.cards || []).map(c => ({ ...pkBrief(c, s, lang), rarity: loc?.get(c.id) || en.get(c.id) || '', rarityEn: en.get(c.id) || '' }));
+  }),
   async search(q, lang) {
     const { text, number, total } = parseQuery(q);
     if (!text && !total) throw new Error('Ajoute le nom de la carte, ou son numéro complet comme 4/102.');
@@ -49,11 +60,11 @@ const pokemon = {
     const c = await get(`${TD}/${lang || 'fr'}/cards/${encodeURIComponent(ref)}`);
     return c && { ...pkBrief(c, c.set, lang), rarity: c.rarity || '', prices: pokemonPrices(c.pricing) };
   },
-  async refresh(list) {
+  async refresh(list, step) {
     const out = new Map(), todo = [...list];
     let err;
-    await Promise.all(Array.from({ length: 5 }, async () => {
-      for (let i; (i = todo.shift());) try { const c = await pokemon.card(i.ref, i.api); if (c) out.set(i.ref, c.prices); } catch (e) { err = e; }
+    await Promise.all(Array.from({ length: step ? 8 : 5 }, async () => {
+      for (let i; (i = todo.shift());) try { const c = await pokemon.card(i.ref, i.api); if (c) out.set(i.ref, c.prices); } catch (e) { err = e; } finally { if (step?.(out.size) === false) todo.length = 0; }
     }));
     return { out, err };
   },

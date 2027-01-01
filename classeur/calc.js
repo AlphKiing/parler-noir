@@ -222,3 +222,26 @@ export function fuse(game, cands, text) {
   const list = near.filter(c => c.d <= near[0].d + 18).slice(0, 12);
   return { list, sure: list.length === 1 && near[0].d <= 60, byNumber: false };
 }
+
+// Raretés, de la plus courante à la plus rare. Pokémon : noms anglais de TCGdex, les seuls stables d'une langue à l'autre.
+const RARITY = {
+  pokemon: ['None', 'Common', 'Uncommon', 'Promo', 'Rare', 'Rare Holo', 'Holo Rare', 'Classic Collection', 'Radiant Rare', 'Amazing Rare', 'ACE SPEC Rare', 'Rare Holo LV.X', 'Rare PRIME', 'LEGEND', 'Holo Rare V', 'Double rare', 'Holo Rare VMAX', 'Holo Rare VSTAR', 'Pikachu Rare', 'Shiny rare', 'Shiny rare V', 'Shiny rare VMAX', 'Ultra Rare', 'Full Art Trainer', 'Shiny Ultra Rare', 'Illustration rare', 'Futuristic Rare', 'RGB Rare', 'Mega Attack Rare', 'Special illustration rare', 'Black White Rare', 'Hyper rare', 'Secret Rare', 'Mega Hyper Rare'],
+  magic: ['common', 'uncommon', 'rare', 'mythic', 'special', 'bonus'],
+  onepiece: ['PR', 'C', 'UC', 'R', 'L', 'SR', 'SEC', 'TR'],
+};
+const RARITY_FR = { common: 'Commune', uncommon: 'Peu commune', rare: 'Rare', mythic: 'Mythique', special: 'Spéciale', bonus: 'Bonus', PR: 'Promo', C: 'Commune', UC: 'Peu commune', R: 'Rare', L: 'Leader', SR: 'Super rare', SEC: 'Secrète', TR: 'Treasure rare' };
+export const rarityRank = c => (RARITY[c.game] || []).indexOf(c.rarityEn || c.rarity);
+export const rarityName = c => c.game !== 'pokemon' && RARITY_FR[c.rarity] || c.rarity || '';
+export function rarities(cards) {
+  const m = new Map();
+  for (const c of cards) { const n = rarityName(c); if (n) m.set(n, { n: (m.get(n)?.n || 0) + 1, rank: Math.max(m.get(n)?.rank ?? -1, rarityRank(c)) }); }
+  return [...m].map(([name, x]) => ({ name, ...x })).sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, 'fr'));
+}
+export const setPrice = (c, rate) => toEur(c.prices?.normal || c.prices?.foil, rate);
+// Cartes d'une extension filtrées puis triées, avec leur place d'origine. own : '' | 'yes' | 'no'. Sans cote : toujours à la fin.
+export function arrange(cards, { sort = 'num', rarity = '', own = '', has = () => false, rate }) {
+  const l = cards.map((c, k) => ({ c, k, p: setPrice(c, rate), r: rarityRank(c) })).filter(({ c }) => (!rarity || rarityName(c) === rarity) && (!own || has(c) === (own === 'yes')));
+  const price = s => (a, b) => a.p === null || b.p === null ? (a.p === null) - (b.p === null) : s * (a.p - b.p);
+  const by = { rare: (a, b) => b.r - a.r, common: (a, b) => a.r - b.r, high: price(-1), low: price(1) }[sort];
+  return by ? l.sort((a, b) => by(a, b) || a.k - b.k) : l;
+}

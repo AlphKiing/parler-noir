@@ -26,7 +26,7 @@ function save() {
 }
 channel && (channel.onmessage = async () => { db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); if (!sheet.open) render(); });
 
-const ui = { view: 'home', folder: '', range: 30, game: '', sort: 'value', find: '', sGame: 'pokemon', lang: 'fr', q: '', results: null, shown: 60, sets: null, set: null, setQ: '', err: '', busy: false, lot: null, addLot: null };
+const ui = { view: 'home', folder: '', range: 30, game: '', sort: 'value', find: '', sGame: 'pokemon', lang: 'fr', q: '', results: null, shown: 60, sets: null, set: null, setQ: '', err: '', busy: false, lot: null, addLot: null, sSort: 'num', sRar: '', sOwn: '', sLoad: '' };
 try { Object.assign(ui, JSON.parse(localStorage.getItem('classeur-ui') || '{}')); } catch { /* préférences illisibles : valeurs par défaut */ }
 const saveUi = () => { try { localStorage.setItem('classeur-ui', JSON.stringify({ folder: ui.folder, range: ui.range, sort: ui.sort, sGame: ui.sGame, lang: ui.lang })); } catch { /* sans gravité */ } };
 
@@ -108,7 +108,25 @@ function list() {
 }
 const more = n => n > ui.shown ? `<p style="margin-top:20px"><button class="b alt" data-a="more">Afficher la suite (${n - ui.shown})</button></p>` : '';
 const owned = () => { const m = new Map(); for (const i of db.items) if (i.ref) m.set(i.game + i.ref, (m.get(i.game + i.ref) || 0) + i.qty); return m; };
-const found = (cards, miss) => { const o = owned(); return `<div class="grid">${cards.slice(0, ui.shown).map((c, k) => { const q = o.get(c.game + c.ref), e = C.toEur(c.prices?.normal || c.prices?.foil, db.rate); return `<button class="it${miss && !q ? ' miss' : ''}" data-a="found" data-v="${k}">${pic(c, false, q ? `<span class="qty">×${q}</span>` : '')}<span class="nm">${esc(c.name)}</span><span class="dim sm">${esc([c.set, c.number].filter(Boolean).join(' · '))}</span>${e !== null ? `<span class="pr n">${eur(e)}</span>` : ''}</button>`; }).join('')}</div>${more(cards.length)}`; };
+const tile = (c, k, q, sub, miss) => { const e = C.setPrice(c, db.rate); return `<button class="it${miss && !q ? ' miss' : ''}" data-a="found" data-v="${k}">${pic(c, false, q ? `<span class="qty">×${q}</span>` : '')}<span class="nm">${esc(c.name)}</span><span class="dim sm">${esc(sub.filter(Boolean).join(' · '))}</span>${e !== null ? `<span class="pr n">${eur(e)}</span>` : ''}</button>`; };
+const found = cards => { const o = owned(); return `<div class="grid">${cards.slice(0, ui.shown).map((c, k) => tile(c, k, o.get(c.game + c.ref), [c.set, c.number])).join('')}</div>${more(cards.length)}`; };
+// Cartes d'une extension : tri, rareté, possédées ou manquantes.
+const setTools = () => { const r = C.rarities(ui.results); return `<div class="stack filters">${seg('sown', { '': 'Toutes', yes: 'Possédées', no: 'Manquantes' }, ui.sOwn)}<div class="row tools">${r.length > 1 ? `<select class="auto" id="srar" aria-label="Rareté">${opts({ '': 'Rareté : toutes', ...Object.fromEntries(r.map(x => [x.name, `${x.name} (${x.n})`])) }, ui.sRar)}</select>` : ''}<select class="auto" id="ssort" aria-label="Tri">${opts({ num: 'Par numéro', ...(r.length > 1 ? { rare: 'Plus rares', common: 'Plus communes' } : {}), high: 'Plus chères', low: 'Moins chères' }, ui.sSort)}</select></div></div>`; };
+function setGrid() {
+  const o = owned(), l = C.arrange(ui.results, { sort: ui.sSort, rarity: ui.sRar, own: ui.sOwn, has: c => o.has(c.game + c.ref), rate: db.rate });
+  return `<p class="dim sm" id="setst" role="status">${ui.sLoad || `${l.length} carte${l.length > 1 ? 's' : ''}`}</p>${l.length ? `<div class="grid">${l.slice(0, ui.shown).map(({ c, k }) => tile(c, k, o.get(c.game + c.ref), [c.number, C.rarityName(c)], ui.sOwn !== 'no')).join('')}</div>${more(l.length)}` : `<p>${ui.sOwn === 'yes' && !ui.sRar ? 'Tu n’as encore aucune carte de cette extension.' : ui.sOwn === 'no' && !ui.sRar ? 'Tu as toutes les cartes de cette extension.' : 'Aucune carte ne correspond à ces filtres.'}</p>`}`;
+}
+const drawSet = () => { if (ui.view === 'sets' && ui.set && ui.results?.length) $('#setgrid').innerHTML = setGrid(); };
+// La liste Pokémon arrive sans prix : ils sont demandés carte par carte, seulement quand on trie par prix.
+async function setPrices() {
+  const cards = ui.results, set = ui.set, todo = cards.filter(c => !c.prices); if (ui.sGame !== 'pokemon' || !todo.length || ui.sLoad) return;
+  const here = () => ui.set === set && ui.results === cards; let n = 0;
+  ui.sLoad = 'Chargement des prix…'; drawSet();
+  const { out, err } = await sources.pokemon.refresh(todo, () => { if (!here()) return false; n++; ui.sLoad = `Chargement des prix : ${n} sur ${todo.length}`; if ($('#setst')) $('#setst').textContent = ui.sLoad; });
+  for (const c of todo) if (out.has(c.ref)) c.prices = out.get(c.ref);
+  if (!here()) return;
+  ui.sLoad = ''; drawSet(); if (err) toast(`${todo.length - out.size} prix non chargés. ${err.message}`);
+}
 const gameBar = () => `<div class="row sp">${seg('sgame', { pokemon: 'Pokémon', magic: 'Magic', onepiece: 'One Piece' }, ui.sGame)}${ui.sGame === 'pokemon' ? `<select class="auto" id="lang" aria-label="Langue des cartes">${opts(LANGS, ui.lang)}</select>` : ''}</div>`;
 const state = (wide) => ui.err ? `<p class="down" role="alert">${esc(ui.err)}</p>` : ui.busySearch ? `<p class="sr" role="status">Recherche en cours…</p><div class="${wide ? 'sets' : 'grid'}" aria-hidden="true">${`<span class="sk${wide ? ' wide' : ''}"></span>`.repeat(8)}</div>` : '';
 const TRY = { pokemon: ['Dracaufeu', 'Évoli', 'Pikachu', '4/102'], magic: ['Sol Ring', 'Anneau solaire', 'Lightning Bolt'], onepiece: ['Luffy', 'Zoro', 'OP01-001'] };
@@ -116,13 +134,13 @@ const HINT = { pokemon: 'dracaufeu, ou 4/102', magic: 'Sol Ring, ou Anneau solai
 const search = () => `<section class="w sec on-bg stack"><h1>Chercher une carte</h1>${ui.addLot ? `<div class="note row sp"><span>Ajout au lot « ${esc(lotOf(ui.addLot)?.name)} » : touche une carte.</span><button class="b" data-a="lot" data-v="${esc(ui.addLot)}">Retour au lot</button></div>` : ''}${gameBar()}
   <form id="sf" class="row"><span class="sbox big">${ico('find')}<input id="q" type="search" value="${esc(ui.q)}" placeholder="${HINT[ui.sGame]}" aria-label="Nom ou numéro" enterkeyhint="search" autocomplete="off"></span><button class="b">Chercher</button></form>
   ${!ui.results && !ui.busySearch && !ui.err ? `<div class="row chips">${TRY[ui.sGame].map(t => `<button type="button" data-a="try" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-  <button class="promo" data-a="scan"><span class="lens" aria-hidden="true"><i></i></span><span><b>Scanne ta carte</b><span>Montre-la à l’appareil photo : elle est reconnue par son image et son numéro.</span></span></button>` : ''}
+  <button class="promo" data-a="scan"><span class="lens" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Scanne ta carte</b><span>Montre-la à l’appareil photo : elle est reconnue par son image et son numéro.</span></span></button>` : ''}
   ${ui.sGame === 'onepiece' ? '<p class="dim sm">One Piece : noms en anglais, prix TCGplayer convertis en euros.</p>' : ''}
   ${state()}${ui.results ? ui.results.length ? `<p class="${ui.note ? 'note' : 'dim sm'}">${ui.note ? esc(ui.note) : `${ui.results.length} résultat${ui.results.length > 1 ? 's' : ''}`}</p>${found(ui.results)}` : '<div class="stack"><p>Aucune carte trouvée. Essaie un nom plus court ou une autre langue.</p><button class="b alt" data-a="manual">Ajouter à la main</button></div>' : ''}</section>`;
 function sets() {
   if (ui.set) {
     const o = owned(), n = ui.results?.filter(c => o.has(c.game + c.ref)).length || 0, tot = ui.results?.length || 0;
-    return `<header class="hero slim"><div class="w"><button class="x" data-a="back" aria-label="Toutes les extensions">${ico('back')}</button><div class="sethead">${ui.set.logo && ui.sGame === 'pokemon' ? `<img src="${esc(ui.set.logo)}" alt="">` : ''}<h1>${esc(ui.set.name)}</h1></div>${tot ? `<p class="n"><b>${n} sur ${tot}</b> cartes</p><div class="prog"><i style="width:${n / tot * 100}%"></i></div>` : ''}</div></header><section class="w sec on-bg stack">${state()}${tot ? found(ui.results, true) : ui.results ? '<p>Cette extension n’a pas encore de cartes dans la source.</p>' : ''}</section>`;
+    return `<header class="hero slim"><div class="w"><button class="x" data-a="back" aria-label="Toutes les extensions">${ico('back')}</button><div class="sethead">${ui.set.logo && ui.sGame === 'pokemon' ? `<img src="${esc(ui.set.logo)}" alt="">` : ''}<h1>${esc(ui.set.name)}</h1></div>${tot ? `<p class="n"><b>${n} sur ${tot}</b> cartes</p><div class="prog"><i style="width:${n / tot * 100}%"></i></div>` : ''}</div></header><section class="w sec on-bg stack">${state()}${tot ? `${setTools()}<div id="setgrid">${setGrid()}</div>` : ui.results ? '<p>Cette extension n’a pas encore de cartes dans la source.</p>' : ''}</section>`;
   }
   return `<section class="w sec on-bg stack"><h1>Extensions</h1>${gameBar()}<span class="sbox">${ico('find')}<input id="setq" type="search" placeholder="Filtrer les extensions" aria-label="Filtrer les extensions" value="${esc(ui.setQ)}"></span>${state(true)}<div id="setl">${setList()}</div></section>`;
 }
@@ -346,7 +364,8 @@ const acts = {
   range: v => { ui.range = +v; saveUi(); render(); }, more: () => { ui.shown += 60; ui.view === 'home' ? $('#list').innerHTML = list() : render(); },
   sgame: v => { ui.sGame = v; ui.setQ = ''; saveUi(); go(ui.view); },
   item: v => openSheet(db.items.find(i => i.id === v), 'edit'), found: v => ui.addLot ? toLot(ui.addLot, ui.results[v]).then(toast, e => toast(e.message)) : openFound(ui.results[v]), wish: v => openSheet(db.wishes.find(w => w.id === v), 'wish'),
-  set: v => { ui.set = ui.sets[v]; ui.shown = 60; scrollTo(0, 0); load(async () => { const r = await sources[ui.sGame].setCards(ui.set.id, ui.lang); return () => { ui.results = r; }; }); },
+  sown: v => { ui.sOwn = v; ui.shown = 60; render(); },
+  set: v => { ui.set = ui.sets[v]; ui.shown = 60; Object.assign(ui, { sSort: 'num', sRar: '', sOwn: '', sLoad: '' }); scrollTo(0, 0); load(async () => { const r = await sources[ui.sGame].setCards(ui.set.id, ui.lang); return () => { ui.results = r; }; }); },
   back: () => { token++; ui.set = ui.results = null; ui.err = ''; ui.busySearch = false; ui.sets ? render() : loadSets(); },
   towish: () => openSheet({ ...cur, finish: $('#i-fin')?.value || cur.finish, id: null }, 'wish'),
   got: () => openSheet({ ...cur, fromWish: cur.id, id: null }, 'add'),
@@ -392,6 +411,7 @@ document.addEventListener('change', async e => {
   const { id, value } = e.target;
   if (id === 'i-cond') livePrice();
   if (id === 'folder') { ui.folder = value; saveUi(); render(); }
+  if (id === 'srar' || id === 'ssort') { ui[id === 'srar' ? 'sRar' : 'sSort'] = value; ui.shown = 60; drawSet(); if (['high', 'low'].includes(ui.sSort)) setPrices(); }
   if (id === 'fgame' || id === 'fsort') { ui[id.slice(1)] = value; saveUi(); $('#list').innerHTML = list(); }
   if (id === 'lang') { ui.lang = value; saveUi(); go(ui.view); }
   const L = lotOf(ui.lot), D = e.target.dataset;

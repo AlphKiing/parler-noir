@@ -24,3 +24,7 @@ Tous les taux se règlent dans « Gérer » (`CFG` dans `calc.js` pour les valeu
 - Lot : une carte au-dessus du seuil compte à l'unité (cote − décote vente rapide − commission − frais par vente), les autres au prix du vrac. Prix maximum = net ÷ (1 + marge visée).
 - Les cartes sans cote ne comptent pas dans le total et sont signalées.
 - Lien Cardmarket : fiche exacte pour Pokémon et Magic quand la source donne l'identifiant, sinon recherche.
+
+## Extensions
+
+Tri par numéro, rareté ou prix, filtres par rareté et par cartes possédées ou manquantes (`arrange` et `rarities` dans `calc.js`). Pour Pokémon, la rareté vient d'une demande groupée et les prix sont chargés carte par carte, seulement au premier tri par prix.
