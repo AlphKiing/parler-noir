@@ -140,3 +140,20 @@ test('extension : foil ou non', () => {
   const l = [{ number: '1', fins: ['normal', 'foil'], prices: { normal: q(5), foil: q(2) } }, { number: '2', fins: ['foil'], prices: { normal: null, foil: q(9) } }, { number: '3', prices: { normal: q(1), foil: null } }];
   assert.deepEqual(['', 'normal', 'foil'].map(f => c.completion(l.filter(x => c.inFinish(x, f)), () => false, 1, f)).map(t => [t.tot, t.cost, t.unpriced]), [[3, 12, 0], [2, 6, 0], [3, 11, 1]]);
 });
+test('cartes numérotées : lecture, mentions, certificat', () => {
+  for (const t of ['263/500', ' 263 / 500 ', '#263/500', 'n° 263 sur 500', '0263/0500']) assert.deepEqual(c.parseSerial(t), { sn: 263, sof: 500 });
+  assert.deepEqual(c.parseSerial('7'), { sn: 7, sof: null }); assert.deepEqual(c.parseSerial(' '), { sn: null, sof: null });
+  for (const t of ['501/500', '0/500', 'abc', '12/']) assert.equal(c.parseSerial(t), undefined);
+  assert.deepEqual([[1, 500], [1, 1], [500, 500], [7, 500], [222, 500], [353, 500], [263, 500], [44, null]].map(x => c.serialNote(...x)), ['Premier exemplaire', 'Exemplaire unique', 'Dernier exemplaire', 'Parmi les 10 premiers', 'Chiffres identiques', 'Se lit dans les deux sens', '', 'Chiffres identiques']);
+  assert.equal(c.certUrl('PSA 10', '1234 5678'), 'https://www.psacard.com/cert/12345678'); assert.equal(c.certUrl('CGC 9.5', '1234567890'), 'https://www.cgccards.com/certlookup/1234567890/');
+  assert.equal(c.certUrl('PCA 10', '12345678'), null); assert.equal(c.certUrl('PSA 10', 'x"y'), null);
+});
+test('cartes numérotées : jamais regroupées, suivies à la vente et dans la sauvegarde', () => {
+  const b = { ref: 'a', game: 'magic', name: 'E', set: 'M', qty: 1, prices: null, hist: [] }, d = c.emptyDb();
+  c.addItem(d.items, { ...b, id: '1', sn: 263, sof: 500, cert: '9', photos: ['p-1'], grade: 'PSA 9' }); c.addItem(d.items, { ...b, id: '2', sn: 12, sof: 500 }); c.addItem(d.items, { ...b, id: '3' }); c.addItem(d.items, { ...b, id: '4' });
+  assert.deepEqual(d.items.map(i => i.qty), [1, 1, 2]);
+  const r = c.cleanDb(JSON.parse(JSON.stringify({ ...d, items: [{ ...d.items[0], photos: ['p-1', '../x', 5] }, ...d.items.slice(1)] })));
+  assert.deepEqual([r.items[0].sn, r.items[0].sof, r.items[0].cert, r.items[0].photos, r.items[2].sn], [263, 500, '9', ['p-1'], null]);
+  assert.ok(c.sell(r, '1', 1, 2000, '2027-01-02')); const s = c.cleanDb(JSON.parse(JSON.stringify(r))).sales[0];
+  assert.deepEqual([s.sn, s.sof, s.cert, s.photos, s.grade], [263, 500, '9', ['p-1'], 'PSA 9']);
+});

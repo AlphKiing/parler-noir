@@ -34,3 +34,7 @@ Tri par numéro, rareté ou prix, filtres par rareté et par cartes possédées 
 `tools/ventes.mjs` lit chaque nuit le guide de prix public de Cardmarket et note, pour chaque carte Magic et Pokémon, le prix moyen des trois derniers jours de vente (`recordSale` dans `calc.js`). Le journal est rangé par tranches de 1000 identifiants. Il n'est pas encore hébergé : il faut lancer l'outil chaque nuit sur un serveur, puis mettre l'adresse du dossier dans `LOG` (`sources.js`). D'ici là, le bloc des ventes est masqué. Cardmarket ne publie ni le détail des ventes ni l'historique : les dates commencent au premier passage.
 
 « Coût pour la finir » additionne la cote des cartes manquantes (`completion`), sur toutes les versions ou sur le set de base (`mainCards`), en foil, non foil ou dans la finition la moins chère (`inFinish`). Les derniers résultats sont gardés sur l'appareil, hors de la sauvegarde.
+
+## Cartes numérotées
+
+Chaque carte peut porter son numéro d'exemplaire (`sn`, `sof`), son certificat et jusqu'à 6 photos. Les photos sont réduites à 1600 px et rangées dans IndexedDB sous `photo:<id>`, à part de la collection ; la sauvegarde JSON les contient. Une carte qui a un numéro, un certificat ou des photos n'est jamais regroupée avec une autre. Ces informations suivent la carte dans l'historique des ventes.

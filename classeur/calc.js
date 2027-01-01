@@ -113,7 +113,7 @@ export function totals(items, ctx) {
 
 const KEY = ['ref', 'game', 'kind', 'name', 'finish', 'cond', 'lang', 'grade', 'folder', 'paid', 'manual', 'date', 'notes'];
 export function addItem(items, it) {
-  const same = items.find(o => KEY.every(k => (o[k] ?? '') === (it[k] ?? '')));
+  const uniq = o => o.sn || o.cert || o.photos?.length, same = !uniq(it) && items.find(o => !uniq(o) && KEY.every(k => (o[k] ?? '') === (it[k] ?? '')));
   if (same) { same.qty += it.qty; return same; }
   items.push(it);
   return it;
@@ -122,7 +122,7 @@ export function addItem(items, it) {
 export function sell(db, id, qty, price, date, fees = 0) {
   const it = db.items.find(i => i.id === id);
   if (!it || !(qty > 0) || qty > it.qty || price == null) return false;
-  db.sales.push({ name: it.name, set: it.set, ref: it.ref || null, qty, price, paid: it.paid, date, fees });
+  db.sales.push({ name: it.name, set: it.set, ref: it.ref || null, qty, price, paid: it.paid, date, fees, ...Object.fromEntries(['sn', 'sof', 'grade', 'cert', 'photos'].filter(k => it[k]?.length || it[k] > 0).map(k => [k, it[k]])) });
   it.qty -= qty;
   if (!it.qty) db.items = db.items.filter(i => i.id !== id);
   return true;
@@ -177,7 +177,9 @@ export function cleanDb(raw) {
   const st = s => s ? { low: num(s.low), d1: num(s.d1), d7: num(s.d7), d30: num(s.d30) } : undefined;
   const fold = (Array.isArray(raw.folders) ? raw.folders : []).map(str).filter(Boolean);
   if (fold.length) db.folders = [...new Set(fold)];
+  const own = i => ({ sn: pos(num(i.sn)), sof: pos(num(i.sof)), cert: str(i.cert).slice(0, 40), photos: (Array.isArray(i.photos) ? i.photos : []).filter(p => typeof p === 'string' && /^[\w-]{1,40}$/.test(p)).slice(0, PHOTOS) });
   const item = i => ({
+    ...own(i),
     id: str(i.id) || crypto.randomUUID(), game: ['pokemon', 'magic', 'onepiece'].includes(i.game) ? i.game : 'autre',
     ref: str(i.ref) || null, api: str(i.api), lang: str(i.lang), kind: i.kind === 'sealed' ? 'sealed' : 'card',
     name: str(i.name), set: str(i.set), number: str(i.number), rarity: str(i.rarity), img: https(i.img), big: https(i.big),
@@ -189,7 +191,7 @@ export function cleanDb(raw) {
   });
   db.items = raw.items.map(item);
   db.wishes = (Array.isArray(raw.wishes) ? raw.wishes : []).map(item);
-  db.sales = (Array.isArray(raw.sales) ? raw.sales : []).map(s => ({ name: str(s.name), set: str(s.set), qty: num(s.qty) || 1, price: num(s.price) || 0, paid: num(s.paid), date: dt(s.date), ref: str(s.ref) || null, fees: num(s.fees) || 0 }));
+  db.sales = (Array.isArray(raw.sales) ? raw.sales : []).map(s => ({ name: str(s.name), set: str(s.set), qty: num(s.qty) || 1, price: num(s.price) || 0, paid: num(s.paid), date: dt(s.date), ref: str(s.ref) || null, fees: num(s.fees) || 0, grade: str(s.grade), ...own(s) }));
   db.lots = (Array.isArray(raw.lots) ? raw.lots : []).map(l => ({ id: str(l.id) || crypto.randomUUID(), name: str(l.name) || 'Lot', date: dt(l.date), ask: num(l.ask), cond: str(l.cond) || 'Excellent', lines: (Array.isArray(l.lines) ? l.lines : []).map(item) }));
   for (const k of Object.keys(CFG)) if (k !== 'cond' && num(raw.cfg?.[k]) !== null) db.cfg[k] = num(raw.cfg[k]);
   for (const k of Object.keys(CFG.cond)) if (num(raw.cfg?.cond?.[k]) !== null) db.cfg.cond[k] = num(raw.cfg.cond[k]);
@@ -282,4 +284,26 @@ export function completion(cards, has, rate, fin) {
   const t = { n: 0, tot: cards.length, miss: [], cost: 0, unpriced: 0, todo: 0 };
   for (const c of cards) { if (has(c)) { t.n++; continue; } const p = setPrice(c, rate, fin); t.miss.push(c); if (!c.prices) t.todo++; else if (p === null) t.unpriced++; else t.cost += p; }
   return t;
+}
+
+/* ---------- Cartes numérotées ---------- */
+export const PHOTOS = 6;
+// « 263/500 », « n° 263 sur 500 » ou « 263 » : { sn, sof }. Vide : null. Illisible ou impossible : undefined.
+export function parseSerial(t) {
+  if (!String(t ?? '').trim()) return { sn: null, sof: null };
+  const m = /^\s*(?:n°|nº|#)?\s*(\d{1,6})(?:\s*(?:\/|sur)\s*(\d{1,6}))?\s*$/i.exec(t), sn = m && +m[1], sof = m?.[2] ? +m[2] : null;
+  return !sn || sof !== null && sof < sn ? undefined : { sn, sof };
+}
+export const serialText = i => i.sn ? i.sof ? `${i.sn}/${i.sof}` : `n° ${i.sn}` : '';
+// Numéros que les collectionneurs recherchent plus que les autres.
+export function serialNote(sn, sof) {
+  const s = String(sn);
+  if (sn === 1) return sof === 1 ? 'Exemplaire unique' : 'Premier exemplaire'; if (sn === sof) return 'Dernier exemplaire'; if (sn <= 10) return 'Parmi les 10 premiers';
+  if (s.length > 1 && new Set(s).size === 1) return 'Chiffres identiques'; if (s.length > 2 && s === [...s].reverse().join('')) return 'Se lit dans les deux sens';
+  return '';
+}
+// Page officielle de vérification du certificat, pour les sociétés qui acceptent le numéro dans l'adresse.
+export function certUrl(grade, cert) {
+  const n = String(cert || '').replace(/\s/g, ''), g = String(grade || '').toUpperCase(); if (!/^\d{5,14}$/.test(n)) return null;
+  return /\bPSA\b/.test(g) ? `https://www.psacard.com/cert/${n}` : /\bCGC\b/.test(g) ? `https://www.cgccards.com/certlookup/${n}/` : null;
 }

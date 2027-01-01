@@ -24,6 +24,15 @@ function save() {
   return chain = chain.then(() => kv('readwrite', s => s.put(copy, 'db'))).then(() => channel?.postMessage(1))
     .catch(() => toast('Enregistrement impossible : fais une sauvegarde depuis « Gérer ».'));
 }
+// Photos : rangées à part, une entrée par photo, pour que la collection reste légère à enregistrer.
+const pKey = id => 'photo:' + id;
+const putPhotos = l => { if (l.length) chain = chain.then(() => kv('readwrite', s => { let r; for (const [id, b] of l) r = s.put(b, pKey(id)); return r; })); };
+const getPhoto = id => kv('readonly', s => s.get(pKey(id)));
+// Efface les photos que plus aucune carte ni vente n'utilise. Appelé seulement après un retrait voulu.
+function prune() {
+  const keep = new Set([...db.items, ...db.sales].flatMap(i => i.photos || []).map(pKey));
+  chain = chain.then(() => kv('readonly', s => s.getAllKeys())).then(k => { const l = k.filter(x => String(x).startsWith('photo:') && !keep.has(x)); return l.length ? kv('readwrite', s => { let r; for (const x of l) r = s.delete(x); return r; }) : null; }).catch(() => { });
+}
 channel && (channel.onmessage = async () => { db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); if (!sheet.open) render(); });
 
 const ui = { view: 'home', folder: '', range: 30, game: '', sort: 'value', find: '', sGame: 'pokemon', lang: 'fr', q: '', results: null, shown: 60, sets: null, set: null, setQ: '', err: '', busy: false, lot: null, addLot: null, sSort: 'num', sRar: '', sOwn: '', sLoad: '', sMain: false, sFin: '', mine: false, sAll: '' };
@@ -96,15 +105,15 @@ function home() {
   <button class="lotlink" data-go="lots">${ico('lot')}<span><b>Évaluer un lot</b><span>${db.lots.length ? `${db.lots.length} lot${db.lots.length > 1 ? 's' : ''} en cours` : 'Scanne un lot avant de l’acheter : net de revente et prix maximum.'}</span></span></button>
   <div class="row sp"><h2>Mes cartes</h2><button class="b alt" data-a="manual">${ico('plus')}Ajouter à la main</button></div>
   <div class="row tools"><span class="sbox">${ico('find')}<input id="find" type="search" placeholder="Filtrer par nom ou extension" aria-label="Filtrer" value="${esc(ui.find)}"></span>
-  <select class="auto" id="fgame" aria-label="Jeu">${opts({ '': 'Tous les jeux', ...GAMES }, ui.game)}</select>
+  <select class="auto" id="fgame" aria-label="Jeu">${opts({ '': 'Tous les jeux', ...GAMES, ...(db.items.some(i => i.sn) ? { num: 'Numérotées' } : {}) }, ui.game)}</select>
   <select class="auto" id="fsort" aria-label="Tri">${opts({ value: 'Plus chères', gain: 'Meilleures plus-values', recent: 'Ajouts récents', name: 'Nom' }, ui.sort)}</select></div>
   <div id="list">${list()}</div></section>`}`;
 }
 function list() {
   const f = ui.find.toLowerCase(), u = i => C.unit(i, db), g = i => u(i) === null || i.paid == null ? -Infinity : (u(i) - i.paid) * i.qty;
   const s = { value: (a, b) => (u(b) ?? -1) - (u(a) ?? -1), gain: (a, b) => g(b) === g(a) ? 0 : g(b) - g(a), recent: (a, b) => (b.date || '').localeCompare(a.date || ''), name: (a, b) => a.name.localeCompare(b.name, 'fr') }[ui.sort];
-  const l = inFolder().filter(i => (!ui.game || i.game === ui.game) && (!f || `${i.name} ${i.set} ${i.number}`.toLowerCase().includes(f))).sort(s);
-  return l.length ? `<div class="grid">${l.slice(0, ui.shown).map(i => `<button class="it" data-a="item" data-v="${esc(i.id)}">${pic(i, false, i.qty > 1 ? `<span class="qty">×${i.qty}</span>` : '')}<span class="nm">${esc(i.name)}</span><span class="dim sm">${esc([i.set, i.grade || (i.finish === 'foil' ? finName(i.game, 'foil') : '')].filter(Boolean).join(' · '))}</span><span class="foot n"><span class="pr">${u(i) === null ? 'Prix à saisir' : eur(u(i))}</span>${g(i) !== -Infinity ? `<span class="chg ${cls(g(i))}">${signed(g(i))}</span>` : ''}</span></button>`).join('')}</div>${more(l.length)}` : '<p class="dim">Aucune carte ne correspond à ce filtre.</p>';
+  const l = inFolder().filter(i => (!ui.game || (ui.game === 'num' ? i.sn : i.game === ui.game)) && (!f || `${i.name} ${i.set} ${i.number} ${C.serialText(i)} ${i.cert || ''}`.toLowerCase().includes(f))).sort(s);
+  return l.length ? `<div class="grid">${l.slice(0, ui.shown).map(i => `<button class="it" data-a="item" data-v="${esc(i.id)}">${pic(i, false, i.sn ? `<span class="qty n">${C.serialText(i)}</span>` : i.qty > 1 ? `<span class="qty">×${i.qty}</span>` : '')}<span class="nm">${esc(i.name)}</span><span class="dim sm">${esc([i.set, i.grade || (i.finish === 'foil' ? finName(i.game, 'foil') : '')].filter(Boolean).join(' · '))}</span><span class="foot n"><span class="pr">${u(i) === null ? 'Prix à saisir' : eur(u(i))}</span>${g(i) !== -Infinity ? `<span class="chg ${cls(g(i))}">${signed(g(i))}</span>` : ''}</span></button>`).join('')}</div>${more(l.length)}` : '<p class="dim">Aucune carte ne correspond à ce filtre.</p>';
 }
 const more = n => n > ui.shown ? `<p style="margin-top:20px"><button class="b alt" data-a="more">Afficher la suite (${n - ui.shown})</button></p>` : '';
 const owned = () => { const m = new Map(); for (const i of db.items) if (i.ref) m.set(i.game + i.ref, (m.get(i.game + i.ref) || 0) + i.qty); return m; };
@@ -233,7 +242,7 @@ async function toLot(id, c) {
 
 const moreView = () => `<div class="w sec manage"><h1>Gérer</h1><section class="panel stack"><h2>Classeurs</h2>${db.folders.map((f, k) => `<div class="line"><b>${esc(f)}</b><span class="row"><button class="b alt" data-a="ren" data-v="${k}">Renommer</button>${db.folders.length > 1 && !db.items.some(i => i.folder === f) ? `<button class="b bad" data-a="rmf" data-v="${k}">Supprimer</button>` : ''}</span></div>`).join('')}
   <form id="ff" class="row"><input id="newf" style="flex:1" maxlength="60" required placeholder="Nom du nouveau classeur" aria-label="Nom du nouveau classeur"><button class="b">Créer</button></form></section>
-  <section class="panel stack"><h2>Ventes</h2>${db.sales.length ? `<p>Résultat réalisé, frais déduits : <b class="n ${cls(C.realised(db.sales))}">${signed(C.realised(db.sales))}</b></p>${db.sales.map((s, k) => [s, k]).reverse().slice(0, 100).map(([s, k]) => `<div class="line"><span><b>${esc(s.name)}</b> ×${s.qty}<br><span class="dim sm">${esc(s.set)} · ${esc(date(s.date))}</span></span><span class="row n"><span>${eur(s.price * s.qty)}${s.fees ? `<br><span class="dim sm">net ${eur(s.price * s.qty - s.fees)}</span>` : ''}</span><button class="b bad" data-a="rms" data-v="${k}">Retirer</button></span></div>`).join('')}` : '<p class="dim">Quand tu vends une carte depuis sa fiche, la vente s’inscrit ici.</p>'}</section>
+  <section class="panel stack"><h2>Ventes</h2>${db.sales.length ? `<p>Résultat réalisé, frais déduits : <b class="n ${cls(C.realised(db.sales))}">${signed(C.realised(db.sales))}</b></p>${db.sales.map((s, k) => [s, k]).reverse().slice(0, 100).map(([s, k]) => `<div class="line"><span><b>${esc(s.name)}</b> ${s.sn ? C.serialText(s) : `×${s.qty}`}<br><span class="dim sm">${esc(s.set)} · ${esc(date(s.date))}</span></span><span class="row n"><span>${eur(s.price * s.qty)}${s.fees ? `<br><span class="dim sm">net ${eur(s.price * s.qty - s.fees)}</span>` : ''}</span>${s.photos?.length ? `<button class="b alt" data-a="salepics" data-v="${k}">Photos</button>` : ''}<button class="b bad" data-a="rms" data-v="${k}">Retirer</button></span></div>`).join('')}` : '<p class="dim">Quand tu vends une carte depuis sa fiche, la vente s’inscrit ici.</p>'}</section>
   <section class="panel stack"><h2>Sauvegarde</h2><p>Ta collection est enregistrée sur cet appareil uniquement. Télécharge une sauvegarde de temps en temps, ou pour passer sur un autre appareil.</p><div class="row"><button class="b" data-a="json">Télécharger la sauvegarde</button><label class="b alt" style="display:inline-grid;place-items:center;font-size:16px;cursor:pointer">Restaurer<input id="imp" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></label><button class="b alt" data-a="csv">Exporter en CSV</button></div></section>
   <section class="panel stack"><h2>Revente et marge</h2><div class="f">${[['fee', 'Commission (%)'], ['ship', 'Frais par vente (€)'], ['min', 'Vendre à l’unité dès (€)'], ['bulk', 'Prix du vrac par carte (€)'], ['quick', 'Décote vente rapide (%)'], ['margin', 'Marge visée sur un lot (%)']].map(([k, t]) => `<label>${t}<input data-cfg="${k}" id="c-${k}" inputmode="decimal" value="${esc(String(db.cfg[k]).replace('.', ','))}"></label>`).join('')}</div><p class="dim sm">La commission Cardmarket est d’environ 5 % : vérifie le taux de ton compte. Les frais par vente sont ceux que tu paies toi-même (enveloppe, pochette, port non remboursé).</p></section>
   <section class="panel stack"><h2>Décote selon l’état</h2><p class="sm">Part de la cote retenue pour chaque état, en %. Un prix manuel n’est jamais modifié.</p><div class="f">${CONDS.map((k, i) => `<label>${k}<input data-cond="${k}" id="w-${i}" inputmode="decimal" value="${esc(String(db.cfg.cond[k]).replace('.', ','))}"></label>`).join('')}</div></section>
@@ -273,14 +282,51 @@ async function loadSold(c) {
   let log; try { log = await cardmarketSales(c.prices.cm); } catch { return; } // hors ligne : la fiche reste complète sans ce bloc
   if (cur !== c) return; c.log = log; livePrice();
 }
-const mine = c => { const l = db.sales.filter(s => s.ref && s.ref === c.ref).slice(-4).reverse(); return l.length ? `<div class="facts one n"><span class="sm">Tes ventes de cette carte</span>${l.map(s => `<b>${eur(s.price)} <small>${esc(date(s.date))}${s.qty > 1 ? ` · ×${s.qty}` : ''}</small></b>`).join('')}</div>` : ''; };
+const mine = c => { const l = db.sales.filter(s => s.ref && s.ref === c.ref).slice(-4).reverse(); return l.length ? `<div class="facts one n"><span class="sm">Tes ventes de cette carte</span>${l.map(s => `<b>${eur(s.price)} <small>${s.sn ? C.serialText(s) + ' · ' : ''}${esc(date(s.date))}${s.qty > 1 ? ` · ×${s.qty}` : ''}</small></b>`).join('')}</div>` : ''; };
+// Plaque de l'exemplaire, mise à jour pendant la saisie.
+function plate(c) {
+  if (!c.sn) return '';
+  const n = C.serialNote(c.sn, c.sof), u = C.certUrl(c.grade, c.cert);
+  return `<div class="plate"><p>Ton exemplaire</p><p class="num n"><b>${c.sn}</b>${c.sof ? `<span>sur ${c.sof}</span>` : ''}</p>${n || c.grade || c.cert ? `<p class="tags">${n ? `<span>${n}</span>` : ''}${c.grade ? `<span>${esc(c.grade)}</span>` : ''}${c.cert ? u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Certificat ${esc(c.cert)}${ico('out')}</a>` : `<span>Certificat ${esc(c.cert)}</span>` : ''}</p>` : ''}</div>`;
+}
+const livePlate = () => { const s = C.parseSerial($('#i-sn').value) || {}; $('#plate').innerHTML = plate({ ...s, grade: $('#i-grade').value.trim(), cert: $('#i-cert').value.trim() }); };
+// Photos de la fiche ouverte : { id, blob, url, isNew }. Écrites seulement à l'enregistrement.
+let pics = [];
+const picStrip = () => `${pics.map((p, k) => p.url ? `<button type="button" data-a="pic" data-v="${k}" aria-label="Voir la photo ${k + 1}"><img src="${p.url}" alt=""></button>` : '<span></span>').join('')}${pics.length < C.PHOTOS ? `<label class="addpic">${ico('plus')}<span>${pics.length ? 'Ajouter' : 'Ajouter une photo'}</span><input id="i-pics" type="file" accept="image/*" multiple></label>` : ''}`;
+const drawPics = () => { if ($('#pics')) $('#pics').innerHTML = picStrip(); };
+const freePics = () => { pics.forEach(p => p.url && URL.revokeObjectURL(p.url)); pics = []; };
+async function fillPics(l) {
+  for (const p of l) { try { p.blob = await getPhoto(p.id); } catch { continue; } if (p.blob) p.url = URL.createObjectURL(p.blob); else p.gone = true; }
+  if (pics !== l) { l.forEach(p => p.url && URL.revokeObjectURL(p.url)); return false; }
+  for (let k = l.length; k--;) if (l[k].gone) l.splice(k, 1); return true;
+}
+async function addPics(files) {
+  const c = cur, l = pics; let bad = 0, over = 0;
+  for (const f of files) {
+    if (l.length >= C.PHOTOS) { over++; continue; }
+    try {
+      const b = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), v = document.createElement('canvas'); v.width = Math.round(b.width * k); v.height = Math.round(b.height * k);
+      v.getContext('2d').drawImage(b, 0, 0, v.width, v.height); b.close(); const blob = await new Promise(ok => v.toBlob(ok, 'image/jpeg', .85)); if (!blob) throw 0;
+      if (cur !== c || pics !== l) return; l.push({ id: crypto.randomUUID(), blob, url: URL.createObjectURL(blob), isNew: true }); drawPics();
+    } catch { bad++; }
+  }
+  if (bad) toast('Une photo n’a pas pu être lue. Essaie en JPEG ou en PNG.'); else if (over) toast(`${C.PHOTOS} photos au maximum par carte.`);
+}
+const view = $('#view');
+function showPics(l, at, edit, name) {
+  view.innerHTML = `<div class="vw">${closeBtn.replace('"close"', '"vclose"')}${l.map((p, k) => `<figure><img src="${p.url}" alt="Photo ${k + 1} de ${esc(name)}"><figcaption class="row"><button type="button" class="b alt" data-a="vsave" data-v="${k}">Télécharger</button>${edit ? `<button type="button" class="b bad" data-a="vdel" data-v="${k}">Retirer</button>` : ''}</figcaption></figure>`).join('')}</div>`;
+  view.pics = l; view.label = name; if (!view.open) view.showModal(); view.querySelectorAll('figure')[at]?.scrollIntoView();
+}
+view.addEventListener('close', () => { if (view.own) view.pics.forEach(p => p.url && URL.revokeObjectURL(p.url)); view.own = false; view.innerHTML = ''; });
 function openSheet(c, m) {
+  freePics(); pics = (m === 'edit' && c.photos || []).map(id => ({ id })); if (pics.length) fillPics(pics).then(ok => ok && drawPics());
   cur = c; mode = m;
   const man = !c.ref, u = C.unit({ ...c, grade: c.grade || '' }, db), q = c.prices?.[c.finish || 'normal'], ed = m === 'edit', wish = m === 'wish';
   const art = c.big || c.img;
   sheet.innerHTML = `<form class="sheet${man ? ' plain' : ''}" id="cf" novalidate>${closeBtn}
   ${man ? '' : `<div class="stage">${art ? `<img class="glow" src="${esc(art)}" alt="">` : ''}<div class="tilt">${pic(c, true)}<span class="shine" aria-hidden="true"></span></div></div>`}<div class="stack on-bg body">
   <div><h2 id="sheet-t">${esc(c.name || 'Ajouter à la main')}</h2><p class="dim sm">${esc([c.set, c.number, c.rarity].filter(Boolean).join(' · '))}</p></div>
+  ${wish ? '' : `<div id="plate">${plate(c)}</div>`}
   ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
   ${ed && c.hist?.length > 1 ? chart('ch-it', c.hist) : ''}
   <div class="f">
@@ -296,6 +342,10 @@ function openSheet(c, m) {
   ${money('i-manual', man ? 'Valeur actuelle' : 'Prix manuel', c.manual)}
   <label>Classeur<select id="i-folder">${opts(same(db.folders), c.folder || ui.folder || db.folders[0])}</select></label>
   <p class="full dim sm">${man ? 'Sans cote automatique : mets la valeur à jour toi-même.' : 'Le prix manuel remplace la cote. Il est nécessaire pour une carte gradée, qui n’a pas de cote automatique.'}</p>
+  <details class="full one" ${c.prices?.serial || c.sn || c.cert || c.photos?.length ? 'open' : ''}><summary>Numéro, certificat et photos</summary><div class="f">
+  ${field('i-sn', 'Numéro de l’exemplaire', c.sn ? c.sof ? `${c.sn}/${c.sof}` : c.sn : '', 'placeholder="263/500" maxlength="20" autocomplete="off"')}
+  ${field('i-cert', 'Certificat de gradation', c.cert, 'maxlength="40" autocomplete="off"')}
+  <div class="full"><span class="lab">Tes photos</span><div class="pics" id="pics">${picStrip()}</div></div></div></details>
   <label class="full">Notes<textarea id="i-notes" rows="2">${esc(c.notes)}</textarea></label>`}
   </div><p class="down" id="ferr" role="alert"></p>
   <div class="row acts"><button class="b sun">${ed || (wish && c.id) ? 'Enregistrer' : wish ? 'Ajouter aux envies' : 'Ajouter à ma collection'}</button>${m === 'add' && ui.note ? '<button class="b alt" value="next">Ajouter et scanner la suivante</button>' : ''}
@@ -339,16 +389,20 @@ function submit(next) {
     if (cur.id) Object.assign(db.wishes.find(w => w.id === cur.id) || {}, out); else db.wishes.push({ ...base(), qty: 1, ...out });
   } else {
     const qty = Number(v('qty')); if (!Number.isInteger(qty) || qty < 1) return bad('La quantité doit être un nombre entier, au moins 1.');
+    const s = C.parseSerial(v('sn')); if (!s) return bad('Écris le numéro de l’exemplaire comme sur la carte, par exemple 263/500.');
+    if (s.sn && qty > 1) return bad('Un exemplaire numéroté est unique : mets la quantité à 1, et ajoute les autres un par un.');
+    if (s.sn && cur.ref && db.items.some(i => i.ref === cur.ref && i.sn === s.sn && !(mode === 'edit' && i.id === cur.id))) return bad(`Tu as déjà le numéro ${s.sn} de cette carte dans ta collection.`);
+    Object.assign(out, s, { cert: v('cert'), photos: pics.map(p => p.id) }); const fresh = pics.filter(p => p.isNew).map(p => [p.id, p.blob]);
     Object.assign(out, { qty, cond: v('cond'), lang: v('lang'), grade: v('grade'), folder: v('folder'), date: v('date') || null, notes: v('notes') });
     let it;
     if (mode === 'edit') {
-      it = db.items.find(i => i.id === cur.id); if (!it) return bad('Cette carte a été supprimée dans un autre onglet.');
+      it = db.items.find(i => i.id === cur.id); if (!it) return bad('Cette carte a été supprimée dans un autre onglet.'); putPhotos(fresh);
       if (it.finish !== (out.finish || it.finish) || it.cond !== out.cond || (it.grade || '') !== out.grade) it.hist = [];
       Object.assign(it, out);
-    } else { it = C.addItem(db.items, { ...base(), ...out }); if (cur.fromWish) db.wishes = db.wishes.filter(w => w.id !== cur.fromWish); }
+    } else { putPhotos(fresh); it = C.addItem(db.items, { ...base(), ...out }); if (cur.fromWish) db.wishes = db.wishes.filter(w => w.id !== cur.fromWish); }
     const u = C.unit(it, db); if (u !== null) it.hist = C.addPoint(it.hist || [], C.day(), u);
   }
-  save(); const m = mode; sheet.close(); render(); toast(m === 'add' ? 'Ajoutée à ta collection.' : 'Enregistré.'); if (next) scan();
+  save(); if (mode === 'edit') prune(); const m = mode; sheet.close(); render(); toast(m === 'add' ? 'Ajoutée à ta collection.' : 'Enregistré.'); if (next) scan();
 }
 
 /* ---------- Scan ---------- */
@@ -420,7 +474,10 @@ function sellNet() {
 const acts = {
   only: v => { ui.game = ui.game === v ? '' : v; render(); }, try: v => { $('#q').value = v; $('#sf').requestSubmit(); },
   scan,
-  close: () => sheet.close(), refresh: () => refresh(true), manual: () => openSheet({ game: 'pokemon', kind: 'card' }, 'add'),
+  close: () => sheet.close(), vclose: () => view.close(), pic: v => showPics(pics, +v, true, cur.name),
+  vsave: v => download(`${view.label.replace(/[^\p{L}\d]+/gu, '-').slice(0, 60)}-${+v + 1}.jpg`, view.pics[v].blob, 'image/jpeg'),
+  vdel: v => { if (!confirm('Retirer cette photo ? Elle sera effacée quand tu enregistreras la fiche.')) return; URL.revokeObjectURL(pics[v].url); pics.splice(+v, 1); drawPics(); pics.length ? showPics(pics, 0, true, cur.name) : view.close(); },
+  salepics: async v => { const s = db.sales[v], l = s.photos.map(id => ({ id })), ok = []; for (const p of l) { try { p.blob = await getPhoto(p.id); } catch { /* photo absente */ } if (p.blob) { p.url = URL.createObjectURL(p.blob); ok.push(p); } } if (!ok.length) return toast('Ces photos ne sont plus sur cet appareil.'); showPics(ok, 0, false, s.name); view.own = true; }, refresh: () => refresh(true), manual: () => openSheet({ game: 'pokemon', kind: 'card' }, 'add'),
   range: v => { ui.range = +v; saveUi(); render(); }, more: () => { ui.shown += 60; ui.view === 'home' ? $('#list').innerHTML = list() : render(); },
   sgame: v => { ui.sGame = v; ui.setQ = ''; saveUi(); go(ui.view); },
   item: v => openSheet(db.items.find(i => i.id === v), 'edit'), found: v => ui.addLot ? toLot(ui.addLot, ui.results[v]).then(toast, e => toast(e.message)) : openFound(ui.view === 'sets' && fin() === 'foil' ? { ...ui.results[v], finishes: 'foil' } : ui.results[v]), wish: v => openSheet(db.wishes.find(w => w.id === v), 'wish'),
@@ -434,7 +491,7 @@ const acts = {
   back: () => { token++; ui.set = ui.results = null; ui.err = ''; ui.busySearch = false; ui.sets ? render() : loadSets(); },
   towish: () => openSheet({ ...cur, finish: $('#i-fin')?.value || cur.finish, id: null }, 'wish'),
   got: () => openSheet({ ...cur, fromWish: cur.id, id: null }, 'add'),
-  del: () => { const wish = mode === 'wish'; if (!confirm(`Supprimer « ${cur.name} » ${wish ? 'de tes envies' : 'de ta collection'} ?`)) return; const k = wish ? 'wishes' : 'items'; db[k] = db[k].filter(i => i.id !== cur.id); save(); sheet.close(); render(); },
+  del: () => { const wish = mode === 'wish'; if (!confirm(`Supprimer « ${cur.name} » ${wish ? 'de tes envies' : 'de ta collection'} ?`)) return; const k = wish ? 'wishes' : 'items'; db[k] = db[k].filter(i => i.id !== cur.id); save(); prune(); sheet.close(); render(); },
   sell: () => { const u = C.unit(cur, db); $('#sellbox').innerHTML = `<h3 style="margin-bottom:10px">Vendre</h3><div class="f">${field('s-qty', `Quantité (sur ${cur.qty})`, 1, 'inputmode="numeric"')}${money('s-price', 'Prix de vente (unité)', u === null ? null : Math.round(u * 100) / 100)}${money('s-fee', 'Commission (%)', db.cfg.fee).replace('placeholder="€"', '')}${money('s-ship', 'Frais à ta charge', db.cfg.ship)}<p class="full n" id="s-net" role="status"></p><button type="button" class="b full" data-a="sellok">Confirmer la vente</button></div>`; sellNet(); $('#s-qty').focus(); },
   sellok: () => { const s = sellNet(); if (!s || !C.sell(db, cur.id, s.qty, s.price, C.day(), s.fees)) { $('#ferr').textContent = 'Vérifie la quantité, le prix et les frais.'; return; } save(); sheet.close(); render(); toast('Vente enregistrée.'); },
   newlot: () => { const l = { id: crypto.randomUUID(), name: `Lot du ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`.replace('du 1 ', 'du 1er '), date: C.day(), ask: null, cond: 'Excellent', lines: [] }; db.lots.unshift(l); save(); acts.lot(l.id); },
@@ -444,11 +501,15 @@ const acts = {
   rmlot: () => { const l = lotOf(ui.lot); if (!confirm(`Supprimer « ${l.name} » et ses ${l.lines.length} lignes ?`)) return; db.lots = db.lots.filter(x => x !== l); ui.lot = null; save(); render(); },
   buy: () => { const l = lotOf(ui.lot); sheet.innerHTML = `<form class="sheet plain" id="bf" novalidate>${closeBtn}<div class="stack body"><div><h2 id="sheet-t">J’ai acheté ce lot</h2><p class="dim sm">Les cartes passent dans ta collection. Le prix payé est réparti selon la valeur de chacune.</p></div><div class="f">${money('b-paid', 'Prix payé, port compris', l.ask)}${field('b-date', 'Date d’achat', C.day(), 'type="date"')}<label class="full">Classeur<select id="b-folder">${opts(same(db.folders), ui.folder || db.folders[0])}</select></label></div><p class="down" id="ferr" role="alert"></p><div class="row acts"><button class="b sun">Ajouter à ma collection</button></div></div></form>`; sheet.showModal(); },
   lotcsv: () => { const l = lotOf(ui.lot), t = C.lotStats(l, db), r = v => v == null ? null : Math.round(v * 100) / 100; download(`lot-${C.day()}.csv`, C.toCsv([['Jeu', 'Nom', 'Extension', 'Numéro', 'Finition', 'État', 'Quantité', 'Valeur unitaire', 'Total', 'Net estimé', 'Vente'], ...t.lines.map(({ it, u, net, single }) => [GAMES[it.game], it.name, it.set, it.number, finName(it.game, it.finish), it.ref ? it.cond : '', it.qty, r(u), u === null ? null : r(u * it.qty), r(net), u === null ? 'Sans cote' : single ? 'Unité' : 'Vrac']), [], ['', 'Cote totale', '', '', '', '', t.count, null, r(t.value), r(t.net)], ['', 'Prix maximum conseillé', '', '', '', '', null, null, r(t.max)], ['', 'Prix demandé', '', '', '', '', null, null, l.ask]]), 'text/csv;charset=utf-8'); },
-  rms: v => { if (!confirm('Retirer cette vente de l’historique ? La carte ne revient pas dans ta collection.')) return; db.sales.splice(+v, 1); save(); render(); },
+  rms: v => { if (!confirm('Retirer cette vente de l’historique ? La carte ne revient pas dans ta collection.')) return; db.sales.splice(+v, 1); save(); prune(); render(); },
   ren: v => { const o = db.folders[v], n = prompt('Nouveau nom du classeur', o)?.trim().slice(0, 60); if (!n || n === o) return; if (db.folders.includes(n)) return toast('Ce nom existe déjà.'); db.folders[v] = n; db.items.forEach(i => i.folder === o && (i.folder = n)); for (const s of Object.values(db.snaps)) if (o in s) { s[n] = s[o]; delete s[o]; } if (ui.folder === o) ui.folder = n; save(); render(); },
   rmf: v => { if (!confirm(`Supprimer le classeur « ${db.folders[v]} » ?`)) return; db.folders.splice(+v, 1); save(); render(); },
-  json: () => download(`classeur-${C.day()}.json`, JSON.stringify(db), 'application/json'),
-  csv: () => download(`classeur-${C.day()}.csv`, C.toCsv([['Classeur', 'Jeu', 'Nom', 'Extension', 'Numéro', 'Finition', 'État', 'Langue', 'Gradation', 'Quantité', 'Prix payé', 'Valeur unitaire', 'Date d’achat', 'Notes'], ...db.items.map(i => { const u = C.unit(i, db); return [i.folder, GAMES[i.game], i.name, i.set, i.number, i.kind === 'sealed' ? 'Scellé' : finName(i.game, i.finish), i.cond, LANGS[i.lang] || i.lang, i.grade, i.qty, i.paid, u === null ? null : Math.round(u * 100) / 100, i.date, i.notes]; })]), 'text/csv;charset=utf-8'),
+  json: async () => {
+    const photos = {}, ids = new Set([...db.items, ...db.sales].flatMap(i => i.photos || [])); if (ids.size) toast('Préparation de la sauvegarde avec tes photos…');
+    try { await chain; for (const id of ids) { const b = await getPhoto(id); if (b) photos[id] = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(b); }); } } catch { return toast('Une photo est illisible : la sauvegarde n’a pas été créée.'); }
+    download(`classeur-${C.day()}.json`, JSON.stringify(ids.size ? { ...db, photos } : db), 'application/json');
+  },
+  csv: () => download(`classeur-${C.day()}.csv`, C.toCsv([['Classeur', 'Jeu', 'Nom', 'Extension', 'Numéro', 'Finition', 'État', 'Langue', 'Gradation', 'Quantité', 'Prix payé', 'Valeur unitaire', 'Date d’achat', 'Notes', 'Exemplaire', 'Certificat'], ...db.items.map(i => { const u = C.unit(i, db); return [i.folder, GAMES[i.game], i.name, i.set, i.number, i.kind === 'sealed' ? 'Scellé' : finName(i.game, i.finish), i.cond, LANGS[i.lang] || i.lang, i.grade, i.qty, i.paid, u === null ? null : Math.round(u * 100) / 100, i.date, i.notes, i.sn ? i.sof ? `${i.sn} sur ${i.sof}` : i.sn : '', i.cert || '']; })]), 'text/csv;charset=utf-8'),
 };
 document.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
@@ -466,6 +527,8 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const { id, value } = e.target;
+  if (id.startsWith('i-') && $('#ferr')) $('#ferr').textContent = '';
+  if (['i-sn', 'i-cert', 'i-grade'].includes(id) && $('#i-sn')) livePlate();
   if (id === 'find') { ui.find = value; ui.shown = 60; $('#list').innerHTML = list(); }
   if (/^s-/.test(id)) sellNet();
   if (id === 'ask') { const l = lotOf(ui.lot), n = C.num(value); l.ask = n; const t = C.lotStats(l, db); $('#verdict').innerHTML = verdict(t, VERDICT[t.verdict], l); }
@@ -490,8 +553,9 @@ document.addEventListener('change', async e => {
     if (D.cond) db.cfg.cond[D.cond] = n; else db.cfg[D.cfg] = n; save(); toast('Réglage enregistré.');
   }
   if (id === 'rate') { const n = C.num(value); if (!n) return toast('Saisis un taux, par exemple 0,9.'); db.rate = n; db.rateAt = null; save(); toast('Taux enregistré.'); }
+  if (id === 'i-pics') { const l = [...e.target.files]; e.target.value = ''; addPics(l); }
   if (id === 'imp' && e.target.files[0]) {
-    try { const d = C.cleanDb(JSON.parse(await e.target.files[0].text())); if (confirm(`Remplacer ta collection actuelle (${db.items.length} lignes) par la sauvegarde (${d.items.length} lignes) ?`)) { db = d; save(); toast('Sauvegarde restaurée.'); } }
+    try { const raw = JSON.parse(await e.target.files[0].text()), d = C.cleanDb(raw); if (confirm(`Remplacer ta collection actuelle (${db.items.length} lignes) par la sauvegarde (${d.items.length} lignes) ?`)) { putPhotos(Object.entries(raw.photos || {}).filter(([id, u]) => /^[\w-]{1,40}$/.test(id) && /^data:image\/jpeg;base64,[\w+/=]+$/.test(u)).map(([id, u]) => [id, new Blob([Uint8Array.from(atob(u.slice(23)), x => x.charCodeAt(0))], { type: 'image/jpeg' })])); db = d; save(); prune(); toast('Sauvegarde restaurée.'); } }
     catch (x) { toast(x instanceof SyntaxError ? 'Ce fichier n’est pas une sauvegarde de Classeur.' : x.message); }
     render();
   }
@@ -501,7 +565,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
   sheet.addEventListener('pointermove', e => { const t = e.target.closest('.tilt'); if (!t) return; const r = t.parentElement.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(900px) rotateY(${x * 24}deg) rotateX(${-y * 18}deg)`; t.lastElementChild.style.transform = `translateX(${x * 90}%)`; });
   for (const ev of ['pointerout', 'pointerup', 'pointercancel']) sheet.addEventListener(ev, e => { const t = e.target.closest('.tilt'); if (t && !t.contains(e.relatedTarget)) t.style.transform = t.lastElementChild.style.transform = ''; });
 }
-sheet.addEventListener('close', () => { cur = null; sheet.innerHTML = ''; });
+sheet.addEventListener('close', () => { cur = null; freePics(); sheet.innerHTML = ''; });
 
 /* ---------- Démarrage ---------- */
 try { idb = await open(); db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); } catch { toast('Stockage indisponible : ta collection ne sera pas gardée (navigation privée ?).'); }
