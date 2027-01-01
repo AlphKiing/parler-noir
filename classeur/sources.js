@@ -74,7 +74,7 @@ const pokemon = {
 const mg = c => ({
   game: 'magic', ref: c.id, api: '', name: c.name, number: c.collector_number, set: c.set_name, rarity: c.rarity || '', code: c.set,
   img: (c.image_uris || c.card_faces?.[0]?.image_uris)?.small || '', big: (c.image_uris || c.card_faces?.[0]?.image_uris)?.normal || '',
-  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', prices: magicPrices(c.prices, c.cardmarket_id),
+  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', prices: magicPrices(c.prices, c.cardmarket_id, c.promo_types),
 });
 const sfList = (q, extra = '') => get(`${SF}/cards/search?q=${encodeURIComponent(q)}&unique=prints${extra}`);
 async function sfCollection(ids) {
@@ -125,7 +125,7 @@ const magic = {
   },
   async refresh(list) {
     const out = new Map();
-    try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices, c.cardmarket_id)); return { out }; }
+    try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices, c.cardmarket_id, c.promo_types)); return { out }; }
     catch (err) { return { out, err }; }
   },
 };
@@ -165,3 +165,10 @@ const onepiece = {
 
 export const sources = { pokemon, magic, onepiece };
 export async function usdRate() { const r = await get('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR'); return r?.rates?.EUR ?? null; }
+
+// Dernières ventes Cardmarket : journal tenu chaque nuit par tools/ventes.mjs, sur la branche classeur-data.
+const LOG = 'https://raw.githubusercontent.com/alphkiing/parler-noir/classeur-data';
+export async function cardmarketSales(cm) {
+  const s = await once('v' + Math.floor(cm / 1000), async () => await get(`${LOG}/${Math.floor(cm / 1000)}.json`) || {});
+  return s[cm] || null;
+}

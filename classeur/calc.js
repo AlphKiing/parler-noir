@@ -22,8 +22,8 @@ export function pokemonPrices(p) {
     stats: { normal: avg(''), foil: avg('-holo') },
   };
 }
-export const magicPrices = (p, id) => ({
-  cm: pos(id),
+export const magicPrices = (p, id, promo) => ({
+  cm: pos(id), serial: !!promo?.includes('serialized'),
   normal: quote(p?.eur, 'EUR', 'Cardmarket') || quote(p?.usd, 'USD', 'TCGplayer'),
   foil: quote(p?.eur_foil, 'EUR', 'Cardmarket') || quote(p?.usd_foil, 'USD', 'TCGplayer'),
 });
@@ -80,7 +80,23 @@ export function cardmarketUrl(it) {
   if (it.prices?.cm) return `https://www.cardmarket.com/fr/${g}/Products?idProduct=${it.prices.cm}`;
   return `https://www.cardmarket.com/fr/${g}/Products/Search?searchString=${encodeURIComponent(it.game === 'onepiece' ? it.number : it.name)}`;
 }
-export const ebaySoldUrl = it => `https://www.ebay.fr/sch/i.html?_nkw=${encodeURIComponent([it.name.replace(/\s*\(.*?\)/g, ''), it.game === 'magic' ? it.set : it.number, it.grade].filter(Boolean).join(' '))}&LH_Complete=1&LH_Sold=1`;
+// Nom court : « Elesh Norn // The Argent Etchings » et « (Parallel) » feraient échouer les recherches.
+const short = it => it.name.replace(/\s*\/\/.*/, '').replace(/\s*\(.*?\)/g, '');
+export const ebaySoldUrl = it => `https://www.ebay.fr/sch/i.html?_nkw=${encodeURIComponent([short(it), it.prices?.serial ? 'serialized' : it.game === 'magic' ? it.set : it.number, it.grade].filter(Boolean).join(' '))}&LH_Complete=1&LH_Sold=1${it.prices?.serial ? '&LH_PrefLoc=2' : ''}`;
+export const priceChartingUrl = it => `https://www.pricecharting.com/search-products?type=prices&q=${encodeURIComponent([short(it), it.prices?.serial ? 'serialized' : '', it.game === 'onepiece' ? it.number : it.game === 'magic' ? it.set : '#' + it.number.replace(/^0+(?=\d)/, '')].filter(Boolean).join(' '))}`;
+
+// Journal des ventes Cardmarket, par carte et finition : [prix le plus bas, moy. 30, moy. 7, date, prix, date, prix, date, prix], la plus récente d'abord.
+// Un prix de dernier jour ou une moyenne sur 7 qui bouge : il y a eu une vente. Date null = vente antérieure au début du suivi.
+export function recordSale(prev, g, day) {
+  const low = pos(g.low), p = pos(g.d1), d7 = pos(g.d7), d30 = pos(g.d30);
+  if (p === null) return prev ? [low, d30 ?? prev[1], d7 ?? prev[2], ...prev.slice(3)] : low === null ? null : [low, d30, d7];
+  const old = prev?.slice(3) || [], same = old.length > 0 && old[1] === p && (d7 === null || d7 === prev[2]);
+  return [low, d30, d7, ...(same || old[0] && old[0] === day ? old : [day, p, ...old]).slice(0, 6)];
+}
+export function readSales(rec) {
+  if (!rec) return null; const l = []; for (let i = 3; i < rec.length; i += 2) l.push({ date: rec[i], price: rec[i + 1] });
+  return { stats: { low: rec[0], d1: l[0]?.price ?? null, d7: rec[2], d30: rec[1] }, sales: l };
+}
 
 export function totals(items, ctx) {
   const t = { value: 0, count: 0, unpriced: 0, cost: 0, gain: 0, gainBase: 0 };
@@ -168,7 +184,7 @@ export function cleanDb(raw) {
     folder: db.folders.includes(i.folder) ? i.folder : db.folders[0], qty: Math.max(1, Math.floor(num(i.qty) || 1)),
     cond: str(i.cond), finish: i.finish === 'foil' ? 'foil' : 'normal', grade: str(i.grade), paid: num(i.paid), manual: num(i.manual),
     target: num(i.target), date: dt(i.date), notes: str(i.notes), at: num(i.at),
-    prices: i.prices ? { cm: num(i.prices.cm), normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
+    prices: i.prices ? { cm: num(i.prices.cm), serial: i.prices.serial === true, normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
     hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => dt(h?.[0]) && num(h[1]) !== null).map(h => [h[0], num(h[1])]),
   });
   db.items = raw.items.map(item);

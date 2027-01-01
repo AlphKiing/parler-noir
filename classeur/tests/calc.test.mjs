@@ -110,3 +110,18 @@ test('extension : raretés, filtres et tri', () => {
   assert.equal(go({ own: 'yes' }), '3'); assert.equal(go({ own: 'no', rarity: 'Commune' }), '24');
   assert.equal(c.arrange(l, { sort: 'high', rate: 1 })[0].k, 3);
 });
+test('journal des ventes : une vente par changement, trois gardées', () => {
+  let r = c.recordSale(undefined, { low: 9999, d1: 2400, d7: 1800, d30: 1700 }, null);
+  assert.deepEqual(r, [9999, 1700, 1800, null, 2400]);
+  assert.deepEqual(c.recordSale(r, { low: 9000, d1: 2400, d7: 1800, d30: 1700 }, '2027-01-01'), [9000, 1700, 1800, null, 2400]);
+  r = c.recordSale(r, { low: 9999, d1: 2700, d7: 1944, d30: 1786 }, '2027-01-02');
+  r = c.recordSale(r, { low: 9999, d1: 2700, d7: 2000, d30: 1790 }, '2027-01-03'); // même prix, mais la moyenne a bougé
+  r = c.recordSale(r, { low: null, d1: 1500, d7: 1900, d30: 1750 }, '2027-01-04');
+  assert.deepEqual(c.readSales(r).sales, [{ date: '2027-01-04', price: 1500 }, { date: '2027-01-03', price: 2700 }, { date: '2027-01-02', price: 2700 }]);
+  assert.deepEqual(c.recordSale(r, { low: 1, d1: null, d7: null, d30: null }, '2027-01-05').slice(3), r.slice(3));
+  assert.equal(c.recordSale(undefined, {}, null), null);
+});
+test('recherches : cartes doubles et numérotées', () => {
+  const it = { game: 'magic', name: 'Elesh Norn // The Argent Etchings', set: 'March of the Machine', number: '338', prices: { serial: true } };
+  assert.ok(c.ebaySoldUrl(it).includes('_nkw=Elesh%20Norn%20serialized&')); assert.ok(c.priceChartingUrl(it).endsWith('q=Elesh%20Norn%20serialized%20March%20of%20the%20Machine'));
+});

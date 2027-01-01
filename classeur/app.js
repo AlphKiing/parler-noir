@@ -1,5 +1,5 @@
 import * as C from './calc.js';
-import { sources, usdRate } from './sources.js';
+import { sources, usdRate, cardmarketSales } from './sources.js';
 
 const $ = (s, r = document) => r.querySelector(s), main = $('#main'), sheet = $('#sheet');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -210,9 +210,20 @@ function go(v) { token++; if (!['search', 'sets'].includes(v)) ui.addLot = null;
 
 /* ---------- Fiches ---------- */
 let cur = null, mode = '';
-const facts = c => { const s = c.prices?.stats?.[c.finish || 'normal']; return s && Object.values(s).some(x => x !== null) ? `<div class="facts n">${[['Dès', s.low], ['Moy. 1 j', s.d1], ['Moy. 7 j', s.d7], ['Moy. 30 j', s.d30]].map(([a, b]) => `<span class="sm">${a}<b>${eur(b)}</b></span>`).join('')}</div>` : ''; };
+const facts = c => { const s = c.prices?.stats?.[c.finish || 'normal'] || C.readSales(c.log?.[c.finish === 'foil' ? 1 : 0])?.stats; return s && Object.values(s).some(x => x !== null) ? `<div class="facts n">${[['Dès', s.low], ['Moy. 1 j', s.d1], ['Moy. 7 j', s.d7], ['Moy. 30 j', s.d30]].map(([a, b]) => `<span class="sm">${a}<b>${eur(b)}</b></span>`).join('')}</div>` : ''; };
 const field = (id, t, v, x = '') => `<label>${t}<input id="${id}" value="${esc(v ?? '')}" ${x}></label>`;
 const money = (id, t, v) => field(id, t, v == null ? '' : String(v).replace('.', ','), 'inputmode="decimal" placeholder="€" autocomplete="off"');
+// Trois dernières ventes Cardmarket connues pour cette finition.
+function soldBox(c) {
+  if (c.game === 'onepiece' || !c.prices || c.log === undefined) return '';
+  const l = C.readSales(c.log?.[c.finish === 'foil' ? 1 : 0])?.sales || [];
+  return `<div class="soldbox"><h3>Dernières ventes Cardmarket</h3>${l.length ? `<ol>${l.map((s, k) => `<li class="n"><b>${eur(s.price)}</b><span class="dim sm">${s.date ? esc(date(s.date)) : k ? 'Plus ancienne' : 'Dernière vente, date inconnue'}</span></li>`).join('')}</ol><p class="dim sm">Prix moyen du jour de vente, tous états confondus.${l.length < 3 ? ' Les prochaines ventes s’ajouteront ici, avec leur date.' : ''}</p>` : '<p class="dim sm">Aucune vente connue pour cette finition.</p>'}</div>`;
+}
+async function loadSold(c) {
+  if (c.log !== undefined || c.game === 'onepiece' || !c.prices?.cm) return;
+  let log; try { log = await cardmarketSales(c.prices.cm); } catch { return; } // hors ligne : la fiche reste complète sans ce bloc
+  if (cur !== c) return; c.log = log; livePrice();
+}
 const mine = c => { const l = db.sales.filter(s => s.ref && s.ref === c.ref).slice(-4).reverse(); return l.length ? `<div class="facts one n"><span class="sm">Tes ventes de cette carte</span>${l.map(s => `<b>${eur(s.price)} <small>${esc(date(s.date))}${s.qty > 1 ? ` · ×${s.qty}` : ''}</small></b>`).join('')}</div>` : ''; };
 function openSheet(c, m) {
   cur = c; mode = m;
@@ -221,7 +232,7 @@ function openSheet(c, m) {
   sheet.innerHTML = `<form class="sheet${man ? ' plain' : ''}" id="cf" novalidate>${closeBtn}
   ${man ? '' : `<div class="stage">${art ? `<img class="glow" src="${esc(art)}" alt="">` : ''}<div class="tilt">${pic(c, true)}<span class="shine" aria-hidden="true"></span></div></div>`}<div class="stack on-bg body">
   <div><h2 id="sheet-t">${esc(c.name || 'Ajouter à la main')}</h2><p class="dim sm">${esc([c.set, c.number, c.rarity].filter(Boolean).join(' · '))}</p></div>
-  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p></div><div id="facts">${facts(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a></div>${mine(c)}`}
+  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
   ${ed && c.hist?.length > 1 ? chart('ch-it', c.hist) : ''}
   <div class="f">
   ${man ? `<div class="full">${field('i-name', 'Nom', c.name, 'maxlength="200"')}</div>${field('i-set', 'Extension', c.set)}<label>Jeu<select id="i-game">${opts(GAMES, c.game)}</select></label><label class="full">Type<select id="i-kind">${opts({ card: 'Carte', sealed: 'Produit scellé (display, coffret…)' }, c.kind)}</select></label>` : ''}
@@ -244,14 +255,14 @@ function openSheet(c, m) {
   ${ed ? '<button type="button" class="b alt" data-a="sell">Vendre</button>' : ''}${c.id && m !== 'add' ? '<button type="button" class="b bad" data-a="del">Supprimer</button>' : ''}</div>
   <div id="sellbox"></div></div></form>`;
   if (!sheet.open) sheet.showModal();
-  sheet.scrollTop = 0; mount(sheet);
+  sheet.scrollTop = 0; mount(sheet); loadSold(c);
 }
 const srcText = (c, q) => baseText(c, q) + (q && c.manual == null && !c.grade && !c.loading && C.wear(c, db) !== 1 ? ` · état ${c.cond} : ${nb(C.wear(c, db) * 100)} % de ${eur(C.toEur(q, db.rate))}` : '');
 const baseText = (c, q) => c.loading ? 'Chargement du prix…' : c.grade && c.manual == null ? 'Carte gradée : saisis son prix' : c.manual != null ? 'Prix manuel' : !q ? 'Pas de cote pour cette finition' : q.cur === 'USD' ? `${q.src} · ${q.v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })} converti` : `Tendance ${q.src}`;
 function livePrice() {
   if (!cur?.ref || !$('#price')) return;
   const c = { ...cur, finish: $('#i-fin')?.value || cur.finish || 'normal', cond: $('#i-cond')?.value || cur.cond, grade: $('#i-grade')?.value.trim() || '', manual: $('#i-manual') ? C.num($('#i-manual').value) : cur.manual ?? null };
-  $('#price').textContent = eur(C.unit(c, db)); $('#src').textContent = srcText(c, c.prices?.[c.finish]); $('#facts').innerHTML = facts(c); $('#cmlink').href = C.cardmarketUrl(c);
+  $('#price').textContent = eur(C.unit(c, db)); $('#src').textContent = srcText(c, c.prices?.[c.finish]); $('#facts').innerHTML = facts(c); $('#sold').innerHTML = soldBox(c); $('#cmlink').href = C.cardmarketUrl(c);
 }
 async function openFound(c) {
   const full = { ...c, lang: c.game === 'pokemon' ? c.api : c.game === 'onepiece' ? 'en' : 'fr', finish: c.finishes || 'normal', loading: !c.prices };
@@ -261,7 +272,7 @@ async function openFound(c) {
     const d = await sources[c.game].card(c.ref, c.api);
     if (cur !== full) return;
     if (d) { full.prices = d.prices; full.rarity = d.rarity; if (!d.prices.normal && d.prices.foil && $('#i-fin')) $('#i-fin').value = full.finish = 'foil'; }
-    full.loading = false; livePrice();
+    full.loading = false; livePrice(); loadSold(full);
   } catch (e) { if (cur === full) { full.loading = false; $('#src').textContent = e.message; } }
 }
 function submit(next) {

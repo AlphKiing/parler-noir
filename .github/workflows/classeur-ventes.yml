@@ -1,0 +1,41 @@
+# Chaque nuit, note les nouvelles ventes Cardmarket pour Classeur, sur la branche classeur-data.
+# Cette branche est réécrite en un seul commit : le dépôt ne grossit pas.
+name: Classeur - ventes Cardmarket
+on:
+  schedule:
+    - cron: '23 3 * * *'
+    - cron: '41 9 * * *' # second essai ; ne fait rien si la nuit est déjà notée
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: classeur-ventes
+jobs:
+  ventes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reprendre le journal
+        # Une panne ici doit arrêter la tâche : repartir de zéro effacerait les ventes déjà notées.
+        run: |
+          if [ -n "$(git ls-remote origin refs/heads/classeur-data)" ]; then
+            git fetch --depth 1 origin classeur-data
+            git worktree add --detach "$RUNNER_TEMP/data" FETCH_HEAD
+            test -s "$RUNNER_TEMP/data/meta.json"
+            mkdir "$RUNNER_TEMP/log" && cp "$RUNNER_TEMP/data"/*.json "$RUNNER_TEMP/log/"
+          fi
+      - name: Noter les ventes
+        run: node classeur/tools/ventes.mjs "$RUNNER_TEMP/log"
+      - name: Publier
+        run: |
+          cd "$RUNNER_TEMP/log"
+          if [ -d ../data ] && cmp -s meta.json ../data/meta.json; then exit 0; fi
+          git init -q -b classeur-data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add . && git commit -qm "Ventes Cardmarket du $(date -I)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" classeur-data

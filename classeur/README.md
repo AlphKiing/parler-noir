@@ -28,3 +28,7 @@ Tous les taux se règlent dans « Gérer » (`CFG` dans `calc.js` pour les valeu
 ## Extensions
 
 Tri par numéro, rareté ou prix, filtres par rareté et par cartes possédées ou manquantes (`arrange` et `rarities` dans `calc.js`). Pour Pokémon, la rareté vient d'une demande groupée et les prix sont chargés carte par carte, seulement au premier tri par prix.
+
+## Dernières ventes
+
+`tools/ventes.mjs` lit chaque nuit le guide de prix public de Cardmarket et note, pour chaque carte Magic et Pokémon, le prix moyen des trois derniers jours de vente (`recordSale` dans `calc.js`). Lancé par `.github/workflows/classeur-ventes.yml`, rangé par tranches de 1000 identifiants sur la branche `classeur-data`. Cardmarket ne publie ni le détail des ventes ni l'historique : les dates commencent au premier passage.
