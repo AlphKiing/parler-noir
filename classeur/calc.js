@@ -253,11 +253,33 @@ export function rarities(cards) {
   for (const c of cards) { const n = rarityName(c); if (n) m.set(n, { n: (m.get(n)?.n || 0) + 1, rank: Math.max(m.get(n)?.rank ?? -1, rarityRank(c)) }); }
   return [...m].map(([name, x]) => ({ name, ...x })).sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, 'fr'));
 }
-export const setPrice = (c, rate) => toEur(c.prices?.normal || c.prices?.foil, rate);
+// fin : '' (peu importe, la moins chère des deux), 'normal' ou 'foil'.
+export function setPrice(c, rate, fin = '') {
+  if (fin) return toEur(c.prices?.[fin], rate);
+  const l = [c.prices?.normal, c.prices?.foil].map(q => toEur(q, rate)).filter(v => v !== null); return l.length ? Math.min(...l) : null;
+}
+// La carte existe-t-elle dans cette finition ? fins est donné par la source ; inconnu = oui.
+export const inFinish = (c, fin) => !fin || !c.fins || c.fins.includes(fin);
 // Cartes d'une extension filtrées puis triées, avec leur place d'origine. own : '' | 'yes' | 'no'. Sans cote : toujours à la fin.
-export function arrange(cards, { sort = 'num', rarity = '', own = '', has = () => false, rate }) {
-  const l = cards.map((c, k) => ({ c, k, p: setPrice(c, rate), r: rarityRank(c) })).filter(({ c }) => (!rarity || rarityName(c) === rarity) && (!own || has(c) === (own === 'yes')));
+export function arrange(cards, { sort = 'num', rarity = '', own = '', has = () => false, rate, only, fin }) {
+  const l = cards.map((c, k) => ({ c, k, p: setPrice(c, rate, fin), r: rarityRank(c) })).filter(({ c }) => (!only || only.has(c)) && (!rarity || rarityName(c) === rarity) && (!own || has(c) === (own === 'yes')));
   const price = s => (a, b) => a.p === null || b.p === null ? (a.p === null) - (b.p === null) : s * (a.p - b.p);
   const by = { rare: (a, b) => b.r - a.r, common: (a, b) => a.r - b.r, high: price(-1), low: price(1) }[sort];
   return by ? l.sort((a, b) => by(a, b) || a.k - b.k) : l;
+}
+
+// Set de base. Pokémon : sans les secrètes (official = nombre imprimé, 4/102). Magic et One Piece : une seule version
+// de chaque carte, celle que tu possèdes sinon la plus simple (plus petit numéro, ou nom sans « (Parallel) »).
+export function mainCards(cards, official, has = () => false) {
+  const g = cards[0]?.game;
+  if (g === 'pokemon') { const l = official ? cards.filter(c => /^\d+$/.test(c.number) && +c.number <= official) : []; return l.length ? l : cards; }
+  const m = new Map(), rank = c => g === 'magic' ? (/^\d+$/.test(c.number) ? +c.number : 1e6) : c.name.length;
+  for (const c of cards) { const k = g === 'magic' ? c.name : c.number, o = m.get(k); if (!o || has(c) - has(o) > 0 || has(c) === has(o) && rank(c) < rank(o)) m.set(k, c); }
+  const keep = new Set(m.values()); return cards.filter(c => keep.has(c));
+}
+// Où en est une extension : cost = prix des cartes manquantes cotées, unpriced = manquantes sans cote, todo = prix pas encore demandés.
+export function completion(cards, has, rate, fin) {
+  const t = { n: 0, tot: cards.length, miss: [], cost: 0, unpriced: 0, todo: 0 };
+  for (const c of cards) { if (has(c)) { t.n++; continue; } const p = setPrice(c, rate, fin); t.miss.push(c); if (!c.prices) t.todo++; else if (p === null) t.unpriced++; else t.cost += p; }
+  return t;
 }

@@ -26,9 +26,9 @@ function save() {
 }
 channel && (channel.onmessage = async () => { db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); if (!sheet.open) render(); });
 
-const ui = { view: 'home', folder: '', range: 30, game: '', sort: 'value', find: '', sGame: 'pokemon', lang: 'fr', q: '', results: null, shown: 60, sets: null, set: null, setQ: '', err: '', busy: false, lot: null, addLot: null, sSort: 'num', sRar: '', sOwn: '', sLoad: '' };
+const ui = { view: 'home', folder: '', range: 30, game: '', sort: 'value', find: '', sGame: 'pokemon', lang: 'fr', q: '', results: null, shown: 60, sets: null, set: null, setQ: '', err: '', busy: false, lot: null, addLot: null, sSort: 'num', sRar: '', sOwn: '', sLoad: '', sMain: false, sFin: '', mine: false, sAll: '' };
 try { Object.assign(ui, JSON.parse(localStorage.getItem('classeur-ui') || '{}')); } catch { /* préférences illisibles : valeurs par défaut */ }
-const saveUi = () => { try { localStorage.setItem('classeur-ui', JSON.stringify({ folder: ui.folder, range: ui.range, sort: ui.sort, sGame: ui.sGame, lang: ui.lang })); } catch { /* sans gravité */ } };
+const saveUi = () => { try { localStorage.setItem('classeur-ui', JSON.stringify({ folder: ui.folder, range: ui.range, sort: ui.sort, sGame: ui.sGame, lang: ui.lang, sMain: ui.sMain, sFin: ui.sFin, mine: ui.mine })); } catch { /* sans gravité */ } };
 
 let tt; const toast = m => { $('#toast').textContent = m; clearTimeout(tt); tt = setTimeout(() => $('#toast').textContent = '', 4200); };
 
@@ -108,18 +108,37 @@ function list() {
 }
 const more = n => n > ui.shown ? `<p style="margin-top:20px"><button class="b alt" data-a="more">Afficher la suite (${n - ui.shown})</button></p>` : '';
 const owned = () => { const m = new Map(); for (const i of db.items) if (i.ref) m.set(i.game + i.ref, (m.get(i.game + i.ref) || 0) + i.qty); return m; };
-const tile = (c, k, q, sub, miss) => { const e = C.setPrice(c, db.rate); return `<button class="it${miss && !q ? ' miss' : ''}" data-a="found" data-v="${k}">${pic(c, false, q ? `<span class="qty">×${q}</span>` : '')}<span class="nm">${esc(c.name)}</span><span class="dim sm">${esc(sub.filter(Boolean).join(' · '))}</span>${e !== null ? `<span class="pr n">${eur(e)}</span>` : ''}</button>`; };
+const tile = (c, k, q, sub, miss, f) => { const e = C.setPrice(c, db.rate, f); return `<button class="it${miss && !q ? ' miss' : ''}" data-a="found" data-v="${k}">${pic(c, false, q ? `<span class="qty">×${q}</span>` : '')}<span class="nm">${esc(c.name)}</span><span class="dim sm">${esc(sub.filter(Boolean).join(' · '))}</span>${e !== null ? `<span class="pr n">${eur(e)}</span>` : ''}</button>`; };
 const found = cards => { const o = owned(); return `<div class="grid">${cards.slice(0, ui.shown).map((c, k) => tile(c, k, o.get(c.game + c.ref), [c.set, c.number])).join('')}</div>${more(cards.length)}`; };
 // Cartes d'une extension : tri, rareté, possédées ou manquantes.
-const setTools = () => { const r = C.rarities(ui.results); return `<div class="stack filters">${seg('sown', { '': 'Toutes', yes: 'Possédées', no: 'Manquantes' }, ui.sOwn)}<div class="row tools">${r.length > 1 ? `<select class="auto" id="srar" aria-label="Rareté">${opts({ '': 'Rareté : toutes', ...Object.fromEntries(r.map(x => [x.name, `${x.name} (${x.n})`])) }, ui.sRar)}</select>` : ''}<select class="auto" id="ssort" aria-label="Tri">${opts({ num: 'Par numéro', ...(r.length > 1 ? { rare: 'Plus rares', common: 'Plus communes' } : {}), high: 'Plus chères', low: 'Moins chères' }, ui.sSort)}</select></div></div>`; };
-function setGrid() {
-  const o = owned(), l = C.arrange(ui.results, { sort: ui.sSort, rarity: ui.sRar, own: ui.sOwn, has: c => o.has(c.game + c.ref), rate: db.rate });
-  return `<p class="dim sm" id="setst" role="status">${ui.sLoad || `${l.length} carte${l.length > 1 ? 's' : ''}`}</p>${l.length ? `<div class="grid">${l.slice(0, ui.shown).map(({ c, k }) => tile(c, k, o.get(c.game + c.ref), [c.number, C.rarityName(c)], ui.sOwn !== 'no')).join('')}</div>${more(l.length)}` : `<p>${ui.sOwn === 'yes' && !ui.sRar ? 'Tu n’as encore aucune carte de cette extension.' : ui.sOwn === 'no' && !ui.sRar ? 'Tu as toutes les cartes de cette extension.' : 'Aucune carte ne correspond à ces filtres.'}</p>`}`;
+// Finition choisie dans les extensions. One Piece n'en a qu'une.
+const fin = () => ui.sGame === 'onepiece' ? '' : ui.sFin;
+const ownedIn = f => { const m = new Map(); for (const i of db.items) if (i.ref && (!f || (i.finish || 'normal') === f)) m.set(i.game + i.ref, (m.get(i.game + i.ref) || 0) + i.qty); return m; };
+const has = () => { const o = ownedIn(fin()); return c => o.has(c.game + c.ref); };
+const pickSet = (cards, set) => { const l = cards.filter(c => C.inFinish(c, fin())); return ui.sMain ? C.mainCards(l, set.official, has()) : l; };
+const base = () => pickSet(ui.results, ui.set);
+const plural = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
+// Derniers coûts calculés, pour les montrer dans la liste des extensions. Se recalculent, donc hors de la sauvegarde.
+const costs = (() => { try { return JSON.parse(localStorage.getItem('classeur-sets')) || {}; } catch { return {}; } })();
+const costKey = s => `${ui.sGame}/${ui.sGame === 'pokemon' ? ui.lang : ''}/${s.id}/${ui.sMain ? 1 : 0}${fin()}`;
+function keepCost(s, t) { if (t.todo) return; costs[costKey(s)] = { n: t.n, tot: t.tot, cost: Math.round(t.cost * 100) / 100, unpriced: t.unpriced, at: C.day() }; try { localStorage.setItem('classeur-sets', JSON.stringify(costs)); } catch { /* sans gravité */ } }
+const verPick = () => `<select class="auto" id="sver" aria-label="Versions">${opts({ all: 'Toutes les versions', base: 'Set de base' }, ui.sMain ? 'base' : 'all')}</select>${ui.sGame === 'onepiece' ? '' : `<select class="auto" id="sfin" aria-label="Finition">${opts({ '': 'Foil ou non', normal: ui.sGame === 'pokemon' ? 'Normale / holo' : 'Non foil', foil: ui.sGame === 'pokemon' ? 'Reverse' : 'Foil' }, ui.sFin)}</select>`}`;
+const finWord = () => ({ normal: ui.sGame === 'pokemon' ? ' en normale ou holo' : ' non foil', foil: ui.sGame === 'pokemon' ? ' en reverse' : ' en foil' }[fin()] || '');
+function setCost() {
+  const t = C.completion(base(), has(), db.rate, fin()), m = t.miss.length; if (!t.tot) return `<div class="panel finish"><p>Cette extension n’a aucune carte${finWord()}.</p></div>`; keepCost(ui.set, t);
+  if (!m) return `<div class="panel finish"><h2>Extension complète</h2><p>Tu as les ${t.tot} cartes${finWord()}. Bravo !</p></div>`;
+  return `<div class="panel finish"><p>Il te manque <b class="n">${plural(m, 'carte')}</b>${finWord()}</p>${t.todo ? `<div class="row"><button class="b sun" data-a="setcost" ${ui.sLoad ? 'disabled' : ''}>${ui.sLoad ? 'Calcul en cours…' : 'Calculer le coût pour la finir'}</button></div>` : `<p class="total n">${eur(t.cost)}</p><p class="dim sm">Coût estimé pour la finir, ${fin() || ui.sGame === 'onepiece' ? 'au prix de la cote' : 'dans la finition la moins chère'} et sans les frais de port.${t.unpriced ? ` ${plural(t.unpriced, 'carte')} sans cote, non comptée${t.unpriced > 1 ? 's' : ''}.` : ''}</p><div class="row"><button class="b" data-a="buylist">Copier la liste d’achat</button></div>`}</div>`;
 }
-const drawSet = () => { if (ui.view === 'sets' && ui.set && ui.results?.length) $('#setgrid').innerHTML = setGrid(); };
+const setHead = () => { const t = C.completion(base(), has(), db.rate); return `<p class="n"><b>${t.n} sur ${t.tot}</b> cartes</p><div class="prog"><i style="width:${t.tot ? t.n / t.tot * 100 : 0}%"></i></div>`; };
+const setTools = () => { const r = C.rarities(base()); return `<div class="stack filters">${seg('sown', { '': 'Toutes', yes: 'Possédées', no: 'Manquantes' }, ui.sOwn)}<div class="row tools">${verPick()}${r.length > 1 ? `<select class="auto" id="srar" aria-label="Rareté">${opts({ '': 'Rareté : toutes', ...Object.fromEntries(r.map(x => [x.name, `${x.name} (${x.n})`])) }, ui.sRar)}</select>` : ''}<select class="auto" id="ssort" aria-label="Tri">${opts({ num: 'Par numéro', ...(r.length > 1 ? { rare: 'Plus rares', common: 'Plus communes' } : {}), high: 'Plus chères', low: 'Moins chères' }, ui.sSort)}</select></div></div>`; };
+function setGrid() {
+  const o = ownedIn(fin()), l = C.arrange(ui.results, { sort: ui.sSort, rarity: ui.sRar, own: ui.sOwn, has: has(), rate: db.rate, only: new Set(base()), fin: fin() });
+  return `<p class="dim sm" id="setst" role="status">${ui.sLoad || `${l.length} carte${l.length > 1 ? 's' : ''}`}</p>${l.length ? `<div class="grid">${l.slice(0, ui.shown).map(({ c, k }) => tile(c, k, o.get(c.game + c.ref), [c.number, C.rarityName(c)], ui.sOwn !== 'no', fin())).join('')}</div>${more(l.length)}` : `<p>${ui.sOwn === 'yes' && !ui.sRar ? 'Tu n’as encore aucune carte de cette extension.' : ui.sOwn === 'no' && !ui.sRar ? 'Tu as toutes les cartes de cette extension.' : 'Aucune carte ne correspond à ces filtres.'}</p>`}`;
+}
+const drawSet = () => { if (ui.view === 'sets' && ui.set && ui.results?.length) { $('#setgrid').innerHTML = setGrid(); $('#setcost').innerHTML = setCost(); } };
 // La liste Pokémon arrive sans prix : ils sont demandés carte par carte, seulement quand on trie par prix.
 async function setPrices() {
-  const cards = ui.results, set = ui.set, todo = cards.filter(c => !c.prices); if (ui.sGame !== 'pokemon' || !todo.length || ui.sLoad) return;
+  const cards = ui.results, set = ui.set, todo = base().filter(c => !c.prices); if (ui.sGame !== 'pokemon' || !todo.length || ui.sLoad) return;
   const here = () => ui.set === set && ui.results === cards; let n = 0;
   ui.sLoad = 'Chargement des prix…'; drawSet();
   const { out, err } = await sources.pokemon.refresh(todo, () => { if (!here()) return false; n++; ui.sLoad = `Chargement des prix : ${n} sur ${todo.length}`; if ($('#setst')) $('#setst').textContent = ui.sLoad; });
@@ -139,15 +158,45 @@ const search = () => `<section class="w sec on-bg stack"><h1>Chercher une carte<
   ${state()}${ui.results ? ui.results.length ? `<p class="${ui.note ? 'note' : 'dim sm'}">${ui.note ? esc(ui.note) : `${ui.results.length} résultat${ui.results.length > 1 ? 's' : ''}`}</p>${found(ui.results)}` : '<div class="stack"><p>Aucune carte trouvée. Essaie un nom plus court ou une autre langue.</p><button class="b alt" data-a="manual">Ajouter à la main</button></div>' : ''}</section>`;
 function sets() {
   if (ui.set) {
-    const o = owned(), n = ui.results?.filter(c => o.has(c.game + c.ref)).length || 0, tot = ui.results?.length || 0;
-    return `<header class="hero slim"><div class="w"><button class="x" data-a="back" aria-label="Toutes les extensions">${ico('back')}</button><div class="sethead">${ui.set.logo && ui.sGame === 'pokemon' ? `<img src="${esc(ui.set.logo)}" alt="">` : ''}<h1>${esc(ui.set.name)}</h1></div>${tot ? `<p class="n"><b>${n} sur ${tot}</b> cartes</p><div class="prog"><i style="width:${n / tot * 100}%"></i></div>` : ''}</div></header><section class="w sec on-bg stack">${state()}${tot ? `${setTools()}<div id="setgrid">${setGrid()}</div>` : ui.results ? '<p>Cette extension n’a pas encore de cartes dans la source.</p>' : ''}</section>`;
+    const tot = ui.results?.length || 0;
+    return `<header class="hero slim"><div class="w"><button class="x" data-a="back" aria-label="Toutes les extensions">${ico('back')}</button><div class="sethead">${ui.set.logo && ui.sGame === 'pokemon' ? `<img src="${esc(ui.set.logo)}" alt="">` : ''}<h1>${esc(ui.set.name)}</h1></div>${tot ? setHead() : ''}</div></header><section class="w sec on-bg stack">${state()}${tot ? `<div id="setcost">${setCost()}</div>${setTools()}<div id="setgrid">${setGrid()}</div>` : ui.results ? '<p>Cette extension n’a pas encore de cartes dans la source.</p>' : ''}</section>`;
   }
-  return `<section class="w sec on-bg stack"><h1>Extensions</h1>${gameBar()}<span class="sbox">${ico('find')}<input id="setq" type="search" placeholder="Filtrer les extensions" aria-label="Filtrer les extensions" value="${esc(ui.setQ)}"></span>${state(true)}<div id="setl">${setList()}</div></section>`;
+  return `<section class="w sec on-bg stack"><h1>Extensions</h1>${gameBar()}<span class="sbox">${ico('find')}<input id="setq" type="search" placeholder="Filtrer les extensions" aria-label="Filtrer les extensions" value="${esc(ui.setQ)}"></span>${state(true)}${ui.sets ? `${seg('smine', { '': 'Toutes', on: 'Commencées' }, ui.mine ? 'on' : '')}<div id="sall">${allBox()}</div><div id="setl">${setList()}</div>` : ''}</section>`;
+}
+// Cartes différentes possédées par extension. Pokémon : l'identifiant suffit, quelle que soit la langue.
+function started() {
+  const m = new Map(); for (const i of db.items) if (i.ref && i.game === ui.sGame) { const k = i.game === 'pokemon' ? i.ref.slice(0, i.ref.lastIndexOf('-')) : i.set; m.set(k, (m.get(k) || new Set()).add(i.ref)); }
+  return s => m.get(ui.sGame === 'pokemon' ? s.id : s.name)?.size || 0;
 }
 function setList() {
-  const have = new Map(); for (const i of db.items) if (i.ref && i.game === ui.sGame) have.set(i.set, (have.get(i.set) || new Set()).add(i.ref));
-  const l = (ui.sets || []).map((s, k) => [s, k]).filter(([s]) => s.name.toLowerCase().includes(ui.setQ.toLowerCase())).slice(0, 300);
-  return `<div class="sets">${l.map(([s, k]) => { const n = have.get(s.name)?.size || 0; return `<button data-a="set" data-v="${k}"><span class="logo ${ui.sGame}">${s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" decoding="async">` : ''}<span>${esc(ui.sGame === 'pokemon' ? s.name.split(/[\s:–-]+/).filter(w => w.length > 2 || /\d/.test(w)).slice(0, 3).map(w => /^\d/.test(w) ? w : w[0]).join('').toUpperCase() : String(s.id).toUpperCase())}</span></span><b>${esc(s.name)}</b><small class="n">${n ? `${n}${s.total ? ` sur ${s.total}` : ''} dans ta collection` : s.total ? s.total + ' cartes' : ''}</small>${n && s.total ? `<i><u style="width:${Math.min(100, n / s.total * 100)}%"></u></i>` : ''}</button>`; }).join('')}</div>`;
+  const have = started(), f = ui.setQ.toLowerCase();
+  let l = (ui.sets || []).map((s, k) => [s, k, have(s)]).filter(([s, , n]) => s.name.toLowerCase().includes(f) && (!ui.mine || n));
+  if (ui.mine) l.sort((a, b) => b[2] / (b[0].total || 999) - a[2] / (a[0].total || 999));
+  l = l.slice(0, 300);
+  if (!l.length) return `<p>${ui.mine && !f ? 'Tu n’as encore aucune carte de ce jeu. Ajoute-en une, ou choisis une extension dans « Toutes ».' : 'Aucune extension ne correspond.'}</p>`;
+  const word = s => esc(ui.sGame === 'pokemon' ? s.name.split(/[\s:–-]+/).filter(w => w.length > 2 || /\d/.test(w)).slice(0, 3).map(w => /^\d/.test(w) ? w : w[0]).join('').toUpperCase() : String(s.id).toUpperCase());
+  return `<div class="sets">${l.map(([s, k, n]) => { const t = costs[costKey(s)], fresh = t && (n || !t.n); return `<button data-a="set" data-v="${k}"><span class="logo ${ui.sGame}">${s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" decoding="async">` : ''}<span>${word(s)}</span></span><b>${esc(s.name)}</b><small class="n">${n ? `${n}${s.total ? ` sur ${s.total}` : ''} dans ta collection` : s.total ? s.total + ' cartes' : ''}</small>${n && s.total ? `<i><u style="width:${Math.min(100, n / s.total * 100)}%"></u></i>` : ''}${fresh ? `<span class="chg n${t.tot === t.n ? ' up' : ''}">${t.tot === t.n ? 'Complète' : `${eur(t.cost)} pour la finir`}</span>` : ''}</button>`; }).join('')}</div>`;
+}
+// Calcule le coût de toutes les extensions commencées du jeu, l'une après l'autre. Quitter l'écran arrête le calcul.
+async function allCosts() {
+  const have = started(), l = (ui.sets || []).filter(have), me = token, game = ui.sGame, here = () => me === token && ui.view === 'sets' && !ui.set; if (!l.length || ui.sAll) return;
+  const say = t => { ui.sAll = t; if (here() && $('#sall')) $('#sall').innerHTML = allBox(); }; let bad = 0;
+  for (const [k, s] of l.entries()) {
+    say(`${k + 1} sur ${l.length} : ${s.name}`);
+    try {
+      let cards = await sources[game].setCards(s.id, ui.lang); if (!here()) break; cards = pickSet(cards, s);
+      const t0 = cards.filter(c => !c.prices && !has()(c));
+      if (t0.length) { const { out, err } = await sources[game].refresh(t0, () => here()); for (const c of t0) if (out.has(c.ref)) c.prices = out.get(c.ref); if (err) bad++; }
+      if (!here()) break; if (cards.length) keepCost(s, C.completion(cards, has(), db.rate, fin()));
+      $('#setl').innerHTML = setList();
+    } catch { bad++; }
+  }
+  say(''); if (here()) toast(bad ? `Calcul terminé, mais ${plural(bad, 'extension')} à refaire : la source n’a pas tout donné.` : 'Coûts à jour.');
+}
+const allBox = () => ui.sAll ? `<p class="note" role="status">Calcul ${esc(ui.sAll)}</p>` : ui.mine && (ui.sets || []).some(started()) ? `<div class="stack"><div class="row tools">${verPick()}</div><div class="row"><button class="b sun" data-a="allcosts">Calculer le coût de toutes</button></div></div>` : '';
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* ancien navigateur : sélection à la main */ }
+  const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* refusé */ } t.remove(); return ok;
 }
 const wishes = () => `<section class="w sec stack on-bg"><h1>Envies</h1>${db.wishes.length ? `<div class="grid">${db.wishes.map(w => { const u = C.unit(w, db), hit = u !== null && w.target != null && u <= w.target; return `<button class="it" data-a="wish" data-v="${esc(w.id)}">${pic(w)}<span class="nm">${esc(w.name)}</span><span class="dim sm">${esc(w.set)}</span><span class="foot n"><span class="pr">${eur(u)}</span></span>${w.target != null ? `<span class="chg n ${hit ? 'up' : ''}">${hit ? '✓ Sous ton prix cible' : 'Cible'} ${eur(w.target)}</span>` : ''}</button>`; }).join('')}</div>` : '<div class="empty"><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div><h2>Aucune envie pour l’instant</h2><p>Ajoute une carte à tes envies depuis la recherche et fixe un prix cible : elle sera signalée ici quand la cote passe dessous.</p><button class="b" data-go="search">Chercher une carte</button></div>'}</section>`;
 const lotOf = id => db.lots.find(l => l.id === id);
@@ -374,7 +423,12 @@ const acts = {
   close: () => sheet.close(), refresh: () => refresh(true), manual: () => openSheet({ game: 'pokemon', kind: 'card' }, 'add'),
   range: v => { ui.range = +v; saveUi(); render(); }, more: () => { ui.shown += 60; ui.view === 'home' ? $('#list').innerHTML = list() : render(); },
   sgame: v => { ui.sGame = v; ui.setQ = ''; saveUi(); go(ui.view); },
-  item: v => openSheet(db.items.find(i => i.id === v), 'edit'), found: v => ui.addLot ? toLot(ui.addLot, ui.results[v]).then(toast, e => toast(e.message)) : openFound(ui.results[v]), wish: v => openSheet(db.wishes.find(w => w.id === v), 'wish'),
+  item: v => openSheet(db.items.find(i => i.id === v), 'edit'), found: v => ui.addLot ? toLot(ui.addLot, ui.results[v]).then(toast, e => toast(e.message)) : openFound(ui.view === 'sets' && fin() === 'foil' ? { ...ui.results[v], finishes: 'foil' } : ui.results[v]), wish: v => openSheet(db.wishes.find(w => w.id === v), 'wish'),
+  smine: v => { ui.mine = !!v; saveUi(); render(); }, allcosts: () => allCosts(), setcost: () => setPrices(),
+  buylist: async () => {
+    const t = C.completion(base(), has(), db.rate, fin()), P = c => C.setPrice(c, db.rate, fin()), text = [`${ui.set.name} : ${plural(t.miss.length, 'carte')} à acheter${finWord()}`, ...t.miss.map(c => `1x ${c.name} - n° ${c.number}${P(c) === null ? '' : ` - ${eur(P(c))}`}`), `Total estimé : ${eur(t.cost)}`].join('\n');
+    toast(await copy(text) ? 'Liste copiée. Colle-la où tu veux.' : 'La copie est bloquée sur cet appareil.');
+  },
   sown: v => { ui.sOwn = v; ui.shown = 60; render(); },
   set: v => { ui.set = ui.sets[v]; ui.shown = 60; Object.assign(ui, { sSort: 'num', sRar: '', sOwn: '', sLoad: '' }); scrollTo(0, 0); load(async () => { const r = await sources[ui.sGame].setCards(ui.set.id, ui.lang); return () => { ui.results = r; }; }); },
   back: () => { token++; ui.set = ui.results = null; ui.err = ''; ui.busySearch = false; ui.sets ? render() : loadSets(); },
@@ -422,6 +476,7 @@ document.addEventListener('change', async e => {
   const { id, value } = e.target;
   if (id === 'i-cond') livePrice();
   if (id === 'folder') { ui.folder = value; saveUi(); render(); }
+  if (id === 'sver' || id === 'sfin') { if (id === 'sver') ui.sMain = value === 'base'; else ui.sFin = value; ui.sRar = ''; ui.shown = 60; saveUi(); render(); if (ui.set && ['high', 'low'].includes(ui.sSort)) setPrices(); }
   if (id === 'srar' || id === 'ssort') { ui[id === 'srar' ? 'sRar' : 'sSort'] = value; ui.shown = 60; drawSet(); if (['high', 'low'].includes(ui.sSort)) setPrices(); }
   if (id === 'fgame' || id === 'fsort') { ui[id.slice(1)] = value; saveUi(); $('#list').innerHTML = list(); }
   if (id === 'lang') { ui.lang = value; saveUi(); go(ui.view); }

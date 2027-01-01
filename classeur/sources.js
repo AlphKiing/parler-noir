@@ -29,18 +29,19 @@ const pkBrief = (c, set, lang) => ({
   img: c.image ? c.image + '/low.webp' : '', big: c.image ? c.image + '/high.webp' : '', prices: null,
 });
 // La liste d'une extension ne donne pas la rareté : une seule demande GraphQL la complète. Sans réponse, la liste s'affiche quand même.
+const pkFins = v => { const l = v ? [v.normal || v.holo ? 'normal' : '', v.reverse ? 'foil' : ''].filter(Boolean) : []; return l.length ? l : null; };
 const pkRarity = async (id, lang) => {
   try {
-    const query = `{cards(filters:{id:${JSON.stringify(id + '-')}}) @locale(lang:${JSON.stringify(lang)}){id rarity}}`;
+    const query = `{cards(filters:{id:${JSON.stringify(id + '-')}}) @locale(lang:${JSON.stringify(lang)}){id rarity variants{normal reverse holo}}}`;
     const r = await get(`${TD}/graphql`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) });
-    return new Map((r?.data?.cards || []).map(c => [c.id, c.rarity]));
+    return new Map((r?.data?.cards || []).map(c => [c.id, c]));
   } catch { return new Map(); }
 };
 const pokemon = {
   sets: pkSets,
   setCards: (id, lang) => once(`pkc${lang}/${id}`, async () => {
     const [s, en, loc] = await Promise.all([get(`${TD}/${lang}/sets/${encodeURIComponent(id)}`), pkRarity(id, 'en'), lang === 'en' ? null : pkRarity(id, lang)]);
-    return (s?.cards || []).map(c => ({ ...pkBrief(c, s, lang), rarity: loc?.get(c.id) || en.get(c.id) || '', rarityEn: en.get(c.id) || '' }));
+    return (s?.cards || []).map(c => ({ ...pkBrief(c, s, lang), rarity: loc?.get(c.id)?.rarity || en.get(c.id)?.rarity || '', rarityEn: en.get(c.id)?.rarity || '', fins: pkFins(en.get(c.id)?.variants) }));
   }),
   async search(q, lang) {
     const { text, number, total } = parseQuery(q);
@@ -74,7 +75,7 @@ const pokemon = {
 const mg = c => ({
   game: 'magic', ref: c.id, api: '', name: c.name, number: c.collector_number, set: c.set_name, rarity: c.rarity || '', code: c.set,
   img: (c.image_uris || c.card_faces?.[0]?.image_uris)?.small || '', big: (c.image_uris || c.card_faces?.[0]?.image_uris)?.normal || '',
-  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', prices: magicPrices(c.prices, c.cardmarket_id, c.promo_types),
+  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', fins: [...new Set((c.finishes || []).map(f => f === 'nonfoil' ? 'normal' : 'foil'))], prices: magicPrices(c.prices, c.cardmarket_id, c.promo_types),
 });
 const sfList = (q, extra = '') => get(`${SF}/cards/search?q=${encodeURIComponent(q)}&unique=prints${extra}`);
 async function sfCollection(ids) {

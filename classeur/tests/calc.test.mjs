@@ -125,3 +125,18 @@ test('recherches : cartes doubles et numérotées', () => {
   const it = { game: 'magic', name: 'Elesh Norn // The Argent Etchings', set: 'March of the Machine', number: '338', prices: { serial: true } };
   assert.ok(c.ebaySoldUrl(it).includes('_nkw=Elesh%20Norn%20serialized&')); assert.ok(c.priceChartingUrl(it).endsWith('q=Elesh%20Norn%20serialized%20March%20of%20the%20Machine'));
 });
+test('extension : set de base et coût pour finir', () => {
+  const k = (number, v, game = 'pokemon', name = 'A') => ({ game, ref: number + name, number, name, prices: v === undefined ? null : { normal: v === null ? null : q(v) } });
+  const l = [k('001', 1), k('002', 2), k('102', null), k('103', 50), k('TG01', 9), k('004', undefined)];
+  assert.deepEqual(c.mainCards(l, 102).map(x => x.number), ['001', '002', '102', '004']); assert.equal(c.mainCards(l, null).length, 6);
+  const t = c.completion(l, x => x.number === '001', 1);
+  assert.deepEqual([t.n, t.tot, t.miss.length, t.cost, t.unpriced, t.todo], [1, 6, 5, 61, 1, 1]);
+  const o = [k('OP01-001', 5, 'onepiece', 'Zoro (001) (Parallel)'), k('OP01-001', 1, 'onepiece', 'Zoro (001)'), k('OP01-002', 1, 'onepiece', 'Law')];
+  assert.deepEqual(c.mainCards(o).map(x => x.name), ['Zoro (001)', 'Law']);
+  assert.deepEqual(c.mainCards(o, null, x => /Parallel/.test(x.name)).map(x => x.name), ['Zoro (001) (Parallel)', 'Law']);
+  const m = [k('338', 1800, 'magic', 'Elesh'), k('12', 6, 'magic', 'Elesh'), k('12p', 9, 'magic', 'Elesh')]; assert.deepEqual(c.mainCards(m).map(x => x.number), ['12']);
+});
+test('extension : foil ou non', () => {
+  const l = [{ number: '1', fins: ['normal', 'foil'], prices: { normal: q(5), foil: q(2) } }, { number: '2', fins: ['foil'], prices: { normal: null, foil: q(9) } }, { number: '3', prices: { normal: q(1), foil: null } }];
+  assert.deepEqual(['', 'normal', 'foil'].map(f => c.completion(l.filter(x => c.inFinish(x, f)), () => false, 1, f)).map(t => [t.tot, t.cost, t.unpriced]), [[3, 12, 0], [2, 6, 0], [3, 11, 1]]);
+});
