@@ -104,6 +104,14 @@ const magic = {
     return cards.map(c => ({ ...mg(c), name: printed.get(key(c)) || c.name }));
   },
   async card(ref) { const c = await get(`${SF}/cards/${encodeURIComponent(ref)}`); return c && mg(c); },
+  // Toutes les éditions qui portent la même illustration.
+  async prints(ref) {
+    const art = c => c.illustration_id || c.card_faces?.[0]?.illustration_id, c = await get(`${SF}/cards/${encodeURIComponent(ref)}`);
+    if (!c) return [];
+    await wait(120);
+    const r = await sfList(`oracleid:${c.oracle_id || c.card_faces?.[0]?.oracle_id} game:paper`, '&order=released'), same = (r?.data || []).filter(x => art(x) === art(c));
+    return (same.length ? same : [c]).map(mg);
+  },
   async refresh(list) {
     const out = new Map();
     try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices)); return { out }; }

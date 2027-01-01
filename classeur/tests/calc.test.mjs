@@ -55,3 +55,20 @@ test('classement : nom exact en tête, accents ignorés', () => {
   const r = c.rank(['Solemn Offering', 'Évoli VMAX', 'Évoli'].map(name => ({ name })), 'evoli');
   assert.deepEqual(r.map(x => x.name), ['Évoli', 'Évoli VMAX', 'Solemn Offering']);
 });
+test('scan : le numéro lu départage, même entouré de parasites', () => {
+  assert.ok(c.numberFits('onepiece', '0P11-02903', { num: 'OP11-029' }));
+  assert.ok(c.numberFits('pokemon', 'K 110198 BOINVB', { num: '110', tot: 198 }));
+  assert.ok(c.numberFits('pokemon', '006/088', { num: '6', tot: 88 }));
+  assert.ok(!c.numberFits('pokemon', '14/102', { num: '4', tot: 102 }));
+  assert.ok(c.numberFits('magic', 'U 0472\nC21 EN', { num: '472' }));
+  assert.equal(c.readNumber('onepiece', 'X 0P01-0O1'), 'OP01-001'); assert.equal(c.readNumber('pokemon', 'J 004/102 X'), '4/102'); assert.equal(c.readNumber('pokemon', '2024 BLABLA'), null);
+});
+test('scan : fusion illustration et numéro', () => {
+  const a = { ref: 'a', num: '4', tot: 102, d: 20 }, b = { ref: 'b', num: '4', tot: 130, d: 18 }, far = { ref: 'z', num: '9', tot: 102, d: 99 };
+  const ok = c.fuse('pokemon', [b, a, far], '4/102'); assert.equal(ok.list[0].ref, 'a'); assert.equal(ok.sure, true);
+  const no = c.fuse('pokemon', [b, a, far], ''); assert.equal(no.sure, false); assert.equal(no.list.length, 2);
+  assert.equal(c.fuse('pokemon', [a, far], '').sure, true);
+  assert.deepEqual(c.fuse('pokemon', [far], '9/102').list, []);
+  const normale = { ref: 'n', num: 'OP01-001', d: 50 }, parallele = { ref: 'p', num: 'OP01-001', d: 22 };
+  assert.equal(c.fuse('onepiece', [parallele, normale], 'OP01-001').list[0].ref, 'p');
+});

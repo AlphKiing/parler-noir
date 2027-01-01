@@ -127,3 +127,44 @@ export function cleanDb(raw) {
   db.rate = num(raw.rate) || db.rate; db.rateAt = dt(raw.rateAt);
   return db;
 }
+
+/* ---------- Scan : numéro lu + illustration ---------- */
+const digits = s => s.replace(/[OQD]/g, '0').replace(/[IL|]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/G/g, '6');
+const squash = s => digits(String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+const words = t => String(t).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+// Le texte lu (bruité) contient-il le numéro de cette carte ?
+export function numberFits(game, text, c) {
+  if (!text || !c.num) return false;
+  if (game === 'magic') return words(text).some(w => { const m = digits(w).match(/^\D?0*(\d{1,4})$/); return m && m[1] === String(c.num).replace(/\D/g, ''); });
+  const lines = String(text).split(/\n/).map(squash);
+  if (game === 'onepiece') return lines.some(l => l.includes(squash(c.num)));
+  const n = squash(c.num), bare = n.replace(/^0+(?=.)/, ''), letters = /^[A-Z]/i.test(c.num);
+  if (letters) return n.length >= 4 && lines.some(l => l.includes(n));
+  const t = String(c.tot || ''); if (!Number(t)) return false;
+  return lines.some(l => [bare + t, bare + t.padStart(3, '0')].some(k => { const p = l.indexOf(k); return p >= 0 && !/[1-9]/.test(l[p - 1] || ''); }));
+}
+// Sans image ressemblante, il faut un numéro lu proprement pour interroger la source.
+export function readNumber(game, text) {
+  const t = String(text || '').toUpperCase();
+  if (game === 'onepiece') {
+    const m = t.match(/([O0]P|[S5]T|E[B8]|PR[B8])\s?([0-9OQDILSBZ]{2})\s?[-–—]\s?([0-9OQDILSBZ]{3})/);
+    if (m) return m[1].replace('0P', 'OP').replace('5T', 'ST').replace('8', 'B') + digits(m[2]) + '-' + digits(m[3]);
+    const p = t.match(/(?:^|[^A-Z0-9])P\s?[-–—]\s?(\d{3})(?!\d)/);
+    return p ? 'P-' + p[1] : null;
+  }
+  if (game === 'pokemon') { const m = t.match(/(?:^|[^\d/])(\d{1,3})\s?\/\s?(\d{2,3})(?!\d)/); return m && +m[1] > 0 && +m[2] >= 9 ? `${+m[1]}/${m[2]}` : null; }
+  return null;
+}
+
+export const NEAR = 76; // au-delà, la ressemblance n'est plus distinguable du hasard
+// cands : [{ ref, num, tot, d }], du plus au moins ressemblant. Le numéro départage ; il n'impose jamais une image qui ne colle pas.
+export function fuse(game, cands, text) {
+  const near = cands.filter(c => c.d <= NEAR), fits = near.filter(c => c.d <= near[0].d + 30 && numberFits(game, text, c));
+  if (fits.length) { // même numéro : l'illustration choisit, par exemple entre normale et parallèle
+    const next = fits[1];
+    return { list: [...fits, ...near.filter(c => !fits.includes(c) && c.d <= near[0].d + 18)].slice(0, 12), sure: !next || next.d - fits[0].d >= 8, byNumber: true };
+  }
+  if (!near.length) { const weak = cands.filter(c => c.d <= 92 && numberFits(game, text, c)); return { list: weak.slice(0, 12), sure: false, byNumber: weak.length > 0 }; }
+  const list = near.filter(c => c.d <= near[0].d + 18).slice(0, 12);
+  return { list, sure: list.length === 1 && near[0].d <= 60, byNumber: false };
+}

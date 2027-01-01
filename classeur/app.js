@@ -80,10 +80,10 @@ function home() {
   <p class="dim sm n" style="margin-top:6px">${t.count > 1 ? t.count + ' cartes et produits' : t.count ? '1 carte ou produit' : 'Rien à compter pour l’instant'}${t.unpriced ? ` · ${t.unpriced} sans prix, non compté${t.unpriced > 1 ? 's' : ''}` : ''}${old ? ` · prix du ${new Date(old).toLocaleDateString('fr-FR')}` : ''}</p>
   ${pts.length > 1 ? chart('ch-all', pts) + seg('range', { 7: '7 j', 30: '30 j', 365: '1 an', 9999: 'Tout' }, ui.range) : all.length ? `<p class="sm" style="margin:16px 0 10px">La courbe démarre demain : un point est gardé chaque jour où tu ouvres l’appli.</p>${Object.keys(db.snaps).length > 1 ? seg('range', { 7: '7 j', 30: '30 j', 365: '1 an', 9999: 'Tout' }, ui.range) : ''}` : ''}
   </div></header>
-  ${!db.items.length ? `<section class="w empty"><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div><h2>Ton classeur est vide</h2><p style="margin:8px 0 18px">Cherche une carte Pokémon, Magic ou One Piece et ajoute-la : sa cote se remplit toute seule.</p><div class="row"><button class="b" data-go="search">Chercher une carte</button><button class="b alt" data-a="manual">Ajouter à la main</button></div></section>` : `
+  ${!db.items.length ? `<section class="w empty"><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div><h2>Ton classeur est vide</h2><p style="margin:8px 0 18px">Cherche une carte Pokémon, Magic ou One Piece et ajoute-la : sa cote se remplit toute seule.</p><div class="row"><button class="b" data-a="scan">Scanner une carte</button><button class="b alt" data-go="search">Chercher</button><button class="b alt" data-a="manual">Ajouter à la main</button></div></section>` : `
   <section class="w sec on-bg stack">
   ${by.length > 1 ? `<div><h2>Répartition</h2>${by.map(([g, x]) => `<div class="bar n"><span>${GAMES[g]}</span><span><i style="width:${t.value ? x.value / t.value * 100 : 0}%"></i></span><b>${eur(x.value)}</b></div>`).join('')}</div>` : ''}
-  <div class="row sp"><h2>Mes cartes</h2><button class="b alt" data-a="manual">Ajouter à la main</button></div>
+  <div class="row sp"><h2>Mes cartes</h2><div class="row"><button class="b" data-a="scan">Scanner</button><button class="b alt" data-a="manual">Ajouter à la main</button></div></div>
   <div class="row"><input id="find" style="flex:1 1 200px" type="search" placeholder="Filtrer par nom ou extension" aria-label="Filtrer" value="${esc(ui.find)}">
   <select class="auto" id="fgame" aria-label="Jeu">${opts({ '': 'Tous les jeux', ...GAMES }, ui.game)}</select>
   <select class="auto" id="fsort" aria-label="Tri">${opts({ value: 'Plus chères', gain: 'Meilleures plus-values', recent: 'Ajouts récents', name: 'Nom' }, ui.sort)}</select></div>
@@ -101,10 +101,10 @@ const found = (cards, miss) => { const o = owned(); return `<div class="grid">${
 const gameBar = () => `<div class="row">${seg('sgame', { pokemon: 'Pokémon', magic: 'Magic', onepiece: 'One Piece' }, ui.sGame)}${ui.sGame === 'pokemon' ? `<select class="auto" id="lang" aria-label="Langue des cartes">${opts(LANGS, ui.lang)}</select>` : ''}</div>`;
 const state = () => ui.err ? `<p class="down" role="alert">${esc(ui.err)}</p>` : ui.busySearch ? '<p class="dim" role="status">Recherche en cours…</p>' : '';
 const HINT = { pokemon: 'dracaufeu, ou 4/102', magic: 'Sol Ring, ou Anneau solaire', onepiece: 'Zoro, ou OP01-001' };
-const search = () => `<section class="w sec on-bg stack"><h1>Chercher une carte</h1>${gameBar()}
+const search = () => `<section class="w sec on-bg stack"><div class="row sp"><h1>Chercher une carte</h1><button class="b" data-a="scan">Scanner</button></div>${gameBar()}
   <form id="sf" class="row"><input id="q" type="search" style="flex:1" value="${esc(ui.q)}" placeholder="${HINT[ui.sGame]}" aria-label="Nom ou numéro" enterkeyhint="search" autocomplete="off"><button class="b">Chercher</button></form>
   ${ui.sGame === 'onepiece' ? '<p class="dim sm">One Piece : noms en anglais, prix TCGplayer convertis en euros.</p>' : ''}
-  ${state()}${ui.results ? ui.results.length ? `<p class="dim sm">${ui.results.length} résultat${ui.results.length > 1 ? 's' : ''}</p>${found(ui.results)}` : '<div class="stack"><p>Aucune carte trouvée. Essaie un nom plus court ou une autre langue.</p><button class="b alt" data-a="manual">Ajouter à la main</button></div>' : ''}</section>`;
+  ${state()}${ui.results ? ui.results.length ? `<p class="${ui.note ? '' : 'dim sm'}">${ui.note ? esc(ui.note) : `${ui.results.length} résultat${ui.results.length > 1 ? 's' : ''}`}</p>${found(ui.results)}` : '<div class="stack"><p>Aucune carte trouvée. Essaie un nom plus court ou une autre langue.</p><button class="b alt" data-a="manual">Ajouter à la main</button></div>' : ''}</section>`;
 function sets() {
   if (ui.set) {
     const o = owned(), n = ui.results?.filter(c => o.has(c.game + c.ref)).length || 0, tot = ui.results?.length || 0;
@@ -135,7 +135,7 @@ async function load(fn) {
   ui.busySearch = false; render();
 }
 const loadSets = () => { ui.sets = null; return load(async () => { const s = await sources[ui.sGame].sets(ui.lang); return () => { ui.sets = s; if (!s.length) ui.err = 'Aucune extension disponible dans cette langue.'; }; }); };
-function go(v) { token++; Object.assign(ui, { view: v, results: null, set: null, err: '', busySearch: false, shown: 60 }); v === 'sets' ? loadSets() : render(); scrollTo(0, 0); if (v === 'search') $('#q').focus({ preventScroll: true }); }
+function go(v) { token++; Object.assign(ui, { view: v, note: '', results: null, set: null, err: '', busySearch: false, shown: 60 }); v === 'sets' ? loadSets() : render(); scrollTo(0, 0); if (v === 'search') $('#q').focus({ preventScroll: true }); }
 
 /* ---------- Fiches ---------- */
 let cur = null, mode = '';
@@ -164,7 +164,7 @@ function openSheet(c, m) {
   <p class="full dim sm">${man ? 'Sans cote automatique : mets la valeur à jour toi-même.' : 'Le prix manuel remplace la cote. Il est nécessaire pour une carte gradée, qui n’a pas de cote automatique.'}</p>
   <label class="full">Notes<textarea id="i-notes" rows="2">${esc(c.notes)}</textarea></label>`}
   </div><p class="down" id="ferr" role="alert"></p>
-  <div class="row"><button class="b">${ed || (wish && c.id) ? 'Enregistrer' : wish ? 'Ajouter aux envies' : 'Ajouter à ma collection'}</button>
+  <div class="row"><button class="b">${ed || (wish && c.id) ? 'Enregistrer' : wish ? 'Ajouter aux envies' : 'Ajouter à ma collection'}</button>${m === 'add' && ui.note ? '<button class="b alt" value="next">Ajouter et scanner la suivante</button>' : ''}
   ${m === 'add' && !man ? '<button type="button" class="b alt" data-a="towish">Mettre dans mes envies</button>' : ''}
   ${wish && c.id ? '<button type="button" class="b alt" data-a="got">Je l’ai achetée</button>' : ''}
   ${ed ? '<button type="button" class="b alt" data-a="sell">Vendre</button>' : ''}${c.id && m !== 'add' ? '<button type="button" class="b bad" data-a="del">Supprimer</button>' : ''}</div>
@@ -189,7 +189,7 @@ async function openFound(c) {
     full.loading = false; livePrice();
   } catch (e) { if (cur === full) { full.loading = false; $('#src').textContent = e.message; } }
 }
-function submit() {
+function submit(next) {
   const v = id => $('#i-' + id)?.value.trim(), bad = m => { $('#ferr').textContent = m; };
   const man = !cur.ref, out = {};
   for (const [id, t] of [['paid', 'prix payé'], ['manual', man ? 'valeur' : 'prix manuel'], ['target', 'prix cible']]) {
@@ -213,7 +213,34 @@ function submit() {
     } else { it = C.addItem(db.items, { ...base(), ...out }); if (cur.fromWish) db.wishes = db.wishes.filter(w => w.id !== cur.fromWish); }
     const u = C.unit(it, db.rate); if (u !== null) it.hist = C.addPoint(it.hist || [], C.day(), u);
   }
-  save(); const m = mode; sheet.close(); render(); toast(m === 'add' ? 'Ajoutée à ta collection.' : 'Enregistré.');
+  save(); const m = mode; sheet.close(); render(); toast(m === 'add' ? 'Ajoutée à ta collection.' : 'Enregistré.'); if (next) scan();
+}
+
+/* ---------- Scan ---------- */
+async function scan() {
+  const dialog = $('#scan');
+  try { (await import('./scanner.js')).openScanner({ dialog, games: { pokemon: 'Pokémon', magic: 'Magic', onepiece: 'One Piece' }, game: ui.sGame, onGame: g => { ui.sGame = g; saveUi(); }, onResult: r => { dialog.close(); scanned(r); } }); }
+  catch { toast('Le scan n’a pas pu démarrer. Vérifie ta connexion.'); }
+}
+async function scanned({ game, list, sure, text, number }) {
+  go('search'); document.activeElement?.blur(); ui.note = 'Touche ta carte pour l’ajouter.'; ui.q = number || '';
+  let open = false;
+  await load(async () => {
+    let cards;
+    if (number) cards = await sources[game].search(number, ui.lang);
+    else if (game === 'magic') {
+      const all = []; for (const c of list.slice(0, 3)) all.push(...await sources.magic.prints(c.ref));
+      const seen = new Set(), fit = c => (C.numberFits('magic', text, { num: c.number }) ? 2 : 0) + (text.toUpperCase().split(/[^A-Z0-9]+/).includes(c.code.toUpperCase()) ? 1 : 0);
+      cards = all.filter(c => !seen.has(c.ref) && seen.add(c.ref)).map(c => [fit(c), c]).sort((a, b) => b[0] - a[0]);
+      sure = cards.length === 1 || cards[0]?.[0] === 3 && cards[1]?.[0] < 3; cards = cards.map(x => x[1]);
+    } else {
+      const res = await Promise.allSettled(list.slice(0, 8).map(async c => await sources[game].card(c.ref, ui.lang) || (game === 'pokemon' && ui.lang !== 'en' ? sources.pokemon.card(c.ref, 'en') : null)));
+      cards = res.map(r => r.value).filter(Boolean); if (!cards.length && res.some(r => r.reason)) throw res.find(r => r.reason).reason;
+      if (cards[0]?.ref !== list[0].ref) sure = false;
+    }
+    return () => { ui.results = cards; open = sure && !number && cards.length > 0; if (cards.length > 1) ui.note = open ? 'Mauvaise carte ? Voici les plus proches.' : 'Plusieurs cartes se ressemblent : touche la tienne.'; };
+  });
+  if (open && ui.view === 'search') openFound(ui.results[0]);
 }
 
 /* ---------- Prix ---------- */
@@ -240,6 +267,7 @@ function download(name, text, type) { const a = document.createElement('a'); a.h
 
 /* ---------- Actions ---------- */
 const acts = {
+  scan,
   close: () => sheet.close(), refresh: () => refresh(true), manual: () => openSheet({ game: 'pokemon', kind: 'card' }, 'add'),
   range: v => { ui.range = +v; saveUi(); render(); }, more: () => { ui.shown += 60; ui.view === 'home' ? $('#list').innerHTML = list() : render(); },
   sgame: v => { ui.sGame = v; ui.setQ = ''; saveUi(); go(ui.view); },
@@ -265,8 +293,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const id = e.target.id;
-  if (id === 'cf') submit();
-  if (id === 'sf') { ui.q = $('#q').value.trim(); if (ui.q.length < 2) return toast('Tape au moins deux caractères.'); ui.shown = 60; $('#q').blur(); load(async () => { const r = await sources[ui.sGame].search(ui.q, ui.lang); return () => { ui.results = C.rank(r, ui.q); }; }); }
+  if (id === 'cf') submit(e.submitter?.value === 'next');
+  if (id === 'sf') { ui.q = $('#q').value.trim(); if (ui.q.length < 2) return toast('Tape au moins deux caractères.'); ui.shown = 60; ui.note = ''; $('#q').blur(); load(async () => { const r = await sources[ui.sGame].search(ui.q, ui.lang); return () => { ui.results = C.rank(r, ui.q); }; }); }
   if (id === 'ff') { const n = $('#newf').value.trim(); if (!n) return; if (db.folders.includes(n)) return toast('Ce nom existe déjà.'); db.folders.push(n); save(); render(); }
 });
 document.addEventListener('input', e => {
