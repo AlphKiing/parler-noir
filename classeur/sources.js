@@ -166,9 +166,11 @@ const onepiece = {
 export const sources = { pokemon, magic, onepiece };
 export async function usdRate() { const r = await get('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR'); return r?.rates?.EUR ?? null; }
 
-// Dernières ventes Cardmarket : journal tenu chaque nuit par tools/ventes.mjs, sur la branche classeur-data.
-const LOG = 'https://raw.githubusercontent.com/alphkiing/parler-noir/classeur-data';
+// Dernières ventes Cardmarket : journal tenu chaque nuit par tools/ventes.mjs.
+// Adresse du dossier du journal, à remplir quand il sera hébergé ; vide, le bloc des ventes reste masqué.
+const LOG = '';
 export async function cardmarketSales(cm) {
+  if (!LOG) return undefined;
   const s = await once('v' + Math.floor(cm / 1000), async () => await get(`${LOG}/${Math.floor(cm / 1000)}.json`) || {});
   return s[cm] || null;
 }
