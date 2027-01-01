@@ -7,6 +7,7 @@ Application web installable qui suit la valeur d'une collection de cartes Pokém
 - `app.js` : interface et stockage (IndexedDB, sur l'appareil seulement)
 - `scanner.js`, `scan-worker.js`, `vision.js` : scan par l'appareil photo. L'illustration est comparée à une base d'empreintes (`scan/*.bin`), puis le numéro imprimé est lu avec Tesseract (`scan/ocr/`) pour départager les éditions. Aucune photo ne quitte l'appareil.
 - `tools/index.mjs` : ajoute les nouvelles cartes à la base d'empreintes (`npm install --no-save sharp && node tools/index.mjs`). Lancé chaque lundi par `.github/workflows/classeur-scan.yml`, aussi lançable à la main dans l'onglet Actions.
+- `android/` : enveloppe Android (APK) qui affiche l'appli en ligne, fabriquée par `android/build.sh`. La clé de signature n'est pas dans le dépôt.
 - `sw.js` : ouverture hors ligne
 
 Essayer en local : `python3 -m http.server` dans ce dossier, puis http://localhost:8000.
