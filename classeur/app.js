@@ -247,7 +247,7 @@ const moreView = () => `<div class="w sec manage"><h1>Gérer</h1><section class=
   <section class="panel stack"><h2>Revente et marge</h2><div class="f">${[['fee', 'Commission (%)'], ['ship', 'Frais par vente (€)'], ['min', 'Vendre à l’unité dès (€)'], ['bulk', 'Prix du vrac par carte (€)'], ['quick', 'Décote vente rapide (%)'], ['margin', 'Marge visée sur un lot (%)']].map(([k, t]) => `<label>${t}<input data-cfg="${k}" id="c-${k}" inputmode="decimal" value="${esc(String(db.cfg[k]).replace('.', ','))}"></label>`).join('')}</div><p class="dim sm">La commission Cardmarket est d’environ 5 % : vérifie le taux de ton compte. Les frais par vente sont ceux que tu paies toi-même (enveloppe, pochette, port non remboursé).</p></section>
   <section class="panel stack"><h2>Décote selon l’état</h2><p class="sm">Part de la cote retenue pour chaque état, en %. Un prix manuel n’est jamais modifié.</p><div class="f">${CONDS.map((k, i) => `<label>${k}<input data-cond="${k}" id="w-${i}" inputmode="decimal" value="${esc(String(db.cfg.cond[k]).replace('.', ','))}"></label>`).join('')}</div></section>
   <section class="panel stack"><h2>Prix</h2><label style="max-width:260px">1 dollar vaut (en euros)<input id="rate" inputmode="decimal" value="${esc(String(db.rate).replace('.', ','))}"></label><p class="dim sm">${db.rateAt ? `Taux mis à jour le ${date(db.rateAt)}.` : 'Taux approximatif, il se met à jour avec les prix.'}</p>
-  <p class="sm">Pokémon et Magic : tendance Cardmarket, fournie par TCGdex et Scryfall. One Piece : prix de marché TCGplayer, fourni par OPTCG API. La cote ne tient pas compte de la langue ; l’état est pris en compte par les décotes ci-dessus. Ajuste avec un prix manuel si besoin.</p><p class="dim sm">Application de fan, sans lien avec les éditeurs de ces jeux ni avec Cardmarket ou TCGplayer.</p></section></div>`;
+  <p class="sm">Pokémon : cote des dernières ventes Cardmarket, fournies par TCGdex. C’est la valeur du milieu entre le dernier jour de vente et les moyennes sur 7 et 30 jours ; s’il en manque une, la tendance la remplace. Magic : tendance Cardmarket, fournie par Scryfall. Le prix du 1er vendeur est affiché à titre d’information et ne compte pas dans la valeur. One Piece : prix de marché TCGplayer, fourni par OPTCG API. La cote ne tient pas compte de la langue ; l’état est pris en compte par les décotes ci-dessus. Ajuste avec un prix manuel si besoin.</p><p class="dim sm">Application de fan, sans lien avec les éditeurs de ces jeux ni avec Cardmarket ou TCGplayer.</p></section></div>`;
 
 const VIEWS = { lots, home, search, sets, wishes, more: moreView };
 function render() {
@@ -268,7 +268,10 @@ function go(v) { token++; if (!['search', 'sets'].includes(v)) ui.addLot = null;
 
 /* ---------- Fiches ---------- */
 let cur = null, mode = '';
-const facts = c => { const s = c.prices?.stats?.[c.finish || 'normal'] || C.readSales(c.log?.[c.finish === 'foil' ? 1 : 0])?.stats; return s && Object.values(s).some(x => x !== null) ? `<div class="facts n">${[['Dès', s.low], ['Moy. 1 j', s.d1], ['Moy. 7 j', s.d7], ['Moy. 30 j', s.d30]].map(([a, b]) => `<span class="sm">${a}<b>${eur(b)}</b></span>`).join('')}</div>` : ''; };
+const statsOf = c => c.prices?.stats?.[c.finish || 'normal'] || C.readSales(c.log?.[c.finish === 'foil' ? 1 : 0])?.stats;
+const facts = c => { const s = statsOf(c); return s && [s.t, s.d1, s.d7, s.d30].some(x => x != null) ? `<div class="facts n">${[['Tendance', s.t], ['Moy. 1 j', s.d1], ['Moy. 7 j', s.d7], ['Moy. 30 j', s.d30]].filter(x => x[1] !== undefined).map(([a, b]) => `<span class="sm">${a}<b>${eur(b)}</b></span>`).join('')}</div>` : ''; };
+// Prix d'entrée sur Cardmarket : affiché à côté de la cote, jamais compté dans la valeur.
+const firstAsk = c => { const v = statsOf(c)?.low; return v ? `<p class="n"><b>${eur(v)}</b></p><p class="dim sm">1er vendeur Cardmarket, tous états et langues</p>` : ''; };
 const field = (id, t, v, x = '') => `<label>${t}<input id="${id}" value="${esc(v ?? '')}" ${x}></label>`;
 const money = (id, t, v) => field(id, t, v == null ? '' : String(v).replace('.', ','), 'inputmode="decimal" placeholder="€" autocomplete="off"');
 // Trois dernières ventes Cardmarket connues pour cette finition.
@@ -327,7 +330,7 @@ function openSheet(c, m) {
   ${man ? '' : `<div class="stage">${art ? `<img class="glow" src="${esc(art)}" alt="">` : ''}<div class="tilt">${pic(c, true)}<span class="shine" aria-hidden="true"></span></div></div>`}<div class="stack on-bg body">
   <div><h2 id="sheet-t">${esc(c.name || 'Ajouter à la main')}</h2><p class="dim sm">${esc([c.set, c.number, c.rarity].filter(Boolean).join(' · '))}</p></div>
   ${wish ? '' : `<div id="plate">${plate(c)}</div>`}
-  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
+  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p><div id="ask">${firstAsk(c)}</div></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
   ${ed && c.hist?.length > 1 ? chart('ch-it', c.hist) : ''}
   <div class="f">
   ${man ? `<div class="full">${field('i-name', 'Nom', c.name, 'maxlength="200"')}</div>${field('i-set', 'Extension', c.set)}<label>Jeu<select id="i-game">${opts(GAMES, c.game)}</select></label><label class="full">Type<select id="i-kind">${opts({ card: 'Carte', sealed: 'Produit scellé (display, coffret…)' }, c.kind)}</select></label>` : ''}
@@ -357,11 +360,11 @@ function openSheet(c, m) {
   sheet.scrollTop = 0; mount(sheet); loadSold(c);
 }
 const srcText = (c, q) => baseText(c, q) + (q && c.manual == null && !c.grade && !c.loading && C.wear(c, db) !== 1 ? ` · état ${c.cond} : ${nb(C.wear(c, db) * 100)} % de ${eur(C.toEur(q, db.rate))}` : '');
-const baseText = (c, q) => c.loading ? 'Chargement du prix…' : c.grade && c.manual == null ? 'Carte gradée : saisis son prix' : c.manual != null ? 'Prix manuel' : !q ? 'Pas de cote pour cette finition' : q.cur === 'USD' ? `${q.src} · ${q.v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })} converti` : `Tendance ${q.src}`;
+const baseText = (c, q) => c.loading ? 'Chargement du prix…' : c.grade && c.manual == null ? 'Carte gradée : saisis son prix' : c.manual != null ? 'Prix manuel' : !q ? 'Pas de cote pour cette finition' : q.cur === 'USD' ? `${q.src} · ${q.v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })} converti` : q.sales ? `Cote des dernières ventes ${q.src}` : `Tendance ${q.src}`;
 function livePrice() {
   if (!cur?.ref || !$('#price')) return;
   const c = { ...cur, finish: $('#i-fin')?.value || cur.finish || 'normal', cond: $('#i-cond')?.value || cur.cond, grade: $('#i-grade')?.value.trim() || '', manual: $('#i-manual') ? C.num($('#i-manual').value) : cur.manual ?? null };
-  $('#price').textContent = eur(C.unit(c, db)); $('#src').textContent = srcText(c, c.prices?.[c.finish]); $('#facts').innerHTML = facts(c); $('#sold').innerHTML = soldBox(c); $('#cmlink').href = C.cardmarketUrl(c);
+  $('#price').textContent = eur(C.unit(c, db)); $('#src').textContent = srcText(c, c.prices?.[c.finish]); $('#facts').innerHTML = facts(c); $('#ask').innerHTML = firstAsk(c); $('#sold').innerHTML = soldBox(c); $('#cmlink').href = C.cardmarketUrl(c);
 }
 async function openFound(c) {
   const full = { ...c, lang: c.game === 'pokemon' ? c.api : c.game === 'onepiece' ? 'en' : 'fr', finish: c.finishes || 'normal', loading: !c.prices };

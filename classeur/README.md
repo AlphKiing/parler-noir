@@ -38,3 +38,7 @@ Tri par numéro, rareté ou prix, filtres par rareté et par cartes possédées 
 ## Cartes numérotées
 
 Chaque carte peut porter son numéro d'exemplaire (`sn`, `sof`), son certificat et jusqu'à 6 photos. Les photos sont réduites à 1600 px et rangées dans IndexedDB sous `photo:<id>`, à part de la collection ; la sauvegarde JSON les contient. Une carte qui a un numéro, un certificat ou des photos n'est jamais regroupée avec une autre. Ces informations suivent la carte dans l'historique des ventes.
+
+## Cote
+
+Pokémon : valeur du milieu entre le dernier jour de vente Cardmarket et les moyennes sur 7 et 30 jours (`salesPrice`), la tendance en secours. Magic : tendance Cardmarket, tant que le journal des ventes n’est pas hébergé. Le prix du 1er vendeur est affiché sans compter dans la valeur : il mélange états et langues.

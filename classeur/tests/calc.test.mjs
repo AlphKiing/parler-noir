@@ -157,3 +157,10 @@ test('cartes numérotées : jamais regroupées, suivies à la vente et dans la s
   assert.ok(c.sell(r, '1', 1, 2000, '2027-01-02')); const s = c.cleanDb(JSON.parse(JSON.stringify(r))).sales[0];
   assert.deepEqual([s.sn, s.sof, s.cert, s.photos, s.grade], [263, 500, '9', ['p-1'], 'PSA 9']);
 });
+test('cote : les ventes avant la tendance, jamais le 1er vendeur', () => {
+  const p = x => c.pokemonPrices({ cardmarket: { low: 80, ...x } });
+  const a = p({ trend: 399, avg1: 604, avg7: 393, avg30: 450 }); assert.deepEqual(a.normal, { v: 450, cur: 'EUR', src: 'Cardmarket', sales: true }); assert.deepEqual([a.stats.normal.t, a.stats.normal.low], [399, 80]);
+  assert.equal(p({ trend: 20, avg1: 9999, avg7: 21, avg30: 19 }).normal.v, 21);
+  assert.deepEqual(p({ trend: 20, avg1: 18, avg7: 0, avg30: 19 }).normal, { v: 20, cur: 'EUR', src: 'Cardmarket' }); assert.equal(p({}).normal, null);
+  const r = c.cleanDb({ v: 1, items: [{ name: 'A', prices: a }] }).items[0].prices; assert.equal(r.normal.sales, true); assert.equal(r.stats.normal.t, 399);
+});

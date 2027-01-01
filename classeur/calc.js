@@ -10,16 +10,22 @@ export const num = v => {
 const pos = v => { const n = num(v); return n > 0 ? n : null; };
 const quote = (v, cur, src) => pos(v) === null ? null : { v: pos(v), cur, src };
 
+// Cote d'après les ventes : la valeur du milieu entre le dernier jour de vente, la moyenne des 7 et celle des 30 derniers.
+// Une vente aberrante ou une tendance décrochée ne la déplace pas. S'il manque une des trois, la tendance sert de secours.
+// Le prix du 1er vendeur n'y entre pas : il mélange états et langues, et n'est pas un prix payé.
+export const salesPrice = s => { const l = [s?.d1, s?.d7, s?.d30]; return l.every(v => pos(v) !== null) ? l.sort((a, b) => a - b)[1] : null; };
+const cmQuote = s => { const v = salesPrice(s); return v === null ? quote(s.t, 'EUR', 'Cardmarket') : { ...quote(v, 'EUR', 'Cardmarket'), sales: true }; };
+
 // Forme commune : { normal, foil, stats } — un prix absent reste null, jamais deviné.
 export function pokemonPrices(p) {
   const cm = p?.cardmarket, tp = p?.tcgplayer;
   const tcg = (...ks) => { for (const k of ks) { const q = quote(tp?.[k]?.marketPrice, 'USD', 'TCGplayer'); if (q) return q; } return null; };
-  const avg = s => ({ low: pos(cm?.['low' + s]), d1: pos(cm?.['avg1' + s]), d7: pos(cm?.['avg7' + s]), d30: pos(cm?.['avg30' + s]) });
+  const avg = s => ({ t: pos(cm?.['trend' + s]), low: pos(cm?.['low' + s]), d1: pos(cm?.['avg1' + s]), d7: pos(cm?.['avg7' + s]), d30: pos(cm?.['avg30' + s]) });
+  const stats = { normal: avg(''), foil: avg('-holo') };
   return {
-    cm: pos(cm?.idProduct),
-    normal: quote(cm?.trend, 'EUR', 'Cardmarket') || tcg('normal', 'holofoil', 'unlimited-holofoil'),
-    foil: quote(cm?.['trend-holo'], 'EUR', 'Cardmarket') || tcg('reverse-holofoil', 'reverse'),
-    stats: { normal: avg(''), foil: avg('-holo') },
+    cm: pos(cm?.idProduct), stats,
+    normal: cmQuote(stats.normal) || tcg('normal', 'holofoil', 'unlimited-holofoil'),
+    foil: cmQuote(stats.foil) || tcg('reverse-holofoil', 'reverse'),
   };
 }
 export const magicPrices = (p, id, promo) => ({
@@ -173,8 +179,8 @@ export function cleanDb(raw) {
   if (!raw || raw.v !== 1 || !Array.isArray(raw.items)) throw new Error('Ce fichier n’est pas une sauvegarde de Classeur.');
   const db = emptyDb(), str = v => typeof v === 'string' ? v.slice(0, 2000) : '', dt = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : null;
   const https = v => typeof v === 'string' && v.startsWith('https://') ? v : '';
-  const q = p => p && num(p.v) !== null ? { v: num(p.v), cur: p.cur === 'USD' ? 'USD' : 'EUR', src: str(p.src) } : null;
-  const st = s => s ? { low: num(s.low), d1: num(s.d1), d7: num(s.d7), d30: num(s.d30) } : undefined;
+  const q = p => p && num(p.v) !== null ? { v: num(p.v), cur: p.cur === 'USD' ? 'USD' : 'EUR', src: str(p.src), ...(p.sales === true ? { sales: true } : {}) } : null;
+  const st = s => s ? { t: num(s.t), low: num(s.low), d1: num(s.d1), d7: num(s.d7), d30: num(s.d30) } : undefined;
   const fold = (Array.isArray(raw.folders) ? raw.folders : []).map(str).filter(Boolean);
   if (fold.length) db.folders = [...new Set(fold)];
   const own = i => ({ sn: pos(num(i.sn)), sof: pos(num(i.sof)), cert: str(i.cert).slice(0, 40), photos: (Array.isArray(i.photos) ? i.photos : []).filter(p => typeof p === 'string' && /^[\w-]{1,40}$/.test(p)).slice(0, PHOTOS) });
