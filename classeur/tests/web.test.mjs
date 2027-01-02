@@ -25,3 +25,10 @@ test('enchères : tri des titres et liens', () => {
   const r = tidy('goldin', { items: [['2023 Magic Elesh Norn #478/500 - PSA 10', 'https://goldin.co/item/x'], ['Elesh Norn Serialized', 'javascript:alert(1)'], ['Elesh Norn Borderless PSA 10', 'https://goldin.co.evil.com/x'], ['Norn 1/500', 'https://goldin.co/y']].map(([title, url]) => ({ title, url, price: 10, currency: 'USD', soldAt: '2026-12-17T04:05:54.000Z' })) });
   assert.deepEqual(r.rows.map(x => x.url), ['https://goldin.co/item/x', null, null, 'https://goldin.co/y']); assert.deepEqual(c.webRows(r, it, 'goldin', 'Elesh Norn').map(x => x.title), ['2023 Magic Elesh Norn #478/500 - PSA 10', 'Elesh Norn Serialized']);
 });
+test('Alt : gradation séparée, ventes triées', () => {
+  const it = { game: 'pokemon', name: 'Charizard-ex', number: '199', prices: {} };
+  assert.deepEqual(plan(c.webQuery({ ...it, grade: 'psa 10' }, 'alt')).params, { keyword: 'Charizard ex 199', includeSkipped: false, count: 100, grader: 'PSA', grade: '10' });
+  assert.equal(plan(c.webQuery(it, 'alt')).params.grader, 'raw'); assert.equal(plan({ src: 'alt', q: 'a', grade: 'x&y=1' }).params.grader, undefined); assert.equal(plan({ src: 'pristine', q: 'a' }).path, '/v1/pristine/sold');
+  const r = tidy('alt', { card: { name: 'C' }, items: [{ soldDate: '2026-01-01', price: 5, venue: 'Heritage Auctions', grader: 'PSA', grade: '10', url: 'javascript:x' }, { soldDate: '2026-02-01', price: 6, venue: 'eBay', grader: 'Raw', grade: null, url: 'https://www.ebay.com/itm/1' }] });
+  assert.deepEqual(r.rows.map(x => [x.title, x.url]), [['eBay · non gradée', 'https://www.ebay.com/itm/1'], ['Heritage Auctions · PSA 10', null]]);
+});

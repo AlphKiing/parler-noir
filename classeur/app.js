@@ -295,9 +295,10 @@ function soldBox(c) {
 }
 // Ventes eBay et TCGplayer, à la demande. web : état du bloc pour la fiche ouverte.
 let web = null;
-const WEB = { ebay: 'eBay', tcg: 'TCGplayer', goldin: 'Goldin', fanatics: 'Fanatics' }, HOUSE = ['goldin', 'fanatics'];
+const WEB = { ebay: 'eBay', tcg: 'TCGplayer', alt: 'Toutes les maisons (Alt)', goldin: 'Goldin', fanatics: 'Fanatics Collect', pristine: 'Pristine Auction', myslabs: 'MySlabs' }, HOUSE = ['alt', 'goldin', 'fanatics', 'pristine', 'myslabs'];
+const webName = s => s === 'alt' ? 'Alt' : WEB[s];
 // Un serveur installé avant les enchères ne connaît pas ces sources.
-const webErr = (e, src) => HOUSE.includes(src) && e.code === 'params' ? { code: 'old', message: 'Ton serveur a besoin d’une mise à jour pour les enchères.' } : e;
+const webErr = (e, src) => HOUSE.includes(src) && e.code === 'params' && /^Écris/.test(e.message) && web?.q[src].trim() ? { code: 'old', message: 'Ton serveur a besoin d’une mise à jour pour les enchères.' } : e;
 const rowsOf = c => C.webRows(web.res[web.src], live(c), web.src, web.q[web.src]);
 const webAsk = (c, src, q) => { const w = C.webQuery(live(c), src); return w && (q === undefined || w.id ? w : { ...w, q }); };
 const live = c => ({ ...c, grade: $('#i-grade')?.value.trim() ?? c.grade, finish: $('#i-fin')?.value || c.finish });
@@ -305,11 +306,11 @@ function webBox(c) {
   if (!web) return '';
   const s = web.src, r = web.res[s], l = rowsOf(c), cut = (r?.rows.length || 0) - l.length, tcg = C.webQuery(live(c), 'tcg'), e = web.err, fx = v => eur(v * db.rate), id = C.webQuery(live(c), s)?.id;
   const help = { nokey: 'Il manque la clé CompSniper sur ton serveur. Connecte-toi dessus et tape : classeur-cle', badkey: 'Connecte-toi à ton serveur et tape : classeur-cle', old: 'Connecte-toi dessus et relance la commande d’installation.' }[e?.code] || '';
-  return `<div class="soldbox web"><h3>Ventes une par une</h3>${seg('websrc', Object.fromEntries(Object.entries(WEB).filter(([k]) => k !== 'tcg' || tcg)), s)}${id ? '' : `<label>Recherche ${WEB[s]}<input id="webq" value="${esc(web.q[s])}" maxlength="200" enterkeyhint="search" autocomplete="off"></label>`}
-  ${l.length ? `${s === 'tcg' && r.name ? `<p class="sm"><b>${esc(r.name)}</b>${r.set ? ` · ${esc(r.set)}` : ''}</p>` : ''}<ul>${l.slice(0, web.all ? 20 : 3).map(x => `<li><span class="n"><b>${fx(x.price)}</b><span class="dim sm">${esc(date(x.date))}${x.qty > 1 ? ` · moyenne de ${x.qty}` : ''}</span></span>${x.id || x.url ? `<a class="sm" href="${x.id ? `https://www.ebay.com/itm/${x.id}` : esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || 'Voir l’annonce')}</a>` : `<span class="sm">${esc(x.title)}</span>`}</li>`).join('')}</ul>` : r ? `<p>Aucune vente trouvée${s === 'ebay' ? ' en 3 ans. Essaie avec moins de mots.' : s === 'tcg' ? ' pour cette finition.' : ' pour cette carte. Seules les cartes chères passent aux enchères.'}</p>` : ''}
+  return `<div class="soldbox web"><h3>Ventes une par une</h3><label>Où chercher<select id="websrc">${opts(Object.fromEntries(Object.entries(WEB).filter(([k]) => k !== 'tcg' || tcg)), s)}</select></label>${id ? '' : `<label>Recherche ${webName(s)}<input id="webq" value="${esc(web.q[s])}" maxlength="200" enterkeyhint="search" autocomplete="off"></label>`}
+  ${l.length ? `${(s === 'tcg' || s === 'alt') && r.name ? `<p class="sm"><b>${esc(r.name)}</b>${r.set ? ` · ${esc(r.set)}` : ''}</p>` : ''}<ul>${l.slice(0, web.all ? 20 : 3).map(x => `<li><span class="n"><b>${fx(x.price)}</b><span class="dim sm">${esc(date(x.date))}${x.qty > 1 ? ` · moyenne de ${x.qty}` : ''}</span></span>${x.id || x.url ? `<a class="sm" href="${x.id ? `https://www.ebay.com/itm/${x.id}` : esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || 'Voir l’annonce')}</a>` : `<span class="sm">${esc(x.title)}</span>`}</li>`).join('')}</ul>` : r ? `<p>Aucune vente trouvée${s === 'ebay' ? ' en 3 ans. Essaie avec moins de mots.' : s === 'tcg' ? ' pour cette finition.' : ' pour cette carte. Seules les cartes chères passent aux enchères.'}</p>` : ''}
   ${e ? `<p class="down sm" role="alert">${esc(e.message)} ${esc(help)}</p>` : ''}
-  <div class="row"><button type="button" class="b${r ? ' alt' : ''}" data-a="webgo" ${web.busy ? 'disabled' : ''}>${web.busy ? 'Recherche…' : r ? 'Actualiser' : `Chercher sur ${WEB[s]}`}</button>${l.length > 3 && !web.all ? `<button type="button" class="b alt" data-a="weball">Voir ${Math.min(20, l.length)} ventes</button>` : ''}${l.length && $('#i-manual') ? '<button type="button" class="b alt" data-a="webuse">Mettre en prix manuel</button>' : ''}</div>
-  <p class="dim sm">${r ? `${r.at ? `Cherché ${ago(r.at)}. ` : ''}${HOUSE.includes(s) ? 'Prix payé, frais d’acheteur compris, converti' : 'Prix hors port, convertis'} du dollar au taux du jour.${cut && s !== 'tcg' ? ` ${plural(cut, 'résultat')} d’une autre carte ${cut > 1 ? 'écartés' : 'écarté'}.` : ''}${s === 'ebay' && !r.clean ? ' Vérifie les titres : le tri automatique n’a pas répondu.' : ' Vérifie les titres, une autre version peut s’y glisser.'} ` : ''}${web.left != null ? `Il te reste ${web.left} recherche${web.left > 1 ? 's' : ''}.` : 'Chaque recherche compte dans ton quota CompSniper.'}</p></div>`;
+  <div class="row"><button type="button" class="b${r ? ' alt' : ''}" data-a="webgo" ${web.busy ? 'disabled' : ''}>${web.busy ? 'Recherche…' : r ? 'Actualiser' : `Chercher sur ${webName(s)}`}</button>${l.length > 3 && !web.all ? `<button type="button" class="b alt" data-a="weball">Voir ${Math.min(20, l.length)} ventes</button>` : ''}${l.length && $('#i-manual') ? '<button type="button" class="b alt" data-a="webuse">Mettre en prix manuel</button>' : ''}</div>
+  <p class="dim sm">${r ? `${r.at ? `Cherché ${ago(r.at)}. ` : ''}${s === 'alt' ? 'Ventes relevées par Alt sur eBay, Goldin, Heritage, Fanatics et d’autres. Vérifie que la carte trouvée est bien la tienne. Prix convertis' : HOUSE.includes(s) ? 'Prix payé, frais d’acheteur compris, converti' : 'Prix hors port, convertis'} du dollar au taux du jour.${cut && s !== 'tcg' ? ` ${plural(cut, 'résultat')} d’une autre carte ${cut > 1 ? 'écartés' : 'écarté'}.` : ''}${s === 'alt' ? ' ' : s === 'ebay' && !r.clean ? ' Vérifie les titres : le tri automatique n’a pas répondu.' : ' Vérifie les titres, une autre version peut s’y glisser.'} ` : ''}${web.left != null ? `Il te reste ${web.left} recherche${web.left > 1 ? 's' : ''}.` : 'Chaque recherche compte dans ton quota CompSniper.'}</p></div>`;
 }
 const drawWeb = () => { if (cur && $('#web')) $('#web').innerHTML = webBox(cur); };
 async function webSaved(src) {
@@ -592,6 +593,7 @@ document.addEventListener('submit', e => {
 document.addEventListener('input', e => {
   const { id, value } = e.target;
   if (id === 'webq' && web) { web.q[web.src] = value; web.own = true; }
+  if (id === 'websrc' && web) acts.websrc(value);
   if (id === 'i-grade' || id === 'i-fin') webFollow();
   if (id.startsWith('i-') && $('#ferr')) $('#ferr').textContent = '';
   if (['i-sn', 'i-cert', 'i-grade'].includes(id) && $('#i-sn')) livePlate();

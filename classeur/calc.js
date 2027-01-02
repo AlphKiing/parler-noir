@@ -376,6 +376,8 @@ export function merge3(b, l, r) {
 export function webQuery(it, src) {
   const s = it.prices?.serial, id = it.prices?.tcg;
   if (src === 'tcg') return it.game === 'magic' && id ? { src, id } : it.game === 'onepiece' ? { src, q: `${it.name} ${it.number}` } : null;
+  // Alt choisit une carte dans son catalogue : il lui faut l'édition. La gradation part à côté.
+  if (src === 'alt') return { src, q: [short(it).replace(/-/g, ' '), it.game === 'magic' ? it.set : it.number, s ? 'serialized' : ''].filter(Boolean).join(' '), grade: it.grade || '', cond: it.grade || s ? '' : 'raw' };
   // Enchères : titres en anglais, souvent sans le mot « serialized ». webRows fait le tri.
   if (src !== 'ebay') return { src, q: [short(it).replace(/-/g, ' '), it.game === 'pokemon' ? it.number.replace(/^0+(?=\d)/, '') : it.game === 'onepiece' ? it.number : '', it.grade].filter(Boolean).join(' ') };
   const q = [short(it).replace(/-/g, ' '), s ? 'serialized' : it.game === 'magic' ? it.set : it.number, !s && it.finish === 'foil' ? it.game === 'pokemon' ? 'reverse' : 'foil' : '', it.grade].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
@@ -386,7 +388,7 @@ export function webQuery(it, src) {
 const bare = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export function webRows(r, it, src, q = '') {
   const l = r?.rows || []; if (src === 'tcg') return it.game === 'magic' ? l.filter(x => /foil|etched/i.test(x.variant) === (it.finish === 'foil')) : l;
-  if (src === 'ebay') return l;
+  if (src === 'ebay' || src === 'alt') return l;
   const need = bare(q).split(/[^a-z0-9]+/).filter(Boolean);
   return l.filter(x => { const w = new Set(bare(x.title).split(/[^a-z0-9]+/)); return need.every(k => w.has(k)) && (!it.prices?.serial || /serial|\b\d{1,4}\s*\/\s*\d{2,4}\b/i.test(x.title)); });
 }
