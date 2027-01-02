@@ -85,7 +85,7 @@ const pokemon = {
 const mg = c => ({
   game: 'magic', ref: c.id, api: '', name: c.name, number: c.collector_number, set: c.set_name, rarity: c.rarity || '', code: c.set,
   img: (c.image_uris || c.card_faces?.[0]?.image_uris)?.small || '', big: (c.image_uris || c.card_faces?.[0]?.image_uris)?.normal || '',
-  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', fins: [...new Set((c.finishes || []).map(f => f === 'nonfoil' ? 'normal' : 'foil'))], prices: magicPrices(c.prices, c.cardmarket_id, c.promo_types, c.tcgplayer_id),
+  finishes: (c.finishes || []).some(f => f !== 'foil') ? null : 'foil', fins: [...new Set((c.finishes || []).map(f => f === 'nonfoil' ? 'normal' : 'foil'))], prices: magicPrices(c.prices, c.cardmarket_id, c.promo_types, c.tcgplayer_id, c),
 });
 const sfList = (q, extra = '') => get(`${SF}/cards/search?q=${encodeURIComponent(q)}&unique=prints${extra}`);
 async function sfCollection(ids) {

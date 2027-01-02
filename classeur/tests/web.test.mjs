@@ -32,3 +32,16 @@ test('Alt : gradation séparée, ventes triées', () => {
   const r = tidy('alt', { card: { name: 'C' }, items: [{ soldDate: '2026-01-01', price: 5, venue: 'Heritage Auctions', grader: 'PSA', grade: '10', url: 'javascript:x' }, { soldDate: '2026-02-01', price: 6, venue: 'eBay', grader: 'Raw', grade: null, url: 'https://www.ebay.com/itm/1' }] });
   assert.deepEqual(r.rows.map(x => [x.title, x.url]), [['eBay · non gradée', 'https://www.ebay.com/itm/1'], ['Heritage Auctions · PSA 10', null]]);
 });
+test('tri des ventes : sûres ou douteuses', () => {
+  const m = { game: 'magic', name: 'Ragavan, Nimble Pilferer', set: 'Modern Horizons 2', number: '138', finish: 'normal', prices: { code: 'mh2', vers: [], normal: {}, foil: {} } }, b = { ...m, number: '315', prices: { ...m.prices, vers: ['borderless'] } };
+  const all = (it, o) => { for (const [t, why] of Object.entries(o)) assert.equal(c.doubt(t, it), why, t); };
+  all(m, { 'MTG Ragavan, Nimble Pilferer Modern Horizons 2 NM': '', 'Ragavan Nimble Pilferer MH2 Mythic': '', 'Ragavan, Nimble Pilferer #138': '', 'Ragavan Nimble Pilferer MH2 Non-Foil': '', 'Ragavan Nimble Pilferer MH2 Borderless': 'borderless', 'Ragavan Nimble Pilferer MH2 Foil': 'foil', 'Ragavan Nimble Pilferer Multiverse Legends': 'édition non confirmée', 'Ragavan Nimble Pilferer MH2 PSA 10': 'gradée PSA 10', 'Ragavan MH2 Japanese': 'japonaise', '4x Ragavan MH2': 'plusieurs cartes', 'Ragavan Serialized 12/500 MH2': 'numérotée', 'Monkey MH2': 'nom différent', 'Ragavan MH2 proxy': 'copie ou proxy' });
+  all(b, { 'Ragavan Nimble Pilferer MH2 Borderless': '', 'Ragavan Nimble Pilferer 315/303 MH2': '', 'Ragavan Nimble Pilferer MH2': 'version non précisée' });
+  all({ ...m, finish: 'foil' }, { 'Ragavan MH2 Foil': '', 'Ragavan MH2': 'foil non précisé' }); all({ ...m, grade: 'PSA 10' }, { 'Ragavan MH2 PSA GEM MT 10': '', 'Ragavan MH2 PSA 9': 'gradée PSA 9', 'Ragavan MH2': 'note non précisée' });
+  all({ ...m, prices: {} }, { 'Ragavan Modern Horizons 2': 'version à vérifier', 'Ragavan #138': '' });
+  all({ game: 'magic', name: 'Elesh Norn // The Argent Etchings', set: 'March of the Machine', number: '338', finish: 'foil', prices: { serial: true } }, { 'Elesh Norn Serialized 204/500': '', 'Elesh Norn Borderless 77/500 MOM': '', 'Elesh Norn Serialized 478/500 PSA 10': 'gradée PSA 10', 'Elesh Norn MOM foil': 'numérotation non précisée' });
+  all({ game: 'pokemon', api: 'fr', name: 'Dracaufeu-ex', set: '151', number: '199', finish: 'normal' }, { 'Dracaufeu EX 199/165 EV3.5 151': '', 'Dracaufeu ex 151': 'numéro non précisé', 'Dracaufeu ex 199/165 japonais': 'japonaise' }); all({ game: 'pokemon', api: 'en', name: 'Charizard', number: '004' }, { 'Charizard 4/102 Base Set': '', 'Charizard 1999 Base 4': 'numéro non précisé', 'Charizard 4/102 1st Edition': '1re édition' });
+  all({ game: 'onepiece', name: 'Roronoa Zoro (001) (Parallel)', number: 'OP01-001' }, { 'Roronoa Zoro OP01-001 Alt Art': '', 'Roronoa Zoro OP01-001': 'version non précisée' });
+  const a = { date: '2026-01-01', price: 1, title: 'x', id: '1' }, z = { date: '2026-02-01', price: 2, title: 'y', id: '2' }; assert.deepEqual(c.mergeSales([a], [z, { ...a }]), [z, a]);
+  assert.deepEqual(c.versionsOf({ border_color: 'borderless', frame_effects: ['showcase'], finishes: ['nonfoil'] }), ['borderless', 'showcase']);
+});

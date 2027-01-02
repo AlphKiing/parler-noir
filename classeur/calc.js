@@ -28,7 +28,14 @@ export function pokemonPrices(p) {
     foil: cmQuote(stats.foil) || tcg('reverse-holofoil', 'reverse'),
   };
 }
-export const magicPrices = (p, id, promo, tcg) => ({
+// Mots qu'un vendeur emploie pour chaque version d'une carte Magic.
+const VERS = { borderless: /borderless|sans bord/, showcase: /showcase/, extended: /extended|ext(\.|ended)? ?art/, etched: /etched/, retro: /retro|old (frame|border)/, halo: /halo/, surge: /surge/, textured: /textured/, galaxy: /galaxy/, fullart: /full ?-?art/, prerelease: /prerelease|pre-release|avant.premiere/, promo: /promo ?pack/, oilslick: /oil ?slick/, concept: /concept/ };
+export function versionsOf(c) {
+  const fx = c.frame_effects || [], p = c.promo_types || [], has = k => fx.includes(k) || p.includes(k);
+  return Object.entries({ borderless: c.border_color === 'borderless', showcase: has('showcase'), extended: has('extendedart'), etched: has('etched') || (c.finishes || []).every(f => f === 'etched') && !!c.finishes?.length, retro: c.frame === '1997' && p.includes('boosterfun'), halo: p.includes('halofoil'), surge: p.includes('surgefoil'), textured: p.includes('textured'), galaxy: p.includes('galaxyfoil'), fullart: !!c.full_art, prerelease: p.includes('prerelease'), promo: p.includes('promopack'), oilslick: p.includes('oilslick'), concept: p.includes('concept') }).filter(x => x[1]).map(x => x[0]);
+}
+export const magicPrices = (p, id, promo, tcg, c) => ({
+  ...(c ? { code: c.set, vers: versionsOf(c) } : {}),
   cm: pos(id), tcg: pos(tcg), serial: !!promo?.includes('serialized'),
   normal: quote(p?.eur, 'EUR', 'Cardmarket') || quote(p?.usd, 'USD', 'TCGplayer'),
   foil: quote(p?.eur_foil, 'EUR', 'Cardmarket') || quote(p?.usd_foil, 'USD', 'TCGplayer'),
@@ -192,7 +199,7 @@ export function cleanDb(raw) {
     folder: db.folders.includes(i.folder) ? i.folder : db.folders[0], qty: Math.max(1, Math.floor(num(i.qty) || 1)),
     cond: str(i.cond), finish: i.finish === 'foil' ? 'foil' : 'normal', grade: str(i.grade), paid: num(i.paid), manual: num(i.manual),
     target: num(i.target), date: dt(i.date), notes: str(i.notes), at: num(i.at),
-    prices: i.prices ? { cm: num(i.prices.cm), tcg: num(i.prices.tcg), serial: i.prices.serial === true, normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
+    prices: i.prices ? { cm: num(i.prices.cm), tcg: num(i.prices.tcg), code: str(i.prices.code), vers: Array.isArray(i.prices.vers) ? i.prices.vers.filter(v => VERS[v]) : undefined, serial: i.prices.serial === true, normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
     hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => dt(h?.[0]) && num(h[1]) !== null).map(h => [h[0], num(h[1])]),
   });
   db.items = raw.items.map(item);
@@ -392,4 +399,43 @@ export function webRows(r, it, src, q = '') {
   const need = bare(q).split(/[^a-z0-9]+/).filter(Boolean);
   return l.filter(x => { const w = new Set(bare(x.title).split(/[^a-z0-9]+/)); return need.every(k => w.has(k)) && (!it.prices?.serial || /serial|\b\d{1,4}\s*\/\s*\d{2,4}\b/i.test(x.title)); });
 }
+// Une vente est-elle bien celle de cette carte ? Rend '' si le titre le confirme, sinon la raison du doute.
+const toks = t => bare(t).split(/[^a-z0-9]+/).filter(Boolean);
+export function doubt(title, it) {
+  const t = bare(title), w = toks(title), set = new Set(w), p = it.prices || {}, num = bare(it.number).replace(/^0+(?=\d)/, ''), magic = it.game === 'magic';
+  if (/\bprox(y|ies)\b|\bcustom\b|\breplica\b|\bfake\b/.test(t)) return 'copie ou proxy';
+  if (/\blots?\b|\bplayset\b|\bbundle\b|(^|\s)([2-9]|1\d)x\b|\bx([2-9]|1\d)\b/.test(t)) return 'plusieurs cartes';
+  if (!toks(short(it).split(',')[0]).every(k => set.has(k))) return 'nom différent';
+  const g = /\b(psa|bgs|cgc|sgc|beckett|pca)\b[^0-9]{0,16}(10|[1-9](?:\.5)?)(?![\d/])/.exec(t), mine = /([a-z]+)[^0-9]*(\d+(?:\.5)?)/.exec(bare(it.grade));
+  if (g && !mine) return `gradée ${g[1].toUpperCase()} ${g[2]}`;
+  if (mine && (!g || g[1].replace('beckett', 'bgs') !== mine[1].replace('beckett', 'bgs') || g[2] !== mine[2])) return g ? `gradée ${g[1].toUpperCase()} ${g[2]}` : 'note non précisée';
+  const lang = it.lang || it.api; if (/\b(japanese|japonaise?|jpn|jap|jp)\b/.test(t) && lang !== 'ja') return 'japonaise'; if (/\b(chinese|chinoise?|korean|coreenne?)\b/.test(t)) return 'autre langue';
+  const serial = /serial|numerote/.test(t) && !/\b(non?|not|un)[ -]?serial/.test(t);
+  if (p.serial) return serial || /\b\d{1,4}\s*\/\s*\d{2,4}\b/.test(t) ? '' : 'numérotation non précisée';
+  if (serial) return 'numérotée';
+  // « #338 », « 199/165 » ou un nombre d'au moins 3 chiffres. « 12 » tout seul ne prouve rien.
+  const esc = num.replace(/[^a-z0-9]+/g, '[^a-z0-9]?'), sure = !!num && (new RegExp(`(#\\s?|n[o°] ?)0*${esc}(?![a-z0-9])|(^|[^a-z0-9/])0*${esc}\\s?/\\s?[a-z]*\\d`).test(t) || num.length > 2 && new RegExp(`(^|[^a-z0-9/$])0*${esc}(?![a-z0-9])`).test(t));
+  const fin = magic ? /(?<!non[ -]?)foil/.test(t.replace(/\bnf\b/g, 'nonfoil')) : /reverse/.test(t);
+  if (it.game !== 'onepiece' && !(magic && p.normal === null && p.foil)) {
+    if (it.finish === 'foil' && !fin) return magic ? 'foil non précisé' : 'reverse non précisée'; if (it.finish !== 'foil' && fin) return magic ? 'foil' : 'reverse';
+  }
+  if (!magic) {
+    if (!sure) return 'numéro non précisé';
+    const alt = x => /parallel|alt(ernate|ernative)?[ .-]?art|manga|\bsp\b|\baa\b/.test(bare(x)); if (it.game === 'onepiece' && alt(title) !== alt(it.name)) return alt(title) ? 'version alternative' : 'version non précisée';
+    if (it.game === 'pokemon' && /1st ed|1ere ed|first ed|edition 1\b/.test(t)) return '1re édition';
+    return '';
+  }
+  const named = Object.keys(VERS).filter(k => VERS[k].test(t)), v = p.vers, extra = named.filter(k => !v?.includes(k));
+  if (sure) return '';
+  // L'édition : son nom entier, ou son code écrit en majuscules (« ONE » et « WAR » sont aussi des mots).
+  const ed = toks(it.set), full = ed.length && ` ${w.join(' ')} `.includes(` ${ed.join(' ')} `), code = p.code && title !== title.toUpperCase() && new RegExp(`(^|[^A-Za-z0-9])${p.code.toUpperCase().replace(/[^A-Z0-9]/g, '')}(?![A-Za-z0-9])`).test(title);
+  if (!full && !code) return 'édition non confirmée';
+  if (!v) return 'version à vérifier'; if (extra.length) return extra[0] === 'fullart' ? 'full art' : extra[0];
+  return v.length && !named.length ? 'version non précisée' : '';
+}
+export function sortSales(rows, it, src) {
+  if (src === 'tcg' || src === 'alt') return { sure: rows, maybe: [] };
+  const sure = [], maybe = []; for (const r of rows) { const why = doubt(r.title, it); why ? maybe.push({ ...r, why }) : sure.push(r); } return { sure, maybe };
+}
+export const mergeSales = (a, b) => { const seen = new Set(), k = r => r.id ? `${r.id} ${r.date}` : JSON.stringify([r.date, r.price, r.title]); return [...a, ...b].filter(r => !seen.has(k(r)) && seen.add(k(r))).sort((x, y) => y.date.localeCompare(x.date)); };
 export const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

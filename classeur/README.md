@@ -51,3 +51,4 @@ Pokémon : valeur du milieu entre le dernier jour de vente Cardmarket et les moy
 - Photos : envoyées une fois, récupérées à la demande par les autres appareils.
 - Ventes : `tools/ventes.mjs` tourne chaque nuit (`classeur-ventes.timer`). Les prix Magic prennent alors la même cote que Pokémon.
 - Ventes eBay, TCGplayer, Goldin, Fanatics Collect, Pristine Auction, MySlabs et Alt (qui rassemble aussi Heritage, PWCC…) : `serveur/ventes-web.mjs` interroge CompSniper à la demande. La clé se saisit sur le serveur avec `classeur-cle` et n'en sort pas. Chaque réponse est gardée dans `/var/lib/classeur/web` et resservie sans consommer de recherche. Ces ventes sont affichées, mais n'entrent pas dans la cote.
+- Tri des ventes : `doubt()` dans `calc.js` lit le titre (numéro, édition, version, finition, note, langue). Les ventes douteuses sont rangées à part, avec la raison, et n'entrent pas dans le prix manuel proposé s'il y a des ventes sûres.
