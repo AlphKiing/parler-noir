@@ -376,9 +376,18 @@ export function merge3(b, l, r) {
 export function webQuery(it, src) {
   const s = it.prices?.serial, id = it.prices?.tcg;
   if (src === 'tcg') return it.game === 'magic' && id ? { src, id } : it.game === 'onepiece' ? { src, q: `${it.name} ${it.number}` } : null;
+  // Enchères : titres en anglais, souvent sans le mot « serialized ». webRows fait le tri.
+  if (src !== 'ebay') return { src, q: [short(it).replace(/-/g, ' '), it.game === 'pokemon' ? it.number.replace(/^0+(?=\d)/, '') : it.game === 'onepiece' ? it.number : '', it.grade].filter(Boolean).join(' ') };
   const q = [short(it).replace(/-/g, ' '), s ? 'serialized' : it.game === 'magic' ? it.set : it.number, !s && it.finish === 'foil' ? it.game === 'pokemon' ? 'reverse' : 'foil' : '', it.grade].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   return { src: 'ebay', q, site: it.game === 'pokemon' && (it.api || it.lang) === 'fr' ? 'fr' : 'com', cond: it.grade ? 'graded' : s || it.kind === 'sealed' || !it.ref ? '' : 'raw' };
 }
-// TCGplayer mélange les finitions d'une même carte : on ne garde que celle de la fiche.
-export const webRows = (r, it, src) => { const l = r?.rows || []; return src === 'tcg' && it.game === 'magic' ? l.filter(x => /foil|etched/i.test(x.variant) === (it.finish === 'foil')) : l; };
+// TCGplayer mélange les finitions : on garde celle de la fiche. Les maisons d'enchères cherchent large : on exige
+// tous les mots demandés dans le titre, et pour une numérotée la trace d'un numéro (« serial », « 478/500 »).
+const bare = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export function webRows(r, it, src, q = '') {
+  const l = r?.rows || []; if (src === 'tcg') return it.game === 'magic' ? l.filter(x => /foil|etched/i.test(x.variant) === (it.finish === 'foil')) : l;
+  if (src === 'ebay') return l;
+  const need = bare(q).split(/[^a-z0-9]+/).filter(Boolean);
+  return l.filter(x => { const w = new Set(bare(x.title).split(/[^a-z0-9]+/)); return need.every(k => w.has(k)) && (!it.prices?.serial || /serial|\b\d{1,4}\s*\/\s*\d{2,4}\b/i.test(x.title)); });
+}
 export const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

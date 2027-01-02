@@ -18,3 +18,10 @@ test('demandes et réponses CompSniper', () => {
   const t = tidy('tcg', { product: { name: 'E', setName: 'S' }, items: [{ condition: 'Near Mint', variant: 'Foil', language: 'English', quantity: 1, price: 73, soldAt: '2026-10-09T18:22:41Z' }, { variant: 'Normal', price: 1, soldAt: '2026-10-08T18:22:41Z' }] });
   assert.equal(c.webRows(t, { game: 'magic', finish: 'foil' }, 'tcg').length, 1); assert.equal(c.webRows(t, { game: 'magic', finish: 'normal' }, 'tcg')[0].price, 1);
 });
+test('enchères : tri des titres et liens', () => {
+  const it = { game: 'magic', name: 'Elesh Norn // The Argent Etchings', set: 'M', number: '338', prices: { serial: true } };
+  assert.deepEqual(c.webQuery(it, 'goldin'), { src: 'goldin', q: 'Elesh Norn' }); assert.equal(c.webQuery({ game: 'pokemon', name: 'Charizard-ex', number: '006', grade: 'PSA 10' }, 'fanatics').q, 'Charizard ex 6 PSA 10');
+  assert.deepEqual(plan({ src: 'goldin', q: 'Elesh Norn' }), { src: 'goldin', path: '/v1/goldin/sold', params: { keyword: 'Elesh Norn', sortBy: 'recent' } }); assert.throws(() => plan({ src: 'goldin', q: '' })); assert.throws(() => plan({ src: 'constructor', q: 'a' }));
+  const r = tidy('goldin', { items: [['2023 Magic Elesh Norn #478/500 - PSA 10', 'https://goldin.co/item/x'], ['Elesh Norn Serialized', 'javascript:alert(1)'], ['Elesh Norn Borderless PSA 10', 'https://goldin.co.evil.com/x'], ['Norn 1/500', 'https://goldin.co/y']].map(([title, url]) => ({ title, url, price: 10, currency: 'USD', soldAt: '2026-12-17T04:05:54.000Z' })) });
+  assert.deepEqual(r.rows.map(x => x.url), ['https://goldin.co/item/x', null, null, 'https://goldin.co/y']); assert.deepEqual(c.webRows(r, it, 'goldin', 'Elesh Norn').map(x => x.title), ['2023 Magic Elesh Norn #478/500 - PSA 10', 'Elesh Norn Serialized']);
+});

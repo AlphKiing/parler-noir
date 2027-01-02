@@ -1,4 +1,4 @@
-// Ventes eBay et TCGplayer, une par une, par l'API CompSniper. Chaque recherche compte dans le quota du compte :
+// Ventes eBay, TCGplayer, Goldin et Fanatics Collect, une par une, par l'API CompSniper. Chaque recherche compte dans le quota du compte :
 // une réponse est donc gardée sur le serveur et resservie gratuitement, jusqu'à ce qu'on demande à l'actualiser.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,9 @@ const no = (status, code, message) => Object.assign(new Error(message), { status
 const day = d => d.toISOString().slice(0, 10), n = v => { const x = Number(v); return v != null && Number.isFinite(x) && x >= 0 ? x : null; };
 const dt = v => /^\d{4}-\d\d-\d\d/.test(v) ? v.slice(0, 10) : null, str = (v, l = 200) => typeof v === 'string' ? v.slice(0, l) : '';
 
+// Maisons d'enchères, et le seul site vers lequel un lien de vente peut pointer.
+const HOUSES = { __proto__: null, goldin: /^https:\/\/(www\.)?goldin\.co\//, fanatics: /^https:\/\/([\w-]+\.)*fanaticscollect\.com\// };
+
 // Une demande propre, ou une erreur claire : rien d'autre ne part vers CompSniper.
 export function plan(b) {
   const q = str(b?.q).replace(/\s+/g, ' ').trim();
@@ -16,10 +19,12 @@ export function plan(b) {
     if (Number.isInteger(b.id) && b.id > 0) return { src: 'tcg', path: '/v1/tcgplayer/sold', params: { productId: b.id, count: 100 } };
     if (!/[\p{L}\d]/u.test(q)) throw no(400, 'params', 'Écris ce que tu cherches.'); return { src: 'tcg', path: '/v1/tcgplayer/sold', params: { keyword: q, count: 100 } };
   }
+  if (HOUSES[b?.src] && /[\p{L}\d]/u.test(q)) return { src: b.src, path: `/v1/${b.src}/sold`, params: { keyword: q, sortBy: 'recent' } };
   if (b?.src !== 'ebay' || !/(^|\s)[^-\s]*[\p{L}\d]/u.test(q)) throw no(400, 'params', 'Écris ce que tu cherches.');
   return { src: 'ebay', path: '/v1/research/sold', params: { keyword: q, ebaySite: b.site === 'fr' ? 'ebay.fr' : 'ebay.com', allListingSites: true, sort: 'lastSoldDescending', limit: 50, relevance: true, ...(b.cond === 'graded' ? { conditionId: 2750 } : b.cond === 'raw' ? { conditionId: 4000 } : {}) } };
 }
 export function tidy(src, d) {
+  if (HOUSES[src]) return { rows: (Array.isArray(d.items) ? d.items : []).filter(r => (r.currency || 'USD') === 'USD').map(r => ({ date: dt(r.soldAt), price: n(r.price), qty: 1, title: str(r.title), url: HOUSES[src].test(r.url) ? str(r.url, 500) : null })).filter(r => r.date && r.price) };
   if (src === 'tcg') return {
     name: str(d.product?.name || d.product?.title), set: str(d.product?.setName), rows: (Array.isArray(d.items) ? d.items : []).map(r => ({ date: dt(r.soldAt), price: n(r.price), qty: n(r.quantity) || 1, title: [r.condition, r.variant, r.language].map(x => str(x, 60)).filter(Boolean).join(' · '), variant: str(r.variant, 60) })).filter(r => r.date && r.price),
   };

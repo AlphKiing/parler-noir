@@ -295,28 +295,31 @@ function soldBox(c) {
 }
 // Ventes eBay et TCGplayer, à la demande. web : état du bloc pour la fiche ouverte.
 let web = null;
-const WEB = { ebay: 'eBay', tcg: 'TCGplayer' };
+const WEB = { ebay: 'eBay', tcg: 'TCGplayer', goldin: 'Goldin', fanatics: 'Fanatics' }, HOUSE = ['goldin', 'fanatics'];
+// Un serveur installé avant les enchères ne connaît pas ces sources.
+const webErr = (e, src) => HOUSE.includes(src) && e.code === 'params' ? { code: 'old', message: 'Ton serveur a besoin d’une mise à jour pour les enchères.' } : e;
+const rowsOf = c => C.webRows(web.res[web.src], live(c), web.src, web.q[web.src]);
 const webAsk = (c, src, q) => { const w = C.webQuery(live(c), src); return w && (q === undefined || w.id ? w : { ...w, q }); };
 const live = c => ({ ...c, grade: $('#i-grade')?.value.trim() ?? c.grade, finish: $('#i-fin')?.value || c.finish });
 function webBox(c) {
   if (!web) return '';
-  const s = web.src, r = web.res[s], l = C.webRows(r, live(c), s), tcg = C.webQuery(live(c), 'tcg'), e = web.err, fx = v => eur(v * db.rate), id = C.webQuery(live(c), s)?.id;
+  const s = web.src, r = web.res[s], l = rowsOf(c), cut = (r?.rows.length || 0) - l.length, tcg = C.webQuery(live(c), 'tcg'), e = web.err, fx = v => eur(v * db.rate), id = C.webQuery(live(c), s)?.id;
   const help = { nokey: 'Il manque la clé CompSniper sur ton serveur. Connecte-toi dessus et tape : classeur-cle', badkey: 'Connecte-toi à ton serveur et tape : classeur-cle', old: 'Connecte-toi dessus et relance la commande d’installation.' }[e?.code] || '';
-  return `<div class="soldbox web"><h3>Ventes une par une</h3>${tcg ? seg('websrc', WEB, s) : ''}${id ? '' : `<label>Recherche ${WEB[s]}<input id="webq" value="${esc(web.q[s])}" maxlength="200" enterkeyhint="search" autocomplete="off"></label>`}
-  ${l.length ? `${s === 'tcg' && r.name ? `<p class="sm"><b>${esc(r.name)}</b>${r.set ? ` · ${esc(r.set)}` : ''}</p>` : ''}<ul>${l.slice(0, web.all ? 20 : 3).map(x => `<li><span class="n"><b>${fx(x.price)}</b><span class="dim sm">${esc(date(x.date))}${x.qty > 1 ? ` · moyenne de ${x.qty}` : ''}</span></span>${x.id ? `<a class="sm" href="https://www.ebay.com/itm/${x.id}" target="_blank" rel="noopener noreferrer">${esc(x.title || 'Voir l’annonce')}</a>` : `<span class="sm">${esc(x.title)}</span>`}</li>`).join('')}</ul>` : r ? `<p>Aucune vente trouvée${s === 'ebay' ? ' en 3 ans. Essaie avec moins de mots.' : ' pour cette finition.'}</p>` : ''}
+  return `<div class="soldbox web"><h3>Ventes une par une</h3>${seg('websrc', Object.fromEntries(Object.entries(WEB).filter(([k]) => k !== 'tcg' || tcg)), s)}${id ? '' : `<label>Recherche ${WEB[s]}<input id="webq" value="${esc(web.q[s])}" maxlength="200" enterkeyhint="search" autocomplete="off"></label>`}
+  ${l.length ? `${s === 'tcg' && r.name ? `<p class="sm"><b>${esc(r.name)}</b>${r.set ? ` · ${esc(r.set)}` : ''}</p>` : ''}<ul>${l.slice(0, web.all ? 20 : 3).map(x => `<li><span class="n"><b>${fx(x.price)}</b><span class="dim sm">${esc(date(x.date))}${x.qty > 1 ? ` · moyenne de ${x.qty}` : ''}</span></span>${x.id || x.url ? `<a class="sm" href="${x.id ? `https://www.ebay.com/itm/${x.id}` : esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || 'Voir l’annonce')}</a>` : `<span class="sm">${esc(x.title)}</span>`}</li>`).join('')}</ul>` : r ? `<p>Aucune vente trouvée${s === 'ebay' ? ' en 3 ans. Essaie avec moins de mots.' : s === 'tcg' ? ' pour cette finition.' : ' pour cette carte. Seules les cartes chères passent aux enchères.'}</p>` : ''}
   ${e ? `<p class="down sm" role="alert">${esc(e.message)} ${esc(help)}</p>` : ''}
   <div class="row"><button type="button" class="b${r ? ' alt' : ''}" data-a="webgo" ${web.busy ? 'disabled' : ''}>${web.busy ? 'Recherche…' : r ? 'Actualiser' : `Chercher sur ${WEB[s]}`}</button>${l.length > 3 && !web.all ? `<button type="button" class="b alt" data-a="weball">Voir ${Math.min(20, l.length)} ventes</button>` : ''}${l.length && $('#i-manual') ? '<button type="button" class="b alt" data-a="webuse">Mettre en prix manuel</button>' : ''}</div>
-  <p class="dim sm">${r ? `${r.at ? `Cherché ${ago(r.at)}. ` : ''}Prix hors port, convertis du dollar au taux du jour.${s === 'ebay' && !r.clean ? ' Vérifie les titres : le tri automatique n’a pas répondu.' : ' Vérifie les titres, une autre version peut s’y glisser.'} ` : ''}${web.left != null ? `Il te reste ${web.left} recherche${web.left > 1 ? 's' : ''}.` : 'Chaque recherche compte dans ton quota CompSniper.'}</p></div>`;
+  <p class="dim sm">${r ? `${r.at ? `Cherché ${ago(r.at)}. ` : ''}${HOUSE.includes(s) ? 'Prix payé, frais d’acheteur compris, converti' : 'Prix hors port, convertis'} du dollar au taux du jour.${cut && s !== 'tcg' ? ` ${plural(cut, 'résultat')} d’une autre carte ${cut > 1 ? 'écartés' : 'écarté'}.` : ''}${s === 'ebay' && !r.clean ? ' Vérifie les titres : le tri automatique n’a pas répondu.' : ' Vérifie les titres, une autre version peut s’y glisser.'} ` : ''}${web.left != null ? `Il te reste ${web.left} recherche${web.left > 1 ? 's' : ''}.` : 'Chaque recherche compte dans ton quota CompSniper.'}</p></div>`;
 }
 const drawWeb = () => { if (cur && $('#web')) $('#web').innerHTML = webBox(cur); };
 async function webSaved(src) {
   const w = web, c = cur, q = webAsk(c, src, w.q[src]); if (!q) return;
-  try { const r = await sync.web({ ...q, saved: true }); if (web !== w || w.busy) return; w.res[src] = r.found ? r : null; w.err = r.key ? null : { code: 'nokey', message: '' }; } catch (e) { if (web !== w) return; w.err = e; }
+  try { const r = await sync.web({ ...q, saved: true }); if (web !== w || w.busy) return; w.res[src] = r.found ? r : null; w.err = r.key ? null : { code: 'nokey', message: '' }; } catch (e) { if (web !== w) return; w.err = webErr(e, src); }
   drawWeb();
 }
-function startWeb(c) { web = sync.state() && c.game !== 'autre' ? { src: 'ebay', q: { ebay: webAsk(c, 'ebay').q, tcg: webAsk(c, 'tcg')?.q || '' }, res: {}, err: null, busy: false, all: false, left: null } : null; drawWeb(); if (web) webSaved('ebay'); }
+function startWeb(c) { web = sync.state() && c.game !== 'autre' ? { src: 'ebay', q: Object.fromEntries(Object.keys(WEB).map(k => [k, webAsk(c, k)?.q || ''])), res: {}, err: null, busy: false, all: false, left: null } : null; drawWeb(); if (web) webSaved('ebay'); }
 // Gradation ou finition changée : la recherche proposée suit, sauf si elle a été réécrite à la main.
-function webFollow() { if (!web || web.busy || web.own) return; const q = webAsk(cur, 'ebay').q; if (q !== web.q.ebay || web.src === 'tcg') { web.q.ebay = q; if (web.src === 'ebay') web.res = {}; else web.res.ebay = null; drawWeb(); clearTimeout(web.t); web.t = setTimeout(() => web && webSaved(web.src), 600); } }
+function webFollow() { if (!web || web.busy || web.own) return; const c = web.en ? { ...cur, name: web.en } : cur, q = Object.fromEntries(Object.keys(WEB).map(k => [k, webAsk(HOUSE.includes(k) ? c : cur, k)?.q || ''])); if (JSON.stringify(q) !== JSON.stringify(web.q) || web.src === 'tcg') { for (const k in q) if (q[k] !== web.q[k]) delete web.res[k]; web.q = q; drawWeb(); clearTimeout(web.t); web.t = setTimeout(() => web && webSaved(web.src), 600); } }
 async function loadSold(c) {
   if (c.log !== undefined || c.game === 'onepiece' || !c.prices?.cm) return;
   let log; try { log = await cardmarketSales(c.prices.cm); } catch { return; } // hors ligne : la fiche reste complète sans ce bloc
@@ -514,11 +517,19 @@ function sellNet() {
 const acts = {
   only: v => { ui.game = ui.game === v ? '' : v; render(); }, try: v => { $('#q').value = v; $('#sf').requestSubmit(); },
   scan,
-  websrc: v => { web.src = v; web.err = null; web.all = false; drawWeb(); if (!web.res[v]) webSaved(v); }, weball: () => { web.all = true; drawWeb(); },
-  webuse: () => { const v = C.median(C.webRows(web.res[web.src], live(cur), web.src).slice(0, 3).map(x => x.price)) * db.rate; $('#i-manual').value = v.toFixed(2).replace('.', ','); $('#i-manual').scrollIntoView({ block: 'center' }); toast('Prix du milieu des 3 dernières ventes. Enregistre pour le garder.'); },
+  websrc: async v => {
+    const w = web, c = cur; w.src = v; w.err = null; w.all = false;
+    // Les enchères sont en anglais : on va chercher le nom anglais d'une carte Pokémon.
+    if (HOUSE.includes(v) && c.game === 'pokemon' && (c.api || 'fr') !== 'en' && !w.en && !w.own) {
+      drawWeb(); try { w.en = (await sources.pokemon.card(c.ref, 'en'))?.name; } catch { /* le nom reste modifiable à la main */ }
+      if (web !== w) return; if (w.en && !w.own) for (const k of HOUSE) w.q[k] = webAsk({ ...c, name: w.en }, k).q;
+    }
+    if (w.src !== v) return; drawWeb(); if (!w.res[v]) webSaved(v);
+  }, weball: () => { web.all = true; drawWeb(); },
+  webuse: () => { const v = C.median(rowsOf(cur).slice(0, 3).map(x => x.price)) * db.rate; $('#i-manual').value = v.toFixed(2).replace('.', ','); $('#i-manual').scrollIntoView({ block: 'center' }); toast('Prix du milieu des 3 dernières ventes. Enregistre pour le garder.'); },
   webgo: async () => {
     const w = web, c = cur, s = w.src, q = webAsk(c, s, w.q[s]); if (w.busy) return; w.busy = true; w.err = null; drawWeb();
-    try { const r = await sync.web({ ...q, fresh: true }); w.res[s] = r; w.left = r.left ?? w.left; w.all = false; } catch (e) { w.err = e; }
+    try { const r = await sync.web({ ...q, fresh: true }); w.res[s] = r; w.left = r.left ?? w.left; w.all = false; } catch (e) { w.err = webErr(e, s); }
     w.busy = false; if (web === w) drawWeb();
   },
   syncnow: () => sync.now(), unsync: async () => { if (!confirm('Délier cet appareil ? Ta collection reste ici et sur ton serveur, mais les deux ne se mettront plus à jour.')) return; await sync.stop(); render(); },
@@ -580,7 +591,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const { id, value } = e.target;
-  if (id === 'webq' && web) { web.q[web.src] = value; if (web.src === 'ebay') web.own = true; }
+  if (id === 'webq' && web) { web.q[web.src] = value; web.own = true; }
   if (id === 'i-grade' || id === 'i-fin') webFollow();
   if (id.startsWith('i-') && $('#ferr')) $('#ferr').textContent = '';
   if (['i-sn', 'i-cert', 'i-grade'].includes(id) && $('#i-sn')) livePlate();
