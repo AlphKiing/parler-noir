@@ -164,3 +164,27 @@ test('cote : les ventes avant la tendance, jamais le 1er vendeur', () => {
   assert.deepEqual(p({ trend: 20, avg1: 18, avg7: 0, avg30: 19 }).normal, { v: 20, cur: 'EUR', src: 'Cardmarket' }); assert.equal(p({}).normal, null);
   const r = c.cleanDb({ v: 1, items: [{ name: 'A', prices: a }] }).items[0].prices; assert.equal(r.normal.sales, true); assert.equal(r.stats.normal.t, 399);
 });
+test('serveur : fusion de deux appareils', () => {
+  const D = (items, x = {}) => ({ ...c.emptyDb(), items, ...x }), I = (id, x = {}) => ({ id, name: id, qty: 1, folder: 'Ma collection', prices: null, at: 1, hist: [['2027-01-01', 1]], ...x }), ids = d => d.items.map(i => i.id).sort().join();
+  const b = D([I('a'), I('b'), I('c')]);
+  // suppression ici + prix actualisés là-bas : la carte reste supprimée ; ajouts des deux côtés gardés
+  let m = c.merge3(b, D([I('b'), I('c'), I('l')]), D([I('a', { at: 9, prices: { cm: 1 } }), I('b'), I('c'), I('r')])); assert.equal(ids(m), 'b,c,l,r');
+  // supprimée là-bas mais modifiée ici : gardée
+  m = c.merge3(b, D([I('a', { paid: 5 }), I('b'), I('c')]), D([I('b'), I('c')])); assert.equal(ids(m), 'a,b,c');
+  // deux champs différents de la même carte, prix le plus récent
+  m = c.merge3(b, D([I('a', { paid: 5, at: 2, hist: [['2027-01-01', 1], ['2027-01-02', 2]] })]), D([I('a', { notes: 'x', at: 3, prices: { cm: 7 }, hist: [['2027-01-01', 1], ['2027-01-03', 3]] })]));
+  assert.deepEqual([m.items[0].paid, m.items[0].notes, m.items[0].prices.cm, m.items[0].hist.length], [5, 'x', 7, 3]);
+  // première connexion : union, jamais de perte ni de doublon
+  const s = { name: 'v', date: '2027-01-01', price: 1, qty: 1 }; m = c.merge3(null, D([I('a')], { sales: [s] }), D([I('a'), I('z')], { sales: [s, { ...s, name: 'w' }] })); assert.equal(ids(m), 'a,z'); assert.equal(m.sales.length, 2);
+  // ventes : identiques ajoutées des deux côtés, retrait respecté
+  const B = D([], { sales: [s] }); assert.equal(c.merge3(B, D([], { sales: [s, s] }), D([], { sales: [s] })).sales.length, 2); assert.equal(c.merge3(B, D([], { sales: [] }), D([], { sales: [s] })).sales.length, 0);
+  // classeur supprimé ici mais encore utilisé là-bas
+  const F = D([], { folders: ['A', 'B'] }); m = c.merge3(F, D([], { folders: ['A'] }), D([I('n', { folder: 'B' })], { folders: ['A', 'B'] })); assert.deepEqual(m.folders, ['A', 'B']);
+  const g = D([], { cfg: { ...c.CFG, fee: 7 } }); assert.equal(c.merge3(null, D([]), g).cfg.fee, 7);
+  const same = c.cleanDb(D([I('a')])); assert.equal(c.canon(c.cleanDb(c.merge3(same, same, same))), c.canon(same));
+});
+test('serveur : adresse et prix Magic', () => {
+  assert.equal(c.serverUrl(' 82.165.1.2 '), 'https://82-165-1-2.sslip.io'); assert.equal(c.serverUrl('https://Cartes.exemple.fr/x'), 'https://cartes.exemple.fr'); for (const t of ['', '1.2.3', '300.1.1.1', 'a b.fr', 'x@y.fr']) assert.equal(c.serverUrl(t), null);
+  const p = c.withSales(c.magicPrices({ eur_foil: '1829.81' }, 706609, ['serialized']), [[9999, null, null], [9999, 1786.6, 1944.14, null, 2700]]);
+  assert.deepEqual(p.foil, { v: 1944.14, cur: 'EUR', src: 'Cardmarket', sales: true }); assert.deepEqual([p.stats.foil.t, p.stats.foil.low, p.normal, p.serial], [1829.81, 9999, null, true]); assert.equal(c.withSales(p, null), p);
+});

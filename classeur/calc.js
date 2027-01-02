@@ -313,3 +313,60 @@ export function certUrl(grade, cert) {
   const n = String(cert || '').replace(/\s/g, ''), g = String(grade || '').toUpperCase(); if (!/^\d{5,14}$/.test(n)) return null;
   return /\bPSA\b/.test(g) ? `https://www.psacard.com/cert/${n}` : /\bCGC\b/.test(g) ? `https://www.cgccards.com/certlookup/${n}/` : null;
 }
+
+/* ---------- Serveur personnel ---------- */
+// Ajoute aux prix Magic ce que Scryfall ne donne pas : ventes et 1er vendeur, lus dans le journal Cardmarket.
+export function withSales(p, recs) {
+  if (!p || !recs) return p;
+  const o = { ...p, stats: {} };
+  ['normal', 'foil'].forEach((f, k) => {
+    const s = readSales(recs[k])?.stats; if (!s) return;
+    const v = salesPrice(s), q = p[f]; o.stats[f] = { t: q && q.cur === 'EUR' && !q.sales ? q.v : null, ...s };
+    if (v !== null) o[f] = { v, cur: 'EUR', src: 'Cardmarket', sales: true };
+  });
+  return o;
+}
+// « 82.165.1.2 » ou « mondomaine.fr » → adresse HTTPS du serveur. null si illisible.
+export function serverUrl(t) {
+  const h = String(t || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''), ip = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (ip) return ip.slice(1).every(n => +n < 256) ? `https://${ip.slice(1).map(Number).join('-')}.sslip.io` : null;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(h) ? 'https://' + h : null;
+}
+export const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x) ?? '';
+const eq = (a, b) => canon(a ?? null) === canon(b ?? null);
+const three = (b, l, r) => eq(l, b) ? r : l; // les deux ont changé : cet appareil l'emporte
+const LIVE = ['prices', 'at', 'hist']; // bougent tout seuls : ne comptent pas comme une modification de la carte
+const core = i => Object.fromEntries(Object.entries(i).filter(([k]) => !LIVE.includes(k)));
+function mergeItem(b, l, r) {
+  const o = {}; for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) if (!LIVE.includes(k)) o[k] = k === 'lines' ? mergeList(b?.lines, l.lines, r.lines) : three(b?.[k], l[k], r[k]);
+  if (!('prices' in l) && !('prices' in r)) return o;
+  const [old, neu] = (l.at || 0) >= (r.at || 0) ? [r, l] : [l, r];
+  const reset = !l.hist?.length || !r.hist?.length; // historique vidé par un changement d'état ou de finition
+  o.prices = neu.prices ?? null; o.at = neu.at ?? null; o.hist = reset ? three(b?.hist, l.hist, r.hist) || [] : Object.entries({ ...Object.fromEntries(old.hist), ...Object.fromEntries(neu.hist) }).sort((x, y) => x[0] < y[0] ? -1 : 1);
+  return o;
+}
+function mergeList(b = [], l = [], r = []) {
+  const m = a => new Map(a.map(i => [i.id, i])), B = m(b), L = m(l), R = m(r), out = [];
+  // Supprimée d'un côté : elle disparaît, sauf si l'autre côté l'a modifiée entre-temps.
+  const alone = i => !B.has(i.id) || !eq(core(i), core(B.get(i.id)));
+  for (const i of l) { if (R.has(i.id)) out.push(mergeItem(B.get(i.id), i, R.get(i.id))); else if (alone(i)) out.push(i); }
+  for (const i of r) if (!L.has(i.id) && alone(i)) out.push(i);
+  return out;
+}
+// Réunit cet appareil (l) et le serveur (r), à partir de leur dernier état commun (b).
+export function merge3(b, l, r) {
+  b ||= { folders: [], items: [], wishes: [], sales: [], lots: [], snaps: {}, cfg: {} };
+  const o = { ...l }; for (const k of ['items', 'wishes', 'lots']) o[k] = mergeList(b[k], l[k], r[k]);
+  o.folders = [...new Set([...l.folders, ...r.folders])].filter(f => l.folders.includes(f) && r.folders.includes(f) || !b.folders.includes(f) || o.items.some(i => i.folder === f));
+  if (!o.folders.length) o.folders = l.folders;
+  for (const i of o.items) if (!o.folders.includes(i.folder)) i.folder = o.folders[0];
+  // Les ventes n'ont pas d'identifiant : on compte les lignes identiques.
+  const count = a => { const m = new Map(); for (const s of a) { const k = canon(s); m.set(k, (m.get(k) || 0) + 1); } return m; }, sb = count(b.sales), sl = count(l.sales), sr = count(r.sales), seen = new Set();
+  o.sales = [...l.sales, ...r.sales].flatMap(s => { const k = canon(s); if (seen.has(k)) return []; seen.add(k); const n = b.sales.length ? (sl.get(k) || 0) + (sr.get(k) || 0) - (sb.get(k) || 0) : Math.max(sl.get(k) || 0, sr.get(k) || 0); return Array(Math.max(0, n)).fill(s); }).sort((x, y) => (x.date || '') < (y.date || '') ? -1 : (x.date || '') > (y.date || '') ? 1 : 0);
+  o.snaps = {}; for (const d of new Set([...Object.keys(l.snaps), ...Object.keys(r.snaps)])) o.snaps[d] = l.snaps[d] && r.snaps[d] ? three(b.snaps[d], l.snaps[d], r.snaps[d]) : l.snaps[d] || r.snaps[d];
+  o.cfg = { ...l.cfg, cond: { ...l.cfg.cond } }; const d = b.cfg?.cond ? b.cfg : CFG;
+  for (const k of Object.keys(CFG)) if (k !== 'cond') o.cfg[k] = three(d[k], l.cfg[k], r.cfg[k]);
+  for (const k of Object.keys(CFG.cond)) o.cfg.cond[k] = three(d.cond[k], l.cfg.cond[k], r.cfg.cond[k]);
+  if ((r.rateAt || '') > (l.rateAt || '')) { o.rate = r.rate; o.rateAt = r.rateAt; }
+  return o;
+}

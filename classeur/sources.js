@@ -2,7 +2,7 @@
 //   Pokémon   : TCGdex   (Cardmarket, sinon TCGplayer)
 //   Magic     : Scryfall (Cardmarket, sinon TCGplayer)
 //   One Piece : OPTCG API (TCGplayer, en dollars)
-import { pokemonPrices, magicPrices, onePiecePrices, parseQuery, sameNumber } from './calc.js';
+import { pokemonPrices, magicPrices, onePiecePrices, parseQuery, sameNumber, withSales } from './calc.js';
 
 const TD = 'https://api.tcgdex.net/v2', SF = 'https://api.scryfall.com', OP = 'https://optcgapi.com/api';
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -18,6 +18,16 @@ async function get(url, opt = {}) {
 }
 const memo = new Map();
 const once = (k, f) => { if (!memo.has(k)) memo.set(k, f().catch(e => { memo.delete(k); throw e; })); return memo.get(k); };
+
+// Serveur personnel, s'il est relié : donne les ventes et le 1er vendeur Cardmarket par identifiant.
+let server = null;
+export const setServer = f => { server = f || null; };
+async function boost(cards, strict) {
+  const ids = [...new Set(cards.map(c => c.prices?.cm).filter(Boolean))]; if (!server || !ids.length) return cards;
+  try { const t = {}; for (let i = 0; i < ids.length; i += 1000) Object.assign(t, await server(ids.slice(i, i + 1000))); for (const c of cards) c.prices = withSales(c.prices, t[c.prices?.cm]); }
+  catch (e) { if (strict) throw e; } // recherche : la tendance suffit en attendant
+  return cards;
+}
 
 /* ---------- Pokémon ---------- */
 // Les cartes du jeu mobile Pokémon TCG Pocket n'existent pas en papier.
@@ -98,14 +108,14 @@ const magic = {
       all.push(...(r?.data || []));
       if (!r?.has_more) break;
     }
-    return all.map(mg);
+    return boost(all.map(mg));
   },
   async search(q) {
     const { text, number } = parseQuery(q);
     if (!text) throw new Error('Ajoute le nom de la carte.');
     const tail = (number ? ` cn:${number}` : '') + ' game:paper';
     const en = await sfList(text + tail, '&order=released');
-    if (en?.data?.length) return en.data.map(mg);
+    if (en?.data?.length) return boost(en.data.map(mg));
     // Nom français : Scryfall ne cote que l'impression anglaise, on y revient par extension + numéro.
     await wait(300);
     const fr = await sfList(text + tail + ' lang:fr', '&order=released');
@@ -113,20 +123,20 @@ const magic = {
     const key = c => c.set + '/' + c.collector_number;
     const printed = new Map(fr.data.map(c => [key(c), c.printed_name || c.card_faces?.[0]?.printed_name]));
     const cards = await sfCollection([...printed.keys()].map(k => ({ set: k.split('/')[0], collector_number: k.slice(k.indexOf('/') + 1) })));
-    return cards.map(c => ({ ...mg(c), name: printed.get(key(c)) || c.name }));
+    return boost(cards.map(c => ({ ...mg(c), name: printed.get(key(c)) || c.name })));
   },
-  async card(ref) { const c = await get(`${SF}/cards/${encodeURIComponent(ref)}`); return c && mg(c); },
+  async card(ref) { const c = await get(`${SF}/cards/${encodeURIComponent(ref)}`); return c && (await boost([mg(c)]))[0]; },
   // Toutes les éditions qui portent la même illustration.
   async prints(ref) {
     const art = c => c.illustration_id || c.card_faces?.[0]?.illustration_id, c = await get(`${SF}/cards/${encodeURIComponent(ref)}`);
     if (!c) return [];
     await wait(120);
     const r = await sfList(`oracleid:${c.oracle_id || c.card_faces?.[0]?.oracle_id} game:paper`, '&order=released'), same = (r?.data || []).filter(x => art(x) === art(c));
-    return (same.length ? same : [c]).map(mg);
+    return boost((same.length ? same : [c]).map(mg));
   },
   async refresh(list) {
     const out = new Map();
-    try { for (const c of await sfCollection(list.map(i => ({ id: i.ref })))) out.set(c.id, magicPrices(c.prices, c.cardmarket_id, c.promo_types)); return { out }; }
+    try { for (const c of await boost((await sfCollection(list.map(i => ({ id: i.ref })))).map(mg), true)) out.set(c.ref, c.prices); return { out }; }
     catch (err) { return { out, err }; }
   },
 };
@@ -167,11 +177,5 @@ const onepiece = {
 export const sources = { pokemon, magic, onepiece };
 export async function usdRate() { const r = await get('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR'); return r?.rates?.EUR ?? null; }
 
-// Dernières ventes Cardmarket : journal tenu chaque nuit par tools/ventes.mjs.
-// Adresse du dossier du journal, à remplir quand il sera hébergé ; vide, le bloc des ventes reste masqué.
-const LOG = '';
-export async function cardmarketSales(cm) {
-  if (!LOG) return undefined;
-  const s = await once('v' + Math.floor(cm / 1000), async () => await get(`${LOG}/${Math.floor(cm / 1000)}.json`) || {});
-  return s[cm] || null;
-}
+// Dernières ventes Cardmarket d'une carte : journal tenu chaque nuit par le serveur. undefined = pas de serveur, le bloc reste masqué.
+export async function cardmarketSales(cm) { return server ? (await server([cm]))[cm] || null : undefined; }

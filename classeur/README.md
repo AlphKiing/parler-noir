@@ -42,3 +42,11 @@ Chaque carte peut porter son numéro d'exemplaire (`sn`, `sof`), son certificat 
 ## Cote
 
 Pokémon : valeur du milieu entre le dernier jour de vente Cardmarket et les moyennes sur 7 et 30 jours (`salesPrice`), la tendance en secours. Magic : tendance Cardmarket, tant que le journal des ventes n’est pas hébergé. Le prix du 1er vendeur est affiché sans compter dans la valeur : il mélange états et langues.
+
+## Serveur personnel (facultatif)
+
+`serveur/install.sh` installe sur un VPS Debian ou Ubuntu : Caddy (HTTPS automatique), Node et `serveur/server.mjs`. Il donne une adresse et un code à saisir dans « Gérer > Mon serveur ». Relancer la même commande met le serveur à jour et garde le code et les données.
+
+- Collection : `sync.js` réunit les appareils avec `merge3` (calc.js), à partir du dernier état commun. Le serveur refuse une écriture faite sur une version dépassée et garde une copie par jour, 60 au plus, dans `/var/lib/classeur/copies`.
+- Photos : envoyées une fois, récupérées à la demande par les autres appareils.
+- Ventes : `tools/ventes.mjs` tourne chaque nuit (`classeur-ventes.timer`). Les prix Magic prennent alors la même cote que Pokémon.

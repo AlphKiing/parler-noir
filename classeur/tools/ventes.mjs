@@ -7,7 +7,7 @@ import { recordSale } from '../calc.js';
 
 const dir = process.argv[2], GAMES = { 1: '-foil', 6: '-holo' }; if (!dir) throw new Error('Dossier manquant.');
 fs.mkdirSync(dir, { recursive: true });
-const read = f => { try { return JSON.parse(fs.readFileSync(path.join(dir, f))); } catch { return null; } };
+const read = f => { try { return JSON.parse(fs.readFileSync(path.join(dir, f))); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 const meta = read('meta.json') || {}, shards = new Map(); let sold = 0, news = false;
 for (const [g, foil] of Object.entries(GAMES)) {
   const r = await fetch(`https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_${g}.json`, { headers: { 'User-Agent': 'card-collection-app/1.0' }, signal: AbortSignal.timeout(120000) });
@@ -24,5 +24,5 @@ for (const [g, foil] of Object.entries(GAMES)) {
   }
   meta[g] = { at: d.createdAt, n: l.length, since: old?.since || day };
 }
-if (news) { for (const [k, s] of shards) fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify(s)); fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify(meta)); }
+if (news) { const put = (f, o) => { fs.writeFileSync(path.join(dir, f + '.tmp'), JSON.stringify(o)); fs.renameSync(path.join(dir, f + '.tmp'), path.join(dir, f)); }; for (const [k, s] of shards) put(k + '.json', s); put('meta.json', meta); }
 console.log(news ? `${shards.size} fichiers, ${sold} nouvelles ventes` : 'Rien de nouveau.');

@@ -1,5 +1,6 @@
 import * as C from './calc.js';
 import { sources, usdRate, cardmarketSales } from './sources.js';
+import { createSync } from './sync.js';
 
 const $ = (s, r = document) => r.querySelector(s), main = $('#main'), sheet = $('#sheet');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -14,20 +15,31 @@ const LANGS = { fr: 'Français', en: 'Anglais', ja: 'Japonais', de: 'Allemand', 
 const finName = (g, f) => g === 'pokemon' ? (f === 'foil' ? 'Reverse' : 'Normale / holo') : f === 'foil' ? 'Foil' : 'Normale';
 
 /* ---------- Données : IndexedDB, sur cet appareil seulement ---------- */
-let db = C.emptyDb(), idb = null, chain = Promise.resolve();
+let db = C.emptyDb(), idb = null, loaded = false, chain = Promise.resolve();
 const open = () => new Promise((ok, ko) => { const r = indexedDB.open('classeur', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
 const kv = (mode, f) => new Promise((ok, ko) => { const t = idb.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => ko(t.error); });
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('classeur') : null;
 function save() {
   C.snapshot(db, C.day());
   const copy = structuredClone(db);
-  return chain = chain.then(() => kv('readwrite', s => s.put(copy, 'db'))).then(() => channel?.postMessage(1))
+  return chain = chain.then(() => kv('readwrite', s => s.put(copy, 'db'))).then(() => { channel?.postMessage(1); sync.later(); })
     .catch(() => toast('Enregistrement impossible : fais une sauvegarde depuis « Gérer ».'));
 }
 // Photos : rangées à part, une entrée par photo, pour que la collection reste légère à enregistrer.
 const pKey = id => 'photo:' + id;
 const putPhotos = l => { if (l.length) chain = chain.then(() => kv('readwrite', s => { let r; for (const [id, b] of l) r = s.put(b, pKey(id)); return r; })); };
-const getPhoto = id => kv('readonly', s => s.get(pKey(id)));
+const localPhoto = id => kv('readonly', s => s.get(pKey(id)));
+const getPhoto = async id => await localPhoto(id) || await sync.photo(id).catch(() => null);
+const sync = createSync({
+  kv, getDb: () => db, wait: () => chain, localPhoto, putPhoto: (id, b) => kv('readwrite', s => s.put(b, pKey(id))),
+  setDb: d => { db = d; C.snapshot(db, C.day()); const copy = structuredClone(db); chain = chain.then(() => kv('readwrite', s => s.put(copy, 'db'))).then(() => channel?.postMessage(1)); if (!sheet.open && !main.contains(document.activeElement?.closest('input,textarea,select'))) render(); },
+  onState: () => { const e = $('#srv'); if (e && !e.contains(document.activeElement?.closest('input'))) e.innerHTML = serverBox(); },
+});
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `le ${new Date(t).toLocaleDateString('fr-FR')}`; };
+function serverBox() {
+  const s = sync.state(); if (!s) return `<h2>Mon serveur</h2><p>Relie ton serveur pour sauvegarder ta collection toute seule, la retrouver sur tous tes appareils et voir les ventes Cardmarket.</p><form id="srvf" class="f"><label class="full">Adresse<input id="sv-url" placeholder="82.165.1.2" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label class="full">Code d’accès<input id="sv-code" placeholder="ABCD-EFGH-JKLM-NPQR" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="down full" id="sv-err" role="alert"></p><div class="row full"><button class="b">Relier</button></div></form>`;
+  return `<h2>Mon serveur</h2><p role="status">${s.busy ? 'Synchronisation en cours…' : s.error ? `<span class="down">${esc(s.error)}</span> Tes cartes restent enregistrées ici, et partiront au prochain essai.` : s.at ? `Collection sauvegardée ${ago(s.at)}.` : 'Relié.'}</p><p class="dim sm">${esc(s.url.replace('https://', ''))}</p><div class="row"><button class="b" data-a="syncnow" ${s.busy ? 'disabled' : ''}>Synchroniser</button><button class="b alt" data-a="unsync">Délier</button></div>`;
+}
 // Efface les photos que plus aucune carte ni vente n'utilise. Appelé seulement après un retrait voulu.
 function prune() {
   const keep = new Set([...db.items, ...db.sales].flatMap(i => i.photos || []).map(pKey));
@@ -243,11 +255,12 @@ async function toLot(id, c) {
 const moreView = () => `<div class="w sec manage"><h1>Gérer</h1><section class="panel stack"><h2>Classeurs</h2>${db.folders.map((f, k) => `<div class="line"><b>${esc(f)}</b><span class="row"><button class="b alt" data-a="ren" data-v="${k}">Renommer</button>${db.folders.length > 1 && !db.items.some(i => i.folder === f) ? `<button class="b bad" data-a="rmf" data-v="${k}">Supprimer</button>` : ''}</span></div>`).join('')}
   <form id="ff" class="row"><input id="newf" style="flex:1" maxlength="60" required placeholder="Nom du nouveau classeur" aria-label="Nom du nouveau classeur"><button class="b">Créer</button></form></section>
   <section class="panel stack"><h2>Ventes</h2>${db.sales.length ? `<p>Résultat réalisé, frais déduits : <b class="n ${cls(C.realised(db.sales))}">${signed(C.realised(db.sales))}</b></p>${db.sales.map((s, k) => [s, k]).reverse().slice(0, 100).map(([s, k]) => `<div class="line"><span><b>${esc(s.name)}</b> ${s.sn ? C.serialText(s) : `×${s.qty}`}<br><span class="dim sm">${esc(s.set)} · ${esc(date(s.date))}</span></span><span class="row n"><span>${eur(s.price * s.qty)}${s.fees ? `<br><span class="dim sm">net ${eur(s.price * s.qty - s.fees)}</span>` : ''}</span>${s.photos?.length ? `<button class="b alt" data-a="salepics" data-v="${k}">Photos</button>` : ''}<button class="b bad" data-a="rms" data-v="${k}">Retirer</button></span></div>`).join('')}` : '<p class="dim">Quand tu vends une carte depuis sa fiche, la vente s’inscrit ici.</p>'}</section>
-  <section class="panel stack"><h2>Sauvegarde</h2><p>Ta collection est enregistrée sur cet appareil uniquement. Télécharge une sauvegarde de temps en temps, ou pour passer sur un autre appareil.</p><div class="row"><button class="b" data-a="json">Télécharger la sauvegarde</button><label class="b alt" style="display:inline-grid;place-items:center;font-size:16px;cursor:pointer">Restaurer<input id="imp" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></label><button class="b alt" data-a="csv">Exporter en CSV</button></div></section>
+  <section class="panel stack" id="srv">${serverBox()}</section>
+  <section class="panel stack"><h2>Sauvegarde</h2><p>${sync.state() ? 'Ton serveur garde déjà ta collection et une copie par jour. Tu peux aussi en télécharger une ici.' : 'Ta collection est enregistrée sur cet appareil uniquement. Télécharge une sauvegarde de temps en temps, ou pour passer sur un autre appareil.'}</p><div class="row"><button class="b" data-a="json">Télécharger la sauvegarde</button><label class="b alt" style="display:inline-grid;place-items:center;font-size:16px;cursor:pointer">Restaurer<input id="imp" type="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0"></label><button class="b alt" data-a="csv">Exporter en CSV</button></div></section>
   <section class="panel stack"><h2>Revente et marge</h2><div class="f">${[['fee', 'Commission (%)'], ['ship', 'Frais par vente (€)'], ['min', 'Vendre à l’unité dès (€)'], ['bulk', 'Prix du vrac par carte (€)'], ['quick', 'Décote vente rapide (%)'], ['margin', 'Marge visée sur un lot (%)']].map(([k, t]) => `<label>${t}<input data-cfg="${k}" id="c-${k}" inputmode="decimal" value="${esc(String(db.cfg[k]).replace('.', ','))}"></label>`).join('')}</div><p class="dim sm">La commission Cardmarket est d’environ 5 % : vérifie le taux de ton compte. Les frais par vente sont ceux que tu paies toi-même (enveloppe, pochette, port non remboursé).</p></section>
   <section class="panel stack"><h2>Décote selon l’état</h2><p class="sm">Part de la cote retenue pour chaque état, en %. Un prix manuel n’est jamais modifié.</p><div class="f">${CONDS.map((k, i) => `<label>${k}<input data-cond="${k}" id="w-${i}" inputmode="decimal" value="${esc(String(db.cfg.cond[k]).replace('.', ','))}"></label>`).join('')}</div></section>
   <section class="panel stack"><h2>Prix</h2><label style="max-width:260px">1 dollar vaut (en euros)<input id="rate" inputmode="decimal" value="${esc(String(db.rate).replace('.', ','))}"></label><p class="dim sm">${db.rateAt ? `Taux mis à jour le ${date(db.rateAt)}.` : 'Taux approximatif, il se met à jour avec les prix.'}</p>
-  <p class="sm">Pokémon : cote des dernières ventes Cardmarket, fournies par TCGdex. C’est la valeur du milieu entre le dernier jour de vente et les moyennes sur 7 et 30 jours ; s’il en manque une, la tendance la remplace. Magic : tendance Cardmarket, fournie par Scryfall. Le prix du 1er vendeur est affiché à titre d’information et ne compte pas dans la valeur. One Piece : prix de marché TCGplayer, fourni par OPTCG API. La cote ne tient pas compte de la langue ; l’état est pris en compte par les décotes ci-dessus. Ajuste avec un prix manuel si besoin.</p><p class="dim sm">Application de fan, sans lien avec les éditeurs de ces jeux ni avec Cardmarket ou TCGplayer.</p></section></div>`;
+  <p class="sm">Pokémon : cote des dernières ventes Cardmarket, fournies par TCGdex. C’est la valeur du milieu entre le dernier jour de vente et les moyennes sur 7 et 30 jours ; s’il en manque une, la tendance la remplace. Magic : ${sync.state() ? 'même calcul, avec le fichier de nuit de Cardmarket lu par ton serveur' : 'tendance Cardmarket, fournie par Scryfall'}. Le prix du 1er vendeur est affiché à titre d’information et ne compte pas dans la valeur. One Piece : prix de marché TCGplayer, fourni par OPTCG API. La cote ne tient pas compte de la langue ; l’état est pris en compte par les décotes ci-dessus. Ajuste avec un prix manuel si besoin.</p><p class="dim sm">Application de fan, sans lien avec les éditeurs de ces jeux ni avec Cardmarket ou TCGplayer.</p></section></div>`;
 
 const VIEWS = { lots, home, search, sets, wishes, more: moreView };
 function render() {
@@ -477,6 +490,7 @@ function sellNet() {
 const acts = {
   only: v => { ui.game = ui.game === v ? '' : v; render(); }, try: v => { $('#q').value = v; $('#sf').requestSubmit(); },
   scan,
+  syncnow: () => sync.now(), unsync: async () => { if (!confirm('Délier cet appareil ? Ta collection reste ici et sur ton serveur, mais les deux ne se mettront plus à jour.')) return; await sync.stop(); render(); },
   close: () => sheet.close(), vclose: () => view.close(), pic: v => showPics(pics, +v, true, cur.name),
   vsave: v => download(`${view.label.replace(/[^\p{L}\d]+/gu, '-').slice(0, 60)}-${+v + 1}.jpg`, view.pics[v].blob, 'image/jpeg'),
   vdel: v => { if (!confirm('Retirer cette photo ? Elle sera effacée quand tu enregistreras la fiche.')) return; URL.revokeObjectURL(pics[v].url); pics.splice(+v, 1); drawPics(); pics.length ? showPics(pics, 0, true, cur.name) : view.close(); },
@@ -519,6 +533,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button[data-a],button[data-go]'); if (!b) return;
   if (b.type === 'submit' && b.form) e.preventDefault();
   b.dataset.go ? go(b.dataset.go) : acts[b.dataset.a](b.dataset.v);
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'srvf') return; e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; b.textContent = 'Connexion…'; $('#sv-err').textContent = '';
+  try { await sync.connect($('#sv-url').value, $('#sv-code').value); document.activeElement?.blur(); render(); toast('Serveur relié, collection sauvegardée.'); refresh(true); }
+  catch (x) { if (sync.state()) return render(); if ($('#sv-err')) $('#sv-err').textContent = x.message; b.disabled = false; b.textContent = 'Relier'; }
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const id = e.target.id;
@@ -571,9 +590,13 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
 sheet.addEventListener('close', () => { cur = null; freePics(); sheet.innerHTML = ''; });
 
 /* ---------- Démarrage ---------- */
-try { idb = await open(); db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); } catch { toast('Stockage indisponible : ta collection ne sera pas gardée (navigation privée ?).'); }
+try { idb = await open(); db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); loaded = true; } catch { toast('Stockage indisponible : ta collection ne sera pas gardée (navigation privée ?).'); }
 render();
 if (db.items.length && idb) save();
 navigator.storage?.persist?.();
+if (loaded) await sync.start().catch(() => { });
+if (ui.view === 'more') render();
+addEventListener('online', () => sync.now());
+document.addEventListener('visibilitychange', () => sync.now());
 refresh(false);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
