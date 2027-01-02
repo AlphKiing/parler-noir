@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as c from '../calc.js';
+import { plan, tidy } from '../serveur/ventes-web.mjs';
+test('recherches proposées', () => {
+  const m = { game: 'magic', ref: 'x', name: 'Elesh Norn // The Argent Etchings', set: 'March of the Machine', number: '338', finish: 'foil', prices: { serial: true, tcg: 492732 } };
+  assert.deepEqual(c.webQuery(m, 'ebay'), { src: 'ebay', q: 'Elesh Norn serialized', site: 'com', cond: '' }); assert.deepEqual(c.webQuery(m, 'tcg'), { src: 'tcg', id: 492732 });
+  assert.equal(c.webQuery({ ...m, prices: {}, finish: 'foil' }, 'ebay').q, 'Elesh Norn March of the Machine foil');
+  const p = { game: 'pokemon', ref: 'y', api: 'fr', name: 'Dracaufeu-ex', set: '151', number: '199', finish: 'normal', grade: 'PSA 10' }; assert.deepEqual(c.webQuery(p, 'ebay'), { src: 'ebay', q: 'Dracaufeu ex 199 PSA 10', site: 'fr', cond: 'graded' }); assert.equal(c.webQuery(p, 'tcg'), null);
+  assert.equal(c.webQuery({ game: 'onepiece', ref: 'z', name: 'Zoro (001) (Parallel)', number: 'OP01-001' }, 'tcg').q, 'Zoro (001) (Parallel) OP01-001');
+  assert.equal(c.median([3, 1, 2]), 2); assert.equal(c.median([]), null);
+});
+test('demandes et réponses CompSniper', () => {
+  assert.equal(plan({ src: 'ebay', q: ' Elesh  Norn ', cond: 'graded' }).params.conditionId, 2750); assert.equal(plan({ src: 'ebay', q: 'a b', site: 'https://x' }).params.ebaySite, 'ebay.com');
+  for (const b of [null, {}, { src: 'ebay', q: '-psa' }, { src: 'ebay', q: ' ' }, { src: 'x', q: 'a' }]) assert.throws(() => plan(b), { code: 'params' });
+  const r = tidy('ebay', { relevanceApplied: true, results: [{ itemId: '267809186741', title: 'T', soldUnits: 1, soldPrice: { amount: '184.00', currency: 'USD' }, soldDate: '2026-10-09', averageShipping: { amount: '10.00' } }, { itemId: 'x"y', title: 5, soldUnits: 3, averageSoldPrice: { amount: '20.5', currency: 'USD' }, soldPrice: null, soldDate: null, lastSoldDate: '2026-10-08' }, { itemId: '1', averageSoldPrice: null }] });
+  assert.deepEqual(r, { clean: true, rows: [{ date: '2026-10-09', price: 184, ship: 10, qty: 1, title: 'T', id: '267809186741' }, { date: '2026-10-08', price: 20.5, ship: null, qty: 3, title: '', id: null }] });
+  const t = tidy('tcg', { product: { name: 'E', setName: 'S' }, items: [{ condition: 'Near Mint', variant: 'Foil', language: 'English', quantity: 1, price: 73, soldAt: '2026-10-09T18:22:41Z' }, { variant: 'Normal', price: 1, soldAt: '2026-10-08T18:22:41Z' }] });
+  assert.equal(c.webRows(t, { game: 'magic', finish: 'foil' }, 'tcg').length, 1); assert.equal(c.webRows(t, { game: 'magic', finish: 'normal' }, 'tcg')[0].price, 1);
+});

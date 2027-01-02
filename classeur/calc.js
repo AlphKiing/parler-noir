@@ -28,8 +28,8 @@ export function pokemonPrices(p) {
     foil: cmQuote(stats.foil) || tcg('reverse-holofoil', 'reverse'),
   };
 }
-export const magicPrices = (p, id, promo) => ({
-  cm: pos(id), serial: !!promo?.includes('serialized'),
+export const magicPrices = (p, id, promo, tcg) => ({
+  cm: pos(id), tcg: pos(tcg), serial: !!promo?.includes('serialized'),
   normal: quote(p?.eur, 'EUR', 'Cardmarket') || quote(p?.usd, 'USD', 'TCGplayer'),
   foil: quote(p?.eur_foil, 'EUR', 'Cardmarket') || quote(p?.usd_foil, 'USD', 'TCGplayer'),
 });
@@ -192,7 +192,7 @@ export function cleanDb(raw) {
     folder: db.folders.includes(i.folder) ? i.folder : db.folders[0], qty: Math.max(1, Math.floor(num(i.qty) || 1)),
     cond: str(i.cond), finish: i.finish === 'foil' ? 'foil' : 'normal', grade: str(i.grade), paid: num(i.paid), manual: num(i.manual),
     target: num(i.target), date: dt(i.date), notes: str(i.notes), at: num(i.at),
-    prices: i.prices ? { cm: num(i.prices.cm), serial: i.prices.serial === true, normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
+    prices: i.prices ? { cm: num(i.prices.cm), tcg: num(i.prices.tcg), serial: i.prices.serial === true, normal: q(i.prices.normal), foil: q(i.prices.foil), stats: i.prices.stats ? { normal: st(i.prices.stats.normal), foil: st(i.prices.stats.foil) } : undefined } : null,
     hist: (Array.isArray(i.hist) ? i.hist : []).filter(h => dt(h?.[0]) && num(h[1]) !== null).map(h => [h[0], num(h[1])]),
   });
   db.items = raw.items.map(item);
@@ -370,3 +370,15 @@ export function merge3(b, l, r) {
   if ((r.rateAt || '') > (l.rateAt || '')) { o.rate = r.rate; o.rateAt = r.rateAt; }
   return o;
 }
+
+/* ---------- Ventes eBay et TCGplayer ---------- */
+// Recherche proposée : courte, car eBay veut tous les mots dans le titre. Modifiable avant l'envoi.
+export function webQuery(it, src) {
+  const s = it.prices?.serial, id = it.prices?.tcg;
+  if (src === 'tcg') return it.game === 'magic' && id ? { src, id } : it.game === 'onepiece' ? { src, q: `${it.name} ${it.number}` } : null;
+  const q = [short(it).replace(/-/g, ' '), s ? 'serialized' : it.game === 'magic' ? it.set : it.number, !s && it.finish === 'foil' ? it.game === 'pokemon' ? 'reverse' : 'foil' : '', it.grade].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  return { src: 'ebay', q, site: it.game === 'pokemon' && (it.api || it.lang) === 'fr' ? 'fr' : 'com', cond: it.grade ? 'graded' : s || it.kind === 'sealed' || !it.ref ? '' : 'raw' };
+}
+// TCGplayer mélange les finitions d'une même carte : on ne garde que celle de la fiche.
+export const webRows = (r, it, src) => { const l = r?.rows || []; return src === 'tcg' && it.game === 'magic' ? l.filter(x => /foil|etched/i.test(x.variant) === (it.finish === 'foil')) : l; };
+export const median = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return !s.length ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

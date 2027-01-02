@@ -293,6 +293,30 @@ function soldBox(c) {
   const l = C.readSales(c.log?.[c.finish === 'foil' ? 1 : 0])?.sales || [];
   return `<div class="soldbox"><h3>Dernières ventes Cardmarket</h3>${l.length ? `<ol>${l.map((s, k) => `<li class="n"><b>${eur(s.price)}</b><span class="dim sm">${s.date ? esc(date(s.date)) : k ? 'Plus ancienne' : 'Dernière vente, date inconnue'}</span></li>`).join('')}</ol><p class="dim sm">Prix moyen du jour de vente, tous états confondus.${l.length < 3 ? ' Les prochaines ventes s’ajouteront ici, avec leur date.' : ''}</p>` : '<p class="dim sm">Aucune vente connue pour cette finition.</p>'}</div>`;
 }
+// Ventes eBay et TCGplayer, à la demande. web : état du bloc pour la fiche ouverte.
+let web = null;
+const WEB = { ebay: 'eBay', tcg: 'TCGplayer' };
+const webAsk = (c, src, q) => { const w = C.webQuery(live(c), src); return w && (q === undefined || w.id ? w : { ...w, q }); };
+const live = c => ({ ...c, grade: $('#i-grade')?.value.trim() ?? c.grade, finish: $('#i-fin')?.value || c.finish });
+function webBox(c) {
+  if (!web) return '';
+  const s = web.src, r = web.res[s], l = C.webRows(r, live(c), s), tcg = C.webQuery(live(c), 'tcg'), e = web.err, fx = v => eur(v * db.rate), id = C.webQuery(live(c), s)?.id;
+  const help = { nokey: 'Il manque la clé CompSniper sur ton serveur. Connecte-toi dessus et tape : classeur-cle', badkey: 'Connecte-toi à ton serveur et tape : classeur-cle', old: 'Connecte-toi dessus et relance la commande d’installation.' }[e?.code] || '';
+  return `<div class="soldbox web"><h3>Ventes une par une</h3>${tcg ? seg('websrc', WEB, s) : ''}${id ? '' : `<label>Recherche ${WEB[s]}<input id="webq" value="${esc(web.q[s])}" maxlength="200" enterkeyhint="search" autocomplete="off"></label>`}
+  ${l.length ? `${s === 'tcg' && r.name ? `<p class="sm"><b>${esc(r.name)}</b>${r.set ? ` · ${esc(r.set)}` : ''}</p>` : ''}<ul>${l.slice(0, web.all ? 20 : 3).map(x => `<li><span class="n"><b>${fx(x.price)}</b><span class="dim sm">${esc(date(x.date))}${x.qty > 1 ? ` · moyenne de ${x.qty}` : ''}</span></span>${x.id ? `<a class="sm" href="https://www.ebay.com/itm/${x.id}" target="_blank" rel="noopener noreferrer">${esc(x.title || 'Voir l’annonce')}</a>` : `<span class="sm">${esc(x.title)}</span>`}</li>`).join('')}</ul>` : r ? `<p>Aucune vente trouvée${s === 'ebay' ? ' en 3 ans. Essaie avec moins de mots.' : ' pour cette finition.'}</p>` : ''}
+  ${e ? `<p class="down sm" role="alert">${esc(e.message)} ${esc(help)}</p>` : ''}
+  <div class="row"><button type="button" class="b${r ? ' alt' : ''}" data-a="webgo" ${web.busy ? 'disabled' : ''}>${web.busy ? 'Recherche…' : r ? 'Actualiser' : `Chercher sur ${WEB[s]}`}</button>${l.length > 3 && !web.all ? `<button type="button" class="b alt" data-a="weball">Voir ${Math.min(20, l.length)} ventes</button>` : ''}${l.length && $('#i-manual') ? '<button type="button" class="b alt" data-a="webuse">Mettre en prix manuel</button>' : ''}</div>
+  <p class="dim sm">${r ? `${r.at ? `Cherché ${ago(r.at)}. ` : ''}Prix hors port, convertis du dollar au taux du jour.${s === 'ebay' && !r.clean ? ' Vérifie les titres : le tri automatique n’a pas répondu.' : ' Vérifie les titres, une autre version peut s’y glisser.'} ` : ''}${web.left != null ? `Il te reste ${web.left} recherche${web.left > 1 ? 's' : ''}.` : 'Chaque recherche compte dans ton quota CompSniper.'}</p></div>`;
+}
+const drawWeb = () => { if (cur && $('#web')) $('#web').innerHTML = webBox(cur); };
+async function webSaved(src) {
+  const w = web, c = cur, q = webAsk(c, src, w.q[src]); if (!q) return;
+  try { const r = await sync.web({ ...q, saved: true }); if (web !== w || w.busy) return; w.res[src] = r.found ? r : null; w.err = r.key ? null : { code: 'nokey', message: '' }; } catch (e) { if (web !== w) return; w.err = e; }
+  drawWeb();
+}
+function startWeb(c) { web = sync.state() && c.game !== 'autre' ? { src: 'ebay', q: { ebay: webAsk(c, 'ebay').q, tcg: webAsk(c, 'tcg')?.q || '' }, res: {}, err: null, busy: false, all: false, left: null } : null; drawWeb(); if (web) webSaved('ebay'); }
+// Gradation ou finition changée : la recherche proposée suit, sauf si elle a été réécrite à la main.
+function webFollow() { if (!web || web.busy || web.own) return; const q = webAsk(cur, 'ebay').q; if (q !== web.q.ebay || web.src === 'tcg') { web.q.ebay = q; if (web.src === 'ebay') web.res = {}; else web.res.ebay = null; drawWeb(); clearTimeout(web.t); web.t = setTimeout(() => web && webSaved(web.src), 600); } }
 async function loadSold(c) {
   if (c.log !== undefined || c.game === 'onepiece' || !c.prices?.cm) return;
   let log; try { log = await cardmarketSales(c.prices.cm); } catch { return; } // hors ligne : la fiche reste complète sans ce bloc
@@ -343,7 +367,7 @@ function openSheet(c, m) {
   ${man ? '' : `<div class="stage">${art ? `<img class="glow" src="${esc(art)}" alt="">` : ''}<div class="tilt">${pic(c, true)}<span class="shine" aria-hidden="true"></span></div></div>`}<div class="stack on-bg body">
   <div><h2 id="sheet-t">${esc(c.name || 'Ajouter à la main')}</h2><p class="dim sm">${esc([c.set, c.number, c.rarity].filter(Boolean).join(' · '))}</p></div>
   ${wish ? '' : `<div id="plate">${plate(c)}</div>`}
-  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p><div id="ask">${firstAsk(c)}</div></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
+  ${man ? '' : `<div><p class="total n" id="price">${eur(u)}</p><p class="dim sm" id="src">${esc(srcText(c, q))}</p><div id="ask">${firstAsk(c)}</div></div><div id="facts">${facts(c)}</div><div id="sold">${soldBox(c)}</div><div id="web"></div><div class="row links"><a class="b alt" id="cmlink" target="_blank" rel="noopener noreferrer" href="${esc(C.cardmarketUrl(c))}">${ico('out')}Cardmarket</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.ebaySoldUrl(c))}">${ico('out')}Ventes eBay</a><a class="b alt" target="_blank" rel="noopener noreferrer" href="${esc(C.priceChartingUrl(c))}">${ico('out')}PriceCharting</a></div>${mine(c)}`}
   ${ed && c.hist?.length > 1 ? chart('ch-it', c.hist) : ''}
   <div class="f">
   ${man ? `<div class="full">${field('i-name', 'Nom', c.name, 'maxlength="200"')}</div>${field('i-set', 'Extension', c.set)}<label>Jeu<select id="i-game">${opts(GAMES, c.game)}</select></label><label class="full">Type<select id="i-kind">${opts({ card: 'Carte', sealed: 'Produit scellé (display, coffret…)' }, c.kind)}</select></label>` : ''}
@@ -370,7 +394,7 @@ function openSheet(c, m) {
   ${ed ? '<button type="button" class="b alt" data-a="sell">Vendre</button>' : ''}${c.id && m !== 'add' ? '<button type="button" class="b bad" data-a="del">Supprimer</button>' : ''}</div>
   <div id="sellbox"></div></div></form>`;
   if (!sheet.open) sheet.showModal();
-  sheet.scrollTop = 0; mount(sheet); loadSold(c);
+  sheet.scrollTop = 0; mount(sheet); loadSold(c); if (m === 'wish' || man) web = null; else startWeb(c);
 }
 const srcText = (c, q) => baseText(c, q) + (q && c.manual == null && !c.grade && !c.loading && C.wear(c, db) !== 1 ? ` · état ${c.cond} : ${nb(C.wear(c, db) * 100)} % de ${eur(C.toEur(q, db.rate))}` : '');
 const baseText = (c, q) => c.loading ? 'Chargement du prix…' : c.grade && c.manual == null ? 'Carte gradée : saisis son prix' : c.manual != null ? 'Prix manuel' : !q ? 'Pas de cote pour cette finition' : q.cur === 'USD' ? `${q.src} · ${q.v.toLocaleString('fr-FR', { style: 'currency', currency: 'USD' })} converti` : q.sales ? `Cote des dernières ventes ${q.src}` : `Tendance ${q.src}`;
@@ -387,7 +411,7 @@ async function openFound(c) {
     const d = await sources[c.game].card(c.ref, c.api);
     if (cur !== full) return;
     if (d) { full.prices = d.prices; full.rarity = d.rarity; if (!d.prices.normal && d.prices.foil && $('#i-fin')) $('#i-fin').value = full.finish = 'foil'; }
-    full.loading = false; livePrice(); loadSold(full);
+    full.loading = false; livePrice(); loadSold(full); startWeb(full);
   } catch (e) { if (cur === full) { full.loading = false; $('#src').textContent = e.message; } }
 }
 function submit(next) {
@@ -490,6 +514,13 @@ function sellNet() {
 const acts = {
   only: v => { ui.game = ui.game === v ? '' : v; render(); }, try: v => { $('#q').value = v; $('#sf').requestSubmit(); },
   scan,
+  websrc: v => { web.src = v; web.err = null; web.all = false; drawWeb(); if (!web.res[v]) webSaved(v); }, weball: () => { web.all = true; drawWeb(); },
+  webuse: () => { const v = C.median(C.webRows(web.res[web.src], live(cur), web.src).slice(0, 3).map(x => x.price)) * db.rate; $('#i-manual').value = v.toFixed(2).replace('.', ','); $('#i-manual').scrollIntoView({ block: 'center' }); toast('Prix du milieu des 3 dernières ventes. Enregistre pour le garder.'); },
+  webgo: async () => {
+    const w = web, c = cur, s = w.src, q = webAsk(c, s, w.q[s]); if (w.busy) return; w.busy = true; w.err = null; drawWeb();
+    try { const r = await sync.web({ ...q, fresh: true }); w.res[s] = r; w.left = r.left ?? w.left; w.all = false; } catch (e) { w.err = e; }
+    w.busy = false; if (web === w) drawWeb();
+  },
   syncnow: () => sync.now(), unsync: async () => { if (!confirm('Délier cet appareil ? Ta collection reste ici et sur ton serveur, mais les deux ne se mettront plus à jour.')) return; await sync.stop(); render(); },
   close: () => sheet.close(), vclose: () => view.close(), pic: v => showPics(pics, +v, true, cur.name),
   vsave: v => download(`${view.label.replace(/[^\p{L}\d]+/gu, '-').slice(0, 60)}-${+v + 1}.jpg`, view.pics[v].blob, 'image/jpeg'),
@@ -549,6 +580,8 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const { id, value } = e.target;
+  if (id === 'webq' && web) { web.q[web.src] = value; if (web.src === 'ebay') web.own = true; }
+  if (id === 'i-grade' || id === 'i-fin') webFollow();
   if (id.startsWith('i-') && $('#ferr')) $('#ferr').textContent = '';
   if (['i-sn', 'i-cert', 'i-grade'].includes(id) && $('#i-sn')) livePlate();
   if (id === 'find') { ui.find = value; ui.shown = 60; $('#list').innerHTML = list(); }
@@ -587,7 +620,8 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
   sheet.addEventListener('pointermove', e => { const t = e.target.closest('.tilt'); if (!t) return; const r = t.parentElement.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(900px) rotateY(${x * 24}deg) rotateX(${-y * 18}deg)`; t.lastElementChild.style.transform = `translateX(${x * 90}%)`; });
   for (const ev of ['pointerout', 'pointerup', 'pointercancel']) sheet.addEventListener(ev, e => { const t = e.target.closest('.tilt'); if (t && !t.contains(e.relatedTarget)) t.style.transform = t.lastElementChild.style.transform = ''; });
 }
-sheet.addEventListener('close', () => { cur = null; freePics(); sheet.innerHTML = ''; });
+sheet.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'webq') { e.preventDefault(); acts.webgo(); } });
+sheet.addEventListener('close', () => { cur = null; web = null; freePics(); sheet.innerHTML = ''; });
 
 /* ---------- Démarrage ---------- */
 try { idb = await open(); db = C.withDefaults(await kv('readonly', s => s.get('db')) || db); loaded = true; } catch { toast('Stockage indisponible : ta collection ne sera pas gardée (navigation privée ?).'); }

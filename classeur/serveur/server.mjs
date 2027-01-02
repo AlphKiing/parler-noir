@@ -4,6 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { webSales } from './ventes-web.mjs';
 
 const DIR = process.env.CLASSEUR_DIR || '/var/lib/classeur', PORT = +process.env.CLASSEUR_PORT || 8787;
 const ORIGIN = process.env.CLASSEUR_ORIGIN || 'https://alphkiing.github.io', KEEP = 60, DAY = 864e5;
@@ -65,6 +66,7 @@ async function handle(req, res) {
     for (const id of ids) { if (!Number.isInteger(id) || id < 1) continue; const k = Math.floor(id / 1000); if (!shards.has(k)) shards.set(k, read(p('ventes', k + '.json')) || {}); const r = shards.get(k)[id]; if (r) out[id] = r; }
     return send(200, { at: read(p('ventes', 'meta.json')), prix: out });
   }
+  if (u === '/v1/ventes-web' && m === 'POST') { try { return send(200, await webSales(p('web'), json(await body(req, 1e4)))); } catch (e) { if (!e.code || !e.status) throw e; return send(e.status, { error: e.message, code: e.code }); } }
   send(404, { error: 'Adresse inconnue.' });
 }
 http.createServer((req, res) => handle(req, res).catch(e => {

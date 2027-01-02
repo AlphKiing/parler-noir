@@ -6,7 +6,8 @@
 main() {
 set -euo pipefail
 SRC=${CLASSEUR_SRC:-https://alphkiing.github.io/parler-noir/classeur}
-APP=/opt/classeur DATA=/var/lib/classeur ENVF=/etc/classeur.env PORT=8787 NODE=v22.24.0
+APP=/opt/classeur DATA=/var/lib/classeur ENVF=/etc/classeur.env PORT=8787 NODE=v22.24.0 KEYF=/etc/classeur-compsniper.env
+FILES="calc.js tools/ventes.mjs serveur/server.mjs serveur/ventes-web.mjs"
 stop() { printf '\n\033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 say() { printf '\n\033[1m• %s\033[0m\n' "$1"; }
 trap 'printf "\n✗ Arrêt à la ligne %s. Envoie une capture de cet écran.\n" "$LINENO" >&2' ERR
@@ -63,9 +64,9 @@ fi
 
 say "Installation de Classeur"
 mkdir -p "$T/app/tools" "$T/app/serveur"
-for f in calc.js tools/ventes.mjs serveur/server.mjs; do curl -fsSL "$SRC/$f" -o "$T/app/$f"; done
+for f in $FILES; do curl -fsSL "$SRC/$f" -o "$T/app/$f"; done
 echo '{"type":"module"}' > "$T/app/package.json"
-for f in calc.js tools/ventes.mjs serveur/server.mjs; do "$APP/node/bin/node" --check "$T/app/$f"; done
+for f in $FILES; do "$APP/node/bin/node" --check "$T/app/$f"; done
 cp -r "$T/app/." "$APP/"; rm -rf "$T"
 chown -R root:root "$APP"; chmod -R go-w,a+rX "$APP"
 id classeur >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin classeur
@@ -74,6 +75,28 @@ if [ -f "$ENVF" ]; then CODE=$(sed -n 's/^CLASSEUR_CODE=//p' "$ENVF"); else
   # 16 caractères sans lettres qui se confondent, tirés au hasard.
   CODE=$(head -c 4096 /dev/urandom | tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' | cut -c1-16 | sed 's/..../&-/g;s/-$//')
 fi
+cat > /usr/local/bin/classeur-cle <<'EOF'
+#!/usr/bin/env bash
+# Enregistre la clé CompSniper sur ce serveur. Elle ne s'affiche pas et n'en sort jamais, sauf vers CompSniper.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Connecte-toi en root."; exit 1; }
+printf 'Colle ta clé CompSniper (rien ne s’affiche, c’est normal), puis Entrée : '
+IFS= read -rs K </dev/tty; echo; K=$(printf %s "$K" | tr -d '[:space:]')
+[[ "$K" =~ ^[A-Za-z0-9_-]{16,200}$ ]] || { echo "✗ Ça ne ressemble pas à une clé. Elle commence par cs_live_"; exit 1; }
+T=$(mktemp); trap 'rm -f "$T"' EXIT
+# La clé passe par l'entrée de curl : elle n'apparaît pas dans la liste des programmes.
+S=$(printf 'header = "Authorization: Bearer %s"\n' "$K" | curl -s -m 30 -K - -o "$T" -w '%{http_code}' https://api.compsniper.com/v1/account/usage || true)
+L=$(sed -n 's/.*"totalAvailable":\([0-9]*\).*/\1/p' "$T" 2>/dev/null || true)
+case "$S" in
+  200) ;;
+  401|403) echo "✗ CompSniper refuse cette clé. Recopie-la depuis Dashboard > API keys."; exit 1 ;;
+  *) echo "✗ CompSniper ne répond pas ($S). Réessaie dans un moment."; exit 1 ;;
+esac
+(umask 077; printf 'CLASSEUR_COMPSNIPER=%s\n' "$K" > /etc/classeur-compsniper.env)
+systemctl restart classeur
+echo "✓ Clé enregistrée.${L:+ Il te reste $L recherches.}"
+EOF
+chmod 755 /usr/local/bin/classeur-cle
 [ "${#CODE}" -ge 16 ] || stop "Code d'accès illisible dans $ENVF."
 (umask 077; printf 'CLASSEUR_CODE=%s\nCLASSEUR_HOTE=%s\nCLASSEUR_PORT=%s\nCLASSEUR_DIR=%s\n' "$CODE" "$HOST" "$PORT" "$DATA" > "$ENVF.new"); mv "$ENVF.new" "$ENVF"
 
@@ -97,6 +120,7 @@ Description=Classeur : collection et ventes
 After=network.target
 [Service]
 EnvironmentFile=$ENVF
+EnvironmentFile=-$KEYF
 ExecStart=$APP/node/bin/node $APP/serveur/server.mjs
 Restart=always
 RestartSec=3
@@ -149,6 +173,6 @@ if [ -z "$ok" ]; then
   stop "Le serveur tourne, mais https://$HOST ne répond pas. Ouvre les ports 80 et 443 dans le pare-feu de ton espace client IONOS, puis relance la même commande."
 fi
 case "$HOST" in *.sslip.io) SHOW=${HOST%.sslip.io}; SHOW=${SHOW//-/.} ;; *) SHOW=$HOST ;; esac
-printf '\n\033[32m✓ Ton serveur est prêt.\033[0m\n\n  Dans Classeur : Gérer, puis « Mon serveur »\n\n  Adresse : \033[1m%s\033[0m\n  Code    : \033[1m%s\033[0m\n\n  Garde ce code pour toi : il donne accès à ta collection.\n  Pour le revoir : grep CODE %s\n\n' "$SHOW" "$CODE" "$ENVF"
+printf '\n\033[32m✓ Ton serveur est prêt.\033[0m\n\n  Dans Classeur : Gérer, puis « Mon serveur »\n\n  Adresse : \033[1m%s\033[0m\n  Code    : \033[1m%s\033[0m\n\n  Garde ce code pour toi : il donne accès à ta collection.\n  Pour le revoir : grep CODE %s\n  Ventes eBay et TCGplayer : tape classeur-cle\n\n' "$SHOW" "$CODE" "$ENVF"
 }
 main "$@"

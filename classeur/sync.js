@@ -58,6 +58,12 @@ export function createSync(env) {
       cfg = c; await keep(); use(); await now(); if (error) throw new Error(error);
     },
     async stop() { cfg = null; error = ''; clearTimeout(timer); use(); await keep(); },
+    // Ventes eBay et TCGplayer. saved : seulement ce que le serveur a déjà, sans rien dépenser.
+    async web(b) {
+      let r; try { r = await fetch(cfg.url + '/v1/ventes-web', { method: 'POST', headers: { Authorization: 'Bearer ' + cfg.code, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: AbortSignal.timeout(90000) }); } catch { throw new Error('Ton serveur ne répond pas.'); }
+      if (r.status === 404) throw Object.assign(new Error('Ton serveur a besoin d’une mise à jour pour les ventes eBay.'), { code: 'old' });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || `Ton serveur a répondu par une erreur (${r.status}).`), { code: d.code }); return d;
+    },
     // Photo prise sur un autre appareil : on la récupère, puis on la garde ici.
     async photo(id) { if (!cfg) return null; const r = await call('/v1/photos/' + id, { ms: 60000 }); if (!r.ok) return null; const b = new Blob([await r.arrayBuffer()], { type: 'image/jpeg' }); await env.putPhoto(id, b); return b; },
   };
